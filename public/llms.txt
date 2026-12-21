@@ -1,0 +1,18 @@
+# Edge Model Catalog
+
+> Fifty-one open-weight models sized to fit Cloudflare Durable Objects (30 MiB per DO, 0 containers, 0 GPUs), paired with measured edge and local-workerd run receipts.
+
+- Live URL: https://catalog.customer0.dev/
+- Source: https://github.com/acoyfellow/edge-model-catalog
+- Canonical Spore: https://spore.customer0.dev/acoyfellow/edge-model-catalog.git
+- Status: https://catalog.customer0.dev/status.json
+
+## Verified Measured Highlights
+- Nemotron-Cascade-3-30B-A3B (1,489 DOs, Cloudflare edge IAD): 397 ms/tok best median step (run 16, P6-edit); 1,932 -> 647 ms/tok same-prompt P2 average (~3x); 20/20 warm runs passed, 0 OOMs.
+- RpcTarget session billing (E4): 840 -> 30 billed requests over 29 tokens (28x reduction; 6x over 7 tokens).
+- Petals dual-cache recovery (E9): 16,609 ms full replay -> 649 ms single-layer recovery (25.6x faster, exact text parity).
+- Chunked chaining (E5): 1,932 -> 936 ms/tok on P2 (2.06x faster; 2.31x on P1).
+- Gemma-3-270M (local workerd, 7 DOs): 65 ms/tok warm p50, 50/50 in-sequence P9 parity with llama.cpp, 0 OOMs.
+- LFM2-1.2B (local workerd, 19 DOs): 90 ms/tok warm p50, 57/57 P9 parity, 90.63% MMLU-mini (29/32), 0 OOMs.
+- BitNet-b1.58-2B4T (local workerd, 17 DOs): 96 ms/tok warm p50 (68-73 ms first-pass checks), 52/52 P9 parity, GSM8K 4/8 (delta 0.0 pts vs llama.cpp), 0 OOMs.
+- Catalog: 51 checkpoints (15 MoE, 15 dense, 12 hybrid, 9 ternary), modelled at 30 MiB/DO.

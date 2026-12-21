@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Edge Model Catalog — 51 Open-Weight Models on Durable Objects</title>
+<meta name="description" content="Fifty-one open-weight models sized for Cloudflare Durable Objects (0 containers, 0 GPUs), with measured edge telemetry: 397 ms/tok Nemotron 30B, 28× RpcTarget billing cut, 25.6× Petals recovery.">
+<link rel="canonical" href="https://catalog.customer0.dev/">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Edge Model Catalog">
+<meta property="og:title" content="Edge Model Catalog — 51 Open-Weight Models on Durable Objects">
+<meta property="og:description" content="Fifty-one open-weight models sized for Cloudflare Durable Objects (0 containers, 0 GPUs), with measured edge receipts.">
+<meta property="og:url" content="https://catalog.customer0.dev/">
+<meta property="og:image" content="https://catalog.customer0.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Edge Model Catalog — 51 Open-Weight Models on Durable Objects">
+<meta name="twitter:description" content="Fifty-one open-weight models sized for Cloudflare Durable Objects (0 containers, 0 GPUs), with measured edge receipts.">
+<meta name="twitter:image" content="https://catalog.customer0.dev/og-image.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&family=Hanken+Grotesk:wght@400..500&family=DM+Mono&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"Edge Model Catalog","description":"Fifty-one open-weight language models sized for Cloudflare Durable Objects (30 MiB per DO, 0 containers, 0 GPUs), paired with measured edge and local-workerd inference receipts.","url":"https://catalog.customer0.dev/","creator":{"@type":"Person","name":"Jordan Coeyman","url":"https://customer0.dev/"},"license":"https://opensource.org/licenses/MIT"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="cover">
+  <nav aria-label="Sections"><a href="#collection">Collection</a><a href="#pair">Side by side</a><a href="#nemotron">Nemotron</a><a href="#runs">Runs</a><a href="#notes">Notes</a></nav>
+  <h1>Edge Model Catalog</h1>
+  <div class="stage">
+    <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="Pleated blue cloth with 51 folds, one per model, from 4 hops per token to 121. Press Enter or click any fold to open its specification, and use Left or Right arrow keys to step between models."></canvas>
+    <div id="swatch" aria-live="polite" hidden>
+      <div class="swatch-in">
+        <div class="sw-top"><span id="sw-idx" class="tag"></span><button type="button" id="sw-close" class="sw-btn" aria-label="Close fold">Close</button></div>
+        <h2 id="sw-name"></h2>
+        <dl id="sw-spec"></dl>
+        <div class="sw-foot">
+          <div class="sw-nav"><button type="button" id="sw-prev" class="sw-btn" aria-label="Previous fold">←</button><button type="button" id="sw-next" class="sw-btn" aria-label="Next fold">→</button></div>
+          <a href="#pair" id="sw-cmp" class="link">Compare side by side</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p id="fold">Fifty-one models, one fold each. Wider folds take more hops. Tap a fold to open, swipe to step.</p>
+</header>
+
+<main id="main">
+<section class="first">
+  <div class="figure"><p class="huge">397<span>ms</span></p>
+    <p class="cap">The best median step per token from Nemotron 30B, a 30-billion-parameter model running across 1,489 Durable Objects.</p></div>
+  <dl class="spec">
+    <div><dt>Checkpoints sized</dt><dd>51</dd></div>
+    <div><dt>Containers</dt><dd>0</dd></div>
+    <div><dt>GPUs</dt><dd>0</dd></div>
+    <div><dt>Out of memory, 80 warm runs</dt><dd>0</dd></div>
+    <div><dt>Token match with llama.cpp, in sequence<small>Gemma 270M, LFM2 1.2B, BitNet 2B4T</small></dt><dd>100%</dd></div>
+  </dl>
+</section>
+
+<section id="collection">
+  <div class="head"><h2>Collection</h2><p>Every model at 30 MiB per Durable Object. Choose a name to place it side by side. <span class="tag">Modelled</span></p></div>
+  <div class="tools"><div class="tabs" id="types" role="group" aria-label="Type"></div>
+    <label class="find"><span class="vh">Find a model</span><input id="q" type="search" placeholder="Find a model" autocomplete="off"></label></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="none" hidden>No model by that name. <button type="button" class="link" id="clear">Clear the search</button></p>
+  <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
+</section>
+
+<section id="pair" class="stone">
+  <div class="head"><h2>Side by side</h2><p>Lower is better on every line. <span class="tag">Modelled</span></p></div>
+  <div class="names"><div><label class="vh" for="pa">First model</label><select id="pa"></select></div><div><label class="vh" for="pb">Second model</label><select id="pb"></select></div></div>
+  <div id="lines"></div>
+  <p id="verdict" aria-live="polite"></p>
+</section>
+
+<section id="nemotron">
+  <div class="head"><h2>Nemotron 30B, four arrangements</h2><p>The same model, run four ways. Bars show average ms per token; the blue line is the median step. <span class="tag">Measured on the edge</span></p></div>
+  <div class="tabs" id="prompts" role="group" aria-label="Prompt"></div>
+  <ol id="plan"></ol>
+  <p class="say" id="say" aria-live="polite"></p>
+</section>
+
+<section class="changes" aria-label="Three changes">
+  <article><p class="big">28×</p><h3>Fewer billed requests</h3><p>One RpcTarget session per Durable Object, in place of paying for each call. Over a 7-token answer it is 6×; over 29 tokens, 28×.</p>
+    <div class="ba"><p style="--w:100%">840 requests</p><p style="--w:3.57%">30 requests</p></div></article>
+  <article><p class="big">25.6×</p><h3>Quicker recovery</h3><p>When a layer is evicted mid-answer, the Petals dual cache replays that layer alone, not all 26. The text comes back identical.</p>
+    <div class="ba"><p style="--w:100%">16,609 ms</p><p style="--w:3.91%">649 ms</p></div></article>
+  <article><p class="big">2.06×</p><h3>Faster decode</h3><p>The token passes down a chain of 13 Durable Objects before it returns to the coordinator, in place of returning after each one.</p>
+    <div class="ba"><p style="--w:100%">1,932 ms per token</p><p style="--w:48.47%">936 ms per token</p></div></article>
+</section>
+
+<section id="runs">
+  <div class="head"><h2>Twenty warm runs</h2><p>Median ms per token, in the order they ran. Every run passed its check. <span class="tag">Measured</span></p></div>
+  <div class="tabs" id="models" role="group" aria-label="Model"></div>
+  <div class="split"><div><ol id="tries"></ol><p id="tryout" aria-live="polite"></p></div><dl class="facts" id="facts"></dl></div>
+</section>
+</main>
+
+<footer id="notes">
+  <h2>Notes</h2>
+  <div><h3>Measured</h3><p>Nemotron’s arrangements and the three changes come from run receipts E2, E4, E5 and E9, on Cloudflare’s edge. Gemma, LFM2 and BitNet ran in workerd on one machine, so their times leave out the network.</p></div>
+  <div><h3>Modelled</h3><p>The cloth, the collection and side by side. Sizes come from each model’s config.json and safetensors headers. Times and costs assume 4 ms per hop and relaxed SIMD; the As built column uses 25.9 ms per hop. The model is calibrated to 1.4 s per token in production.</p></div>
+  <div><h3>Reading the figures</h3><p>The 397 ms run and the 1,932 ms baseline used different prompts, so they are not a before and after. Two out-of-memory failures were provoked on purpose to find the limit, outside the 80 warm runs.</p></div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "service": "edge-model-catalog",
+  "url": "https://catalog.customer0.dev/",
+  "status": "ok",
+  "checkpoints": 51,
+  "containers": 0,
+  "gpus": 0,
+  "warm_runs_ooms": 0,
+  "nemotron_best_median_step_ms": 397,
+  "rpc_billing_reduction_x": 28,
+  "petals_recovery_speedup_x": 25.6,
+  "chain13_decode_speedup_x": 2.06
+}
