@@ -115,11 +115,23 @@ article>p:not(.big){color:var(--mut);margin:.3rem 0 1.8rem;max-width:40ch}
 .facts div{display:flex;justify-content:space-between;gap:1.5rem;padding:.65rem 0;border-top:1px solid var(--line)}
 .facts dt{color:var(--mut)}.facts dd{text-align:right}
 
+
+.gw-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem clamp(2rem,5vw,5.5rem);margin-bottom:clamp(2.5rem,5vw,4.5rem)}
+.gw-kpis .big{font-size:clamp(3.6rem,6.8vw,7rem);margin:0 0 1rem -.02em}
+.gw-kpis .big span{font-size:.34em;letter-spacing:-.01em;margin-left:.1em}
+.gw-kpis p:not(.big){color:var(--mut);margin-top:.35rem;max-width:36ch}
+.stone th:first-child,.stone td:first-child{background:var(--stone)}
+.gw-scroll th,.gw-scroll td{padding:.65rem 0 .65rem 1.2rem;height:auto}
+.gw-scroll th:first-child,.gw-scroll td:first-child{padding-left:0}
+.gw-scroll .sub{color:var(--mut);font-size:.8125rem}
+.gw-scroll tr.hi td:last-child{color:#3f6289;font-weight:500}
+.gw-note{margin-top:1.5rem;color:var(--mut);font-size:.9375rem;max-width:72ch}
+
 footer{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5rem clamp(2rem,4vw,4.5rem);padding-bottom:clamp(4rem,7vw,7rem)}
 footer p{color:var(--mut);margin-top:.5rem;font-size:.9375rem}
 
 @media (max-width:860px){
-  .first,.head,.split,.changes{grid-template-columns:minmax(0,1fr)}
+  .first,.head,.split,.changes,.gw-kpis{grid-template-columns:minmax(0,1fr)}
   .huge{font-size:43vw}
   h1{font-size:clamp(3.7rem,17.5vw,8rem)}
   #plan{grid-template-columns:1fr;gap:1.8rem}

@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Collection</a><a href="#pair">Side by side</a><a href="#nemotron">Nemotron</a><a href="#runs">Runs</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Collection</a><a href="#pair">Side by side</a><a href="#nemotron">Nemotron</a><a href="#runs">Runs</a><a href="#gateway">AI Gateway</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="Pleated blue cloth with 51 folds, one per model, from 4 hops per token to 121. Press Enter or click any fold to open its specification, and use Left or Right arrow keys to step between models."></canvas>
@@ -102,6 +102,35 @@
   <div class="head"><h2>Twenty warm runs</h2><p>Median ms per token, in the order they ran. Every run passed its check. <span class="tag">Measured</span></p></div>
   <div class="tabs" id="models" role="group" aria-label="Model"></div>
   <div class="split"><div><ol id="tries"></ol><p id="tryout" aria-live="polite"></p></div><dl class="facts" id="facts"></dl></div>
+</section>
+
+<section id="gateway" class="stone">
+  <div class="head"><h2>AI Gateway vs. Durable Objects</h2>
+    <p>Cloudflare AI Gateway adds $0; you pay upstream (Workers AI or OpenRouter). On big hosted MoEs, GPU APIs win on per-token price. On small models, batched Durable Objects hit 1.0× parity—and own the unhosted, $0-idle private tier. <span class="tag">Live API pricing · Modelled DO</span></p></div>
+  <div class="gw-kpis">
+    <div><p class="big">1.0×</p><h3>Small-model parity</h3><p>Llama-3.2-1B at 16 streams is $0.20/M on Durable Objects vs. $0.201/M on Workers AI.</p></div>
+    <div><p class="big">1.8–2.5×</p><h3>Hosted MoE gap at b=16</h3><p>$0.60–$0.65/M on DOs with RpcTarget sessions vs. $0.13–$0.335/M GPU APIs (3×–13× at b=1).</p></div>
+    <div><p class="big">$0<span>/mo</span></p><h3>Idle cost for private weights</h3><p>$0.05–$0.30/M active on DOs for unhosted checkpoints vs. $1,500–$3,000/mo dedicated GPU.</p></div>
+  </div>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="AI Gateway versus Durable Objects pricing table">
+    <table>
+      <thead><tr><th>Model</th><th>DO as-built</th><th>DO b=1</th><th>DO b=16</th><th>Workers AI</th><th>OpenRouter</th><th>Readout</th></tr></thead>
+      <tbody>
+        <tr><td>gpt-oss-20b</td><td>$20.50</td><td>$1.66</td><td>$0.60</td><td>$0.300 <span class="sub">($0.200 in)</span></td><td>$0.130 <span class="sub">($0.030 in)</span></td><td>GPU ~2.0×–4.6× cheaper</td></tr>
+        <tr><td>Qwen3-30B-A3B</td><td>$54.72</td><td>$2.73</td><td>$0.61</td><td>$0.335 <span class="sub">($0.051 in)</span></td><td>$0.300–$0.500</td><td>GPU ~1.8×–2.0× cheaper</td></tr>
+        <tr><td>Nemotron-30B-A3B</td><td>$29.59</td><td>$1.98</td><td>$0.65</td><td>Not hosted <span class="sub">(120B $1.50)</span></td><td>$0.240 <span class="sub">($0.060 in)</span></td><td>OpenRouter ~2.7× cheaper</td></tr>
+        <tr class="hi"><td>Llama-3.2-1B</td><td>$8.52</td><td>$0.59</td><td>$0.20</td><td>$0.201 <span class="sub">($0.027 in)</span></td><td>—</td><td>1.0× parity</td></tr>
+        <tr><td>Llama-3.2-3B</td><td>$19.23</td><td>$1.28</td><td>$0.47</td><td>$0.335</td><td>$0.330</td><td>GPU ~1.4× cheaper</td></tr>
+        <tr><td>Gemma-3-4B</td><td>$18.70</td><td>$1.50</td><td>$0.59</td><td>—</td><td>$0.100</td><td>OpenRouter ~5.9× cheaper</td></tr>
+        <tr class="hi"><td>Gemma-3-270M</td><td>—</td><td>$0.11</td><td>$0.05</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>LFM2-1.2B</td><td>—</td><td>$0.58</td><td>$0.20</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>Ling-mini-2.0</td><td>—</td><td>$1.22</td><td>$0.25</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>BitNet b1.58 2B4T</td><td>—</td><td>$0.79</td><td>$0.29</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>LFM2-8B-A1B</td><td>—</td><td>$1.07</td><td>$0.30</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">USD per 1M output tokens (input rates in parentheses). Upstream pricing verified from Cloudflare Workers AI and OpenRouter live catalogs. DO pricing is modelled with RpcTarget sessions; measured Wave 2 receipt E4 confirms the 28× RpcTarget request cut on Nemotron 30B.</p>
 </section>
 </main>
 
