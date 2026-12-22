@@ -17,11 +17,15 @@
 - BitNet-b1.58-2B4T (local workerd, 17 DOs): 96 ms/tok warm p50 (68-73 ms first-pass checks), 52/52 P9 parity, GSM8K 4/8 (delta 0.0 pts vs llama.cpp), 0 OOMs.
 - Catalog: 51 checkpoints (15 MoE, 15 dense, 12 hybrid, 9 ternary), modelled at 30 MiB/DO.
 
-## AI Gateway vs. Durable Objects (USD per 1M output tokens)
-- Cloudflare AI Gateway itself is $0; you pay upstream (Workers AI or OpenRouter).
-- Hosted MoEs: GPU APIs are ~3x-13x cheaper at b=1 and ~1.8x-2.5x cheaper at b=16 ($0.13-$0.335/M out vs $0.60-$0.65/M DO b=16 with RpcTarget sessions).
-- Small-model parity: Llama-3.2-1B is $0.20/M on DO b=16 vs $0.201/M on Workers AI (1.0x parity).
-- Unhosted / zero-idle private tier: Gemma-3-270M ($0.05/M), LFM2-1.2B ($0.20/M), Ling-mini-2.0 ($0.25/M), BitNet-2B4T ($0.29/M), LFM2-8B-A1B ($0.30/M) — $0/mo idle vs $1,500-$3,000/mo dedicated GPU.
+## Durable Objects vs. Cloudflare Workers AI (live env.AI bench + official pricing)
+- Receipt: https://catalog.customer0.dev/workers-ai-bench.json (SHA-256: 4a3e9ba837c6501f0eb73117ae9d56afa0f4876e34b3bf41a531f29798e61bfe; 9 warm runs per live model across P1 factual, P2 explanation, P3 JS code).
+- AI Gateway is a free proxy/cache ($0), not a model host. The real comparison is Durable Objects (containerless Wasm SIMD, $0 idle) vs. Workers AI (managed GPUs).
+- Hosted models (use Workers AI — faster and cheaper):
+  - @cf/openai/gpt-oss-20b: 4.12 ms/tok (242.7 tok/s, TTFT 138 ms), $0.300/M out ($0.200/M in) vs DO 319 ms/tok, $1.66/M b=1 / $0.60/M b=16.
+  - @cf/meta/llama-3.2-3b-instruct: 2.79 ms/tok (358.4 tok/s, TTFT 122 ms), $0.335/M out ($0.051/M in) vs DO 312 ms/tok, $1.28/M b=1 / $0.47/M b=16.
+  - @cf/ibm-granite/granite-4.0-h-micro: 26.27 ms/tok (38.1 tok/s, TTFT 558 ms), $0.112/M out ($0.017/M in) vs DO 455 ms/tok, $1.48/M b=1 / $0.52/M b=16.
+- Deprecated on Workers AI (2026-11-20, AiError 5028): @cf/qwen/qwen3-30b-a3b-fp8 ($0.335/M last) and @cf/meta/llama-3.2-1b-instruct ($0.201/M last — 1.0x price parity with DO b=16 at $0.20/M). DO weights stay pinned in R2.
+- Unhosted / private / custom .lobe tier ($0/mo idle on DOs): Gemma-3-270M (65 ms/tok, $0.05/M), LFM2-1.2B (90 ms/tok, $0.20/M), BitNet-2B4T (96 ms/tok, $0.29/M), Ling-mini-2.0 ($0.25/M).
 
 ## Weight Health (aktor-lab/weight-xray v0.3.1, HTTP Range reads)
 - Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 35c9d69353525e49f220c76e9d80e956ebb6d16c0176379ce26562817c8396d9, 639.7 MB total streamed across 8 models, CPU-only, 0 full shard downloads).

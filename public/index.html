@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#gateway">vs. AI Gateway</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -104,33 +104,33 @@
   <div class="split"><div><ol id="tries"></ol><p id="tryout" aria-live="polite"></p></div><dl class="facts" id="facts"></dl></div>
 </section>
 
-<section id="gateway" class="stone">
-  <div class="head"><h2>Is this better than AI Gateway?</h2>
-    <p>Short answer: worse for big hosted models, better for private or unhosted ones. AI Gateway itself is free; you pay Workers AI or OpenRouter behind it. <span class="tag">Live API prices · DO estimates</span></p></div>
+<section id="workers-ai" class="stone">
+  <span id="gateway" aria-hidden="true" style="position:relative;top:-4rem;display:block;height:0;overflow:hidden"></span>
+  <div class="head"><h2>Durable Objects vs. Cloudflare Workers AI</h2>
+    <p>AI Gateway is a free proxy and cache ($0), not a model host. The real split is Durable Objects (containerless Wasm SIMD, $0 idle) vs. Workers AI (managed GPUs). On models Workers AI already hosts, use Workers AI — it is faster and cheaper. <span class="tag">Live Workers AI · DO estimates</span></p></div>
   <div class="gw-kpis">
-    <div><p class="big">2–5×</p><h3>Cheaper on GPU APIs (big models)</h3><p>If Workers AI or OpenRouter already hosts a 20B–30B model, use AI Gateway. It is cheaper and faster.</p></div>
-    <div><p class="big">1.0×</p><h3>Tied on small models</h3><p>At 16 streams, Llama-3.2-1B costs $0.20/M on Durable Objects vs. $0.201/M on Workers AI.</p></div>
-    <div><p class="big">$0<span>/mo</span></p><h3>Idle cost for custom models</h3><p>Unhosted models cost $0/mo sitting idle on DOs ($0.05–$0.30/M active) vs. $1,500–$3,000/mo for a rented GPU.</p></div>
+    <div><p class="big">4.1<span>ms</span></p><h3>Workers AI on hosted models</h3><p>Live <code>env.AI</code> runs hit 4.1 ms/tok (243 tok/s) on gpt-oss-20b and 2.8 ms/tok (358 tok/s) on Llama-3.2-3B — 17–112× faster and 1.4–4.6× cheaper than DOs.</p></div>
+    <div><p class="big">1.0×</p><h3>Price parity on small models</h3><p>At 16 streams, Llama-3.2-1B and LFM2-1.2B run at $0.20/M on DOs — matching Workers AI’s $0.201/M rate, and staying live even after Workers AI sunset Llama-3.2-1B.</p></div>
+    <div><p class="big">$0<span>/mo</span></p><h3>Idle cost for unhosted &amp; custom</h3><p>Gemma-3-270M, LFM2-1.2B, BitNet-2B4T, Ling-mini-2.0, and custom <code>.lobe</code> cartridges aren’t hosted on Workers AI. DOs run them containerless at $0 idle ($0.05–$0.30/M active).</p></div>
   </div>
-  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="AI Gateway versus Durable Objects pricing table">
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="Durable Objects versus Cloudflare Workers AI latency and pricing table">
     <table>
-      <thead><tr><th>Model</th><th>DO as-built</th><th>DO b=1</th><th>DO b=16</th><th>Workers AI</th><th>OpenRouter</th><th>Bottom line</th></tr></thead>
+      <thead><tr><th>Model</th><th>Workers AI (live)</th><th>Workers AI $/1M</th><th>DO (b=1)</th><th>DO $/1M (b=1 / b=16)</th><th>Bottom line</th></tr></thead>
       <tbody>
-        <tr><td>gpt-oss-20b</td><td>$20.50</td><td>$1.66</td><td>$0.60</td><td>$0.300 <span class="sub">($0.200 in)</span></td><td>$0.130 <span class="sub">($0.030 in)</span></td><td>GPU ~2–5× cheaper</td></tr>
-        <tr><td>Qwen3-30B-A3B</td><td>$54.72</td><td>$2.73</td><td>$0.61</td><td>$0.335 <span class="sub">($0.051 in)</span></td><td>$0.300–$0.500</td><td>GPU ~2× cheaper</td></tr>
-        <tr><td>Nemotron-30B-A3B</td><td>$29.59</td><td>$1.98</td><td>$0.65</td><td>Not hosted <span class="sub">(120B $1.50)</span></td><td>$0.240 <span class="sub">($0.060 in)</span></td><td>OpenRouter ~2.7× cheaper</td></tr>
-        <tr class="hi"><td>Llama-3.2-1B</td><td>$8.52</td><td>$0.59</td><td>$0.20</td><td>$0.201 <span class="sub">($0.027 in)</span></td><td>—</td><td>Tied (1.0×)</td></tr>
-        <tr><td>Llama-3.2-3B</td><td>$19.23</td><td>$1.28</td><td>$0.47</td><td>$0.335</td><td>$0.330</td><td>GPU ~1.4× cheaper</td></tr>
-        <tr><td>Gemma-3-4B</td><td>$18.70</td><td>$1.50</td><td>$0.59</td><td>—</td><td>$0.100</td><td>OpenRouter ~5.9× cheaper</td></tr>
-        <tr class="hi"><td>Gemma-3-270M</td><td>—</td><td>$0.11</td><td>$0.05</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
-        <tr class="hi"><td>LFM2-1.2B</td><td>—</td><td>$0.58</td><td>$0.20</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
-        <tr class="hi"><td>Ling-mini-2.0</td><td>—</td><td>$1.22</td><td>$0.25</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
-        <tr class="hi"><td>BitNet b1.58 2B4T</td><td>—</td><td>$0.79</td><td>$0.29</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
-        <tr class="hi"><td>LFM2-8B-A1B</td><td>—</td><td>$1.07</td><td>$0.30</td><td>Unhosted</td><td>Unhosted</td><td>DO-only · $0 idle</td></tr>
+        <tr><td>gpt-oss-20b</td><td>4.1 ms/tok <span class="sub">(243 tok/s · 138 ms TTFT)</span></td><td>$0.300 <span class="sub">($0.200 in)</span></td><td>319 ms/tok</td><td>$1.66 / $0.60</td><td>Use Workers AI (~77× faster, 2× cheaper)</td></tr>
+        <tr><td>Llama-3.2-3B</td><td>2.8 ms/tok <span class="sub">(358 tok/s · 122 ms TTFT)</span></td><td>$0.335 <span class="sub">($0.051 in)</span></td><td>312 ms/tok</td><td>$1.28 / $0.47</td><td>Use Workers AI (~112× faster, 1.4× cheaper)</td></tr>
+        <tr><td>Granite-4.0-H-Micro-3B</td><td>26.3 ms/tok <span class="sub">(38 tok/s · 558 ms TTFT)</span></td><td>$0.112 <span class="sub">($0.017 in)</span></td><td>455 ms/tok</td><td>$1.48 / $0.52</td><td>Use Workers AI (~17× faster, 4.6× cheaper)</td></tr>
+        <tr><td>Qwen3-30B-A3B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028)</span></td><td>$0.335 last <span class="sub">($0.051 in)</span></td><td>517 ms/tok</td><td>$2.73 / $0.61</td><td>Sunset on Workers AI · DO stays pinned</td></tr>
+        <tr class="hi"><td>Llama-3.2-1B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028)</span></td><td>$0.201 last <span class="sub">($0.027 in)</span></td><td>178 ms/tok</td><td>$0.59 / $0.20</td><td>1.0× price parity · DO stays pinned</td></tr>
+        <tr class="hi"><td>Gemma-3-270M</td><td>Not hosted</td><td>—</td><td>65 ms/tok <span class="sub">(measured)</span></td><td>$0.11 / $0.05</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>LFM2-1.2B</td><td>Not hosted</td><td>—</td><td>90 ms/tok <span class="sub">(measured)</span></td><td>$0.58 / $0.20</td><td>DO-only · ~1× small-model parity</td></tr>
+        <tr class="hi"><td>BitNet b1.58 2B4T</td><td>Not hosted</td><td>—</td><td>96 ms/tok <span class="sub">(measured)</span></td><td>$0.79 / $0.29</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>Ling-mini-2.0</td><td>Not hosted</td><td>—</td><td>201 ms/tok</td><td>$1.22 / $0.25</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>Custom <code>.lobe</code> / fine-tunes</td><td>Not hosted</td><td>—</td><td>65–180 ms/tok</td><td>$0.05–$0.30</td><td>DO-only · private weights, $0 idle</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="gw-note">Prices are per 1M output tokens (input price in parentheses). API prices come from live Workers AI and OpenRouter pricing. DO costs assume RpcTarget sessions (receipt E4 verified the 28× request drop on Nemotron 30B).</p>
+  <p class="gw-note">Workers AI speeds are live median decode latencies across 9 warm runs per model (P1 factual, P2 explanation, P3 JS code via <code>env.AI</code>; receipt <a href="/workers-ai-bench.json">workers-ai-bench.json</a>). Prices are official Workers AI per 1M output tokens (input in parentheses). DO b=1/b=16 costs assume RpcTarget sessions (receipt E4 verified the 28× request drop on Nemotron 30B); Gemma-3-270M, LFM2-1.2B, and BitNet-2B4T latencies are measured warm medians.</p>
 </section>
 
 <section id="health">
