@@ -3,8 +3,8 @@
   "generated_at": "2026-12-22T11:58:48.512660+00:00",
   "tool": "aktor-lab/weight-xray@0.3.1",
   "mode": "quick (health --max-gb 0.3, audit --max-gb 0.2, CPU-only, HTTP Range reads)",
-  "total_models": 8,
-  "total_network_mb_downloaded": 639.7,
+  "total_models": 15,
+  "total_network_mb_downloaded": 930.7,
   "models": [
     {
       "slug": "lfm2-1.2b",
@@ -728,6 +728,706 @@
       "receipts": {
         "health_summary_sha256": "2f90febfe8a2fafb75ff6302dfd4d25611061682abc46410a356d177dbb5a124",
         "audit_summary_sha256": "e42e32d70884ccf0f889ebd4e3860d59a9be6b6626f27ddbb9acf0f5e3836f03"
+      }
+    },
+    {
+      "slug": "granite-4.0-h-micro",
+      "repo": "ibm-granite/granite-4.0-h-micro",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "granitemoehybrid",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 6,
+          "layers_sampled": 6,
+          "max_spike_ratio": 15.055,
+          "max_p99_spike_ratio": 9.329,
+          "max_channel_excess_kurtosis": 207.75,
+          "max_tensor_excess_kurtosis": 1.33,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 6 sampled tensors (peak max/median_rms=15.1x, max tensor kurtosis=1.3)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 5,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 37.721,
+          "mean_stable_rank": 63.638,
+          "min_rank_99_ratio": 0.8945,
+          "mean_rank_99_ratio": 0.9422
+        },
+        "reason": "Healthy spectral rank across 5 sampled matrices (min stable_rank=37.7, min rank_99_ratio=0.894)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 117,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 122.0,
+          "min_gamma": -0.0806,
+          "dead_gamma_count": 51,
+          "max_dead_pct": 0.2686,
+          "negative_gamma_count": 2,
+          "max_negative_pct": 0.0488,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/117 norms: gamma explosion max(|gamma|)=122.00 > 50 at model.layers.16.mamba.norm.weight."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 30,
+          "total_elems_checked": 12644352,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 118,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 30 sampled tensors (12,644,352 elems); all 118 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 42.16,
+      "health_mb_downloaded": 42.16,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 10.51,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
+      }
+    },
+    {
+      "slug": "lfm2-350m",
+      "repo": "LiquidAI/LFM2-350M",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "mistral",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 7,
+          "layers_sampled": 6,
+          "max_spike_ratio": 21.552,
+          "max_p99_spike_ratio": 10.264,
+          "max_channel_excess_kurtosis": 130.84,
+          "max_tensor_excess_kurtosis": 1.97,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 7 sampled tensors (peak max/median_rms=21.6x, max tensor kurtosis=2.0)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 6,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 31.945,
+          "mean_stable_rank": 45.264,
+          "min_rank_99_ratio": 0.9492,
+          "mean_rank_99_ratio": 0.9538
+        },
+        "reason": "Healthy spectral rank across 6 sampled matrices (min stable_rank=31.9, min rank_99_ratio=0.949)."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 45,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 4.0,
+          "min_gamma": -3.6719,
+          "dead_gamma_count": 3,
+          "max_dead_pct": 0.0977,
+          "negative_gamma_count": 4,
+          "max_negative_pct": 4.6875,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/45 norms: negative gammas detected (min=-3.672, count=4)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 31,
+          "total_elems_checked": 13650304,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 46,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 31 sampled tensors (13,650,304 elems); all 46 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 27.32,
+      "health_mb_downloaded": 27.32,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 15.44,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
+      }
+    },
+    {
+      "slug": "lfm2-700m",
+      "repo": "LiquidAI/LFM2-700M",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "mistral",
+      "kind": "dense",
+      "overall_status": "PASS",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 7,
+          "layers_sampled": 6,
+          "max_spike_ratio": 17.102,
+          "max_p99_spike_ratio": 9.395,
+          "max_channel_excess_kurtosis": 140.79,
+          "max_tensor_excess_kurtosis": 1.58,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 7 sampled tensors (peak max/median_rms=17.1x, max tensor kurtosis=1.6)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 6,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 32.965,
+          "mean_stable_rank": 45.028,
+          "min_rank_99_ratio": 0.9512,
+          "mean_rank_99_ratio": 0.9544
+        },
+        "reason": "Healthy spectral rank across 6 sampled matrices (min stable_rank=33.0, min rank_99_ratio=0.951)."
+      },
+      "norm_gammas": {
+        "status": "PASS",
+        "metrics": {
+          "norms_found": 45,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 4.0625,
+          "min_gamma": -0.1455,
+          "dead_gamma_count": 4,
+          "max_dead_pct": 0.1302,
+          "negative_gamma_count": 5,
+          "max_negative_pct": 3.125,
+          "nonfinite_total": 0
+        },
+        "reason": "All 24/45 norms healthy: max(|gamma|)=4.06, min=-0.145, dead=4."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 31,
+          "total_elems_checked": 13790592,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 46,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 31 sampled tensors (13,790,592 elems); all 46 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 27.6,
+      "health_mb_downloaded": 27.6,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 14.21,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
+      }
+    },
+    {
+      "slug": "llama-3.2-1b",
+      "repo": "unsloth/Llama-3.2-1B-Instruct",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "WARN",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 39.666,
+          "max_p99_spike_ratio": 20.634,
+          "max_channel_excess_kurtosis": 264.09,
+          "max_tensor_excess_kurtosis": 7.33,
+          "warn_tensors": 1,
+          "fail_tensors": 0
+        },
+        "reason": "Elevated outlier channels in 1/12 sampled projections (peak spike ratio 39.7x, tensor excess kurtosis 7.3 at model.layers.15.self_attn.o_proj.weight); consider FP8/BF16 protection."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 16.402,
+          "mean_stable_rank": 55.686,
+          "min_rank_99_ratio": 0.9023,
+          "mean_rank_99_ratio": 0.9204
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=16.4, min rank_99_ratio=0.902)."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 33,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 2.9219,
+          "min_gamma": -0.6406,
+          "dead_gamma_count": 91,
+          "max_dead_pct": 2.9297,
+          "negative_gamma_count": 313,
+          "max_negative_pct": 14.3066,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/33 norms: 91 near-zero gamma elements (|gamma|<1e-3); negative gammas detected (min=-0.641, count=313)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 36,
+          "total_elems_checked": 25214976,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 34,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 36 sampled tensors (25,214,976 elems); all 34 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 50.45,
+      "health_mb_downloaded": 50.45,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 15.79,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
+      }
+    },
+    {
+      "slug": "qwen3-0.6b",
+      "repo": "Qwen/Qwen3-0.6B",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "qwen",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 22.588,
+          "max_p99_spike_ratio": 12.564,
+          "max_channel_excess_kurtosis": 363.76,
+          "max_tensor_excess_kurtosis": 3.11,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=22.6x, max tensor kurtosis=3.1)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 22.862,
+          "mean_stable_rank": 44.263,
+          "min_rank_99_ratio": 0.8711,
+          "mean_rank_99_ratio": 0.9342
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=22.9, min rank_99_ratio=0.871)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 113,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 89.5,
+          "min_gamma": -6.5625,
+          "dead_gamma_count": 25,
+          "max_dead_pct": 4.6875,
+          "negative_gamma_count": 53,
+          "max_negative_pct": 3.125,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/113 norms: gamma explosion max(|gamma|)=89.50 > 50 at model.layers.25.input_layernorm.weight."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 36,
+          "total_elems_checked": 24394112,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 115,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 36 sampled tensors (24,394,112 elems); all 115 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 48.83,
+      "health_mb_downloaded": 48.83,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 14.28,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
+      }
+    },
+    {
+      "slug": "qwen3-1.7b",
+      "repo": "Qwen/Qwen3-1.7B",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "qwen",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 23.473,
+          "max_p99_spike_ratio": 11.027,
+          "max_channel_excess_kurtosis": 189.66,
+          "max_tensor_excess_kurtosis": 2.41,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=23.5x, max tensor kurtosis=2.4)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 41.036,
+          "mean_stable_rank": 80.696,
+          "min_rank_99_ratio": 0.8926,
+          "mean_rank_99_ratio": 0.9274
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=41.0, min rank_99_ratio=0.893)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 113,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 121.5,
+          "min_gamma": -4.4688,
+          "dead_gamma_count": 29,
+          "max_dead_pct": 3.9062,
+          "negative_gamma_count": 53,
+          "max_negative_pct": 3.9062,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/113 norms: gamma explosion max(|gamma|)=121.50 > 50 at model.layers.25.input_layernorm.weight."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 36,
+          "total_elems_checked": 22048128,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 115,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 36 sampled tensors (22,048,128 elems); all 115 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 44.16,
+      "health_mb_downloaded": 44.16,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 9.03,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
+      }
+    },
+    {
+      "slug": "smollm2-1.7b",
+      "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "tool_version": "0.3.1",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": 0.0,
+      "effective_dead_pct": 0.0,
+      "near_zero_pct": 0.0,
+      "zero_elem_pct": 0.0,
+      "neg_zero_share_pct": 0.0,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
+      "outliers": {
+        "status": "FAIL",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 134.937,
+          "max_p99_spike_ratio": 89.241,
+          "max_channel_excess_kurtosis": 888.51,
+          "max_tensor_excess_kurtosis": 353.32,
+          "warn_tensors": 3,
+          "fail_tensors": 2
+        },
+        "reason": "Severe quant-killer outlier channel(s) in 2/12 sampled projections (peak spike ratio 134.9x, tensor excess kurtosis 353.3 at model.layers.0.self_attn.o_proj.weight); protect in FP8/BF16."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 2.741,
+          "mean_stable_rank": 37.13,
+          "min_rank_99_ratio": 0.8555,
+          "mean_rank_99_ratio": 0.9281
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=2.74, min rank_99_ratio=0.856 at model.layers.0.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 49,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.125,
+          "min_gamma": -0.9531,
+          "dead_gamma_count": 18,
+          "max_dead_pct": 0.1465,
+          "negative_gamma_count": 14,
+          "max_negative_pct": 0.5371,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/49 norms: 18 near-zero gamma elements (|gamma|<1e-3)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_inspected": 36,
+          "total_elems_checked": 25214976,
+          "nan_count": 0,
+          "inf_count": 0,
+          "nonfinite_scale_blocks": 0,
+          "subnormal_count": 0,
+          "max_subnormal_pct": 0.0,
+          "saturated_tensors_warn": 0,
+          "saturated_tensors_fail": 0,
+          "zero_scale_blocks": 0,
+          "total_scale_blocks": 0,
+          "zero_scale_pct": 0.0,
+          "sensitive_headers_checked": 50,
+          "low_bit_sensitive_fail": 0,
+          "low_bit_sensitive_warn": 0
+        },
+        "reason": "Zero NaN/Inf across 36 sampled tensors (25,214,976 elems); all 50 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": 0.0,
+        "note": "Dense <3B spine; health-only triage scan."
+      },
+      "network_mb_downloaded": 50.46,
+      "health_mb_downloaded": 50.46,
+      "audit_mb_downloaded": 0.0,
+      "elapsed_sec": 18.05,
+      "receipts": {
+        "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
       }
     }
   ],

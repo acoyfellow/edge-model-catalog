@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -73,6 +73,21 @@
   <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
   <p id="none" hidden>No models match that search. <button type="button" class="link" id="clear">Reset</button></p>
   <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
+</section>
+
+<section id="dissect">
+  <div class="head"><h2>Dissect any model</h2><p>Paste a public Hugging Face repo. We read its config and safetensors headers, not the weights, and work out how it would run on Durable Objects. <span class="tag">Live</span></p></div>
+  <form id="dx-form" class="dx-form">
+    <label class="vh" for="dx-repo">Hugging Face repo ID</label>
+    <input id="dx-repo" name="repo" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" enterkeyhint="go">
+    <button type="submit" id="dx-go">Dissect</button>
+  </form>
+  <div class="tabs dx-picks" id="dx-picks" role="group" aria-label="Example models">
+    <button type="button">LiquidAI/LFM2-1.2B</button><button type="button">Qwen/Qwen3-0.6B</button><button type="button">allenai/OLMoE-1B-7B-0924-Instruct</button><button type="button">unsloth/gemma-3-270m-it</button>
+  </div>
+  <p id="dx-status" role="status"></p>
+  <div id="dx-out" hidden></div>
+  <noscript><p>This tool needs JavaScript. The same data is at <code>/api/dissect?repo=org/model</code>.</p></noscript>
 </section>
 
 <section id="pair" class="stone">
@@ -169,5 +184,6 @@
 </footer>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="dissect.js"></script>
 </body>
 </html>

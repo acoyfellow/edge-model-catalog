@@ -5,3 +5,16 @@ Fifty-one open-weight models sized to fit Cloudflare Durable Objects (30 MiB per
 - **Live:** https://catalog.customer0.dev/
 - **Canonical Spore:** https://spore.customer0.dev/acoyfellow/edge-model-catalog.git
 - **GitHub Mirror:** https://github.com/acoyfellow/edge-model-catalog
+
+## Dissect any model
+
+`GET /api/dissect?repo=<org/model>` reads a public Hugging Face repo's `config.json` and safetensors headers over HTTP Range and returns a Durable Object layout, weight health, pruning potential and `.lobe` fit. It never downloads tensor data.
+
+- `src/dissect.mjs` holds the maths and the fetching. `src/worker.mjs` serves it and falls through to the static site.
+- Repos listed in `public/weight-xray.json` return their scanned metrics with `verified: true`. Add a row there to verify another model.
+- Every other repo gets an estimate. Headers cannot show dead neurons, outliers or rank.
+
+```sh
+bun run dev   # local site and API
+bun run test  # unit tests, no network
+```

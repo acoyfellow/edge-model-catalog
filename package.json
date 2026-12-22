@@ -1,0 +1,9 @@
+{
+  "name": "edge-model-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bunx wrangler dev",
+    "test": "node --test"
+  }
+}

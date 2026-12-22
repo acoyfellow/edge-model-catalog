@@ -136,6 +136,29 @@ article>p:not(.big){color:var(--mut);margin:.3rem 0 1.8rem;max-width:40ch}
 .wx-warn{color:var(--mut)}
 .wx-fail{color:var(--ink);font-weight:500}
 
+.dx-form{display:flex;gap:1rem;max-width:56rem}
+.dx-form input{flex:1;min-width:0;height:3.6rem;border:0;border-bottom:1px solid var(--ink);background:none;font:300 clamp(1.15rem,2.3vw,2rem)/1.2 var(--serif)}
+.dx-form button{flex:none;min-height:44px;padding:0 1.6rem;background:var(--ink);color:#fff}
+.dx-form button:hover{background:#3f6289}
+.dx-form button:disabled{background:var(--mut);cursor:default}
+.dx-picks{margin-top:.6rem}
+.dx-picks button{max-width:100%;overflow-wrap:anywhere;text-align:left}
+#dx-status{margin-top:1.2rem;min-height:1.55em;color:var(--mut);overflow-wrap:anywhere}
+#dx-status.bad{color:var(--ink);font-weight:500}
+#dx-out{margin-top:2rem}
+#dx-out[aria-busy=true]{opacity:.45}
+.dx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3rem,5vw,5rem) clamp(2rem,8vw,9rem)}
+.dx-card{min-width:0}
+.dx-card .big{font-size:clamp(3.6rem,6.8vw,7rem);margin:.8rem 0 1rem -.02em}
+.dx-card .big span{font-size:.34em;letter-spacing:-.01em;margin-left:.15em}
+.dx-card>p:not(.big){color:var(--mut);max-width:46ch;margin-bottom:1.2rem}
+.dx-card h3 .tag{margin-left:.6em}
+.dx-card dd{overflow-wrap:anywhere;min-width:0;font-variant-numeric:tabular-nums lining-nums}
+.dx-card code{font:400 .8125rem/1.6 var(--mono);overflow-wrap:anywhere}
+.dx-cmd{display:flex;gap:1rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:.4rem}
+.dx-cmd code{min-width:0}
+.dx-foot{display:flex;flex-wrap:wrap;gap:0 2rem;align-items:center;margin-top:2rem;color:var(--mut);font-size:.9375rem}
+
 footer{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5rem clamp(2rem,4vw,4.5rem);padding-bottom:clamp(4rem,7vw,7rem)}
 footer p{color:var(--mut);margin-top:.5rem;font-size:.9375rem}
 
@@ -154,5 +177,6 @@ footer p{color:var(--mut);margin-top:.5rem;font-size:.9375rem}
   #tries i{width:56%}
   .find,.find input{width:100%}
   footer{grid-template-columns:1fr}
+  .dx-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

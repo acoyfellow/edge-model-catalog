@@ -37,3 +37,10 @@
 - openai/gpt-oss-20b: FAIL | audit n/a (fused MXFP4 layout) | outliers FAIL (142.7x, 3/6 projs) | MoE WARN (cos 0.93) | rank PASS (13.6) | 28.4 MB.
 - Qwen/Qwen3-30B-A3B: FAIL | 0.00% dead | outliers PASS (29.1x) | MoE FAIL (cos 0.994 at L47) | rank PASS (24.2) | norm FAIL (48.7% dead L0 norms) | 87.8 MB.
 - inclusionAI/Ling-mini-2.0: WARN | 1.46% dead (L01 11.72%, 49.8% -0.0) | outliers PASS (24.1x) | MoE WARN (cos 0.90, skew 3.67x) | rank PASS (48.8) | 56.5 MB.
+
+## Dissect any model (live API)
+- GET https://catalog.customer0.dev/api/dissect?repo=<org/model> returns JSON: anatomy (type, layers, params, 4-bit size, hops, DO count, cold wake, ms/token), health, prune, lobe, read.
+- Reads config.json and safetensors headers only. Hops are L + 2 for dense and 2*L + 2 when every layer has experts; a dense layer over 60 MiB splits in two and adds a hop.
+- verified: true means the health metrics come from weight-xray.json. Otherwise the score is an estimate and the response includes the weight-xray command to run.
+- Sized at 60 MiB per DO. The 51-model table uses 30 MiB, so DO counts differ.
+- Errors are JSON { error, message }: 400 invalid_repo, 404 not_public or no_config, 422 no_safetensors or unsupported_layout, 503 and 504 for Hugging Face problems.
