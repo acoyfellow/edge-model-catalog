@@ -127,6 +127,15 @@ article>p:not(.big){color:var(--mut);margin:.3rem 0 1.8rem;max-width:40ch}
 .gw-scroll tr.hi td:last-child{color:#3f6289;font-weight:500}
 .gw-note{margin-top:1.5rem;color:var(--mut);font-size:.9375rem;max-width:72ch}
 
+.head code{font:400 .88em/1 var(--mono);color:var(--ink)}
+.wx-scroll th,.wx-scroll td{padding:.65rem 0 .65rem 1.2rem;height:auto}
+.wx-scroll th:first-child,.wx-scroll td:first-child{padding-left:0}
+.wx-scroll .sub{color:var(--mut);font-size:.8125rem}
+.wx-scroll tr.hi td:last-child{color:#3f6289;font-weight:500}
+.wx-st{font:400 .8125rem/1 var(--mono)}
+.wx-warn{color:var(--mut)}
+.wx-fail{color:var(--ink);font-weight:500}
+
 footer{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5rem clamp(2rem,4vw,4.5rem);padding-bottom:clamp(4rem,7vw,7rem)}
 footer p{color:var(--mut);margin-top:.5rem;font-size:.9375rem}
 

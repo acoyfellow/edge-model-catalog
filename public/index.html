@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#gateway">vs. AI Gateway</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#gateway">vs. AI Gateway</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -132,6 +132,33 @@
   </div>
   <p class="gw-note">Prices are per 1M output tokens (input price in parentheses). API prices come from live Workers AI and OpenRouter pricing. DO costs assume RpcTarget sessions (receipt E4 verified the 28× request drop on Nemotron 30B).</p>
 </section>
+
+<section id="health">
+  <div class="head"><h2>Weight health</h2>
+    <p>Real <code>weight-xray</code> forensic checks across eight top catalog models, streamed CPU-only via HTTP Range reads (640 MB total, zero full checkpoint downloads). <span class="tag">Measured · weight-xray v0.3.1</span></p></div>
+  <div class="gw-kpis">
+    <div><p class="big">640<span>MB</span></p><h3>Streamed across 8 models</h3><p>Health and dead-neuron audits ran over Hugging Face HTTP Range reads instead of pulling ~180 GB of full shards.</p></div>
+    <div><p class="big">11.7<span>%</span></p><h3>Dead neurons in Ling-mini L01</h3><p>Only Ling-mini-2.0 had exact-zero dead neurons (1.46% overall). BitNet and Ling also hid 50% of zeros behind IEEE -0.0.</p></div>
+    <div><p class="big">142.7×</p><h3>Outlier spike in gpt-oss-20b</h3><p>Three of six sampled projections carry severe quant-killer spikes. BitNet 2B4T was the cleanest at 2.1×.</p></div>
+  </div>
+  <div class="scroll wx-scroll" tabindex="0" role="region" aria-label="Weight health forensic audit table">
+    <table>
+      <thead><tr><th>Model</th><th>Status</th><th>Dead %</th><th>Outliers</th><th>MoE routers</th><th>Effective rank</th><th>Streamed</th><th>DO pruning &amp; norm note</th></tr></thead>
+      <tbody>
+        <tr><td>LiquidAI/LFM2-1.2B</td><td><span class="wx-st wx-warn">WARN</span></td><td>0.00%</td><td>PASS <span class="sub">29.5×</span></td><td>Dense</td><td>PASS <span class="sub">29.9</span></td><td>130.1 MB</td><td>Clean weights; 11 negative norm gammas (min -3.17)</td></tr>
+        <tr><td>LiquidAI/LFM2-8B-A1B</td><td><span class="wx-st wx-warn">WARN</span></td><td>0.00% <span class="sub">0.01% nz</span></td><td>PASS <span class="sub">17.6×</span></td><td>WARN <span class="sub">cos 0.95</span></td><td>PASS <span class="sub">14.7</span></td><td>98.6 MB</td><td>Clean MLP; router skew 1.73× (worst L23)</td></tr>
+        <tr><td>microsoft/bitnet-b1.58-2B-4T</td><td><span class="wx-st wx-fail">FAIL</span></td><td>0.00% <span class="sub">18.5% zero</span></td><td>PASS <span class="sub">2.1×</span></td><td>Dense</td><td>WARN <span class="sub">2.22</span></td><td>66.8 MB</td><td>Low-rank L5 down_proj; 43.6% dead L1 sub-norm; 50% -0.0</td></tr>
+        <tr><td>unsloth/gemma-3-270m-it</td><td><span class="wx-st wx-fail">FAIL</span></td><td>0.00%</td><td>WARN <span class="sub">36.4×</span></td><td>Dense</td><td>PASS <span class="sub">12.0</span></td><td>44.7 MB</td><td>Clean MLP; norm gamma spike 1193× at L15 (1+w)</td></tr>
+        <tr><td>nvidia/Nemotron-Labs-Cascade-3-30B-A3B</td><td><span class="wx-st wx-fail">FAIL</span></td><td>0.00% <span class="sub">0.69% nz</span></td><td>PASS <span class="sub">22.7×</span></td><td>PASS <span class="sub">cos 0.73</span></td><td>PASS <span class="sub">35.5</span></td><td>127.0 MB</td><td>Healthy routers; L08/L01 near-zero plateau; L48 gamma 50.5×</td></tr>
+        <tr><td>openai/gpt-oss-20b</td><td><span class="wx-st wx-fail">FAIL</span></td><td>n/a <span class="sub">MXFP4 fused</span></td><td>FAIL <span class="sub">142.7×</span></td><td>WARN <span class="sub">cos 0.93</span></td><td>PASS <span class="sub">13.6</span></td><td>28.4 MB</td><td>Severe quant-killer outliers (3/6 projs); fused MoE layout</td></tr>
+        <tr><td>Qwen/Qwen3-30B-A3B</td><td><span class="wx-st wx-fail">FAIL</span></td><td>0.00%</td><td>PASS <span class="sub">29.1×</span></td><td>FAIL <span class="sub">cos 0.99</span></td><td>PASS <span class="sub">24.2</span></td><td>87.8 MB</td><td>Near-collinear routers (L47); 48.7% dead L0 norm gammas</td></tr>
+        <tr class="hi"><td>inclusionAI/Ling-mini-2.0</td><td><span class="wx-st wx-warn">WARN</span></td><td>1.46% <span class="sub">L01 11.7%</span></td><td>PASS <span class="sub">24.1×</span></td><td>WARN <span class="sub">cos 0.90</span></td><td>PASS <span class="sub">48.8</span></td><td>56.5 MB</td><td>Ragged DO-prune candidate on L01; 49.8% -0.0 sign-bit trap</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">Ragged DO pruning: uniform 128-aligned pruning saves 0.00 GiB across all eight models because dead neurons are absent (0.00%) or isolated to a single layer (Ling-mini-2.0 L01 at 11.72%). Because Durable Objects pack per-layer shards independently, ragged per-layer pruning can trim L01 without forcing uniform width across the rest of the model; BitNet-2B4T (min stable rank 2.22) and Qwen3-30B-A3B (router cosine 0.994, 48.7% dead L0 norms) point to low-rank and router-merging wins instead. <a class="link" href="/weight-xray.json">Full SHA-256 JSON receipt</a></p>
+</section>
+
 </main>
 
 <footer id="notes">
