@@ -35,8 +35,8 @@ const typeLabel = (k) => TYPES.find((t) => t[0] === k)[1];
     $('sw-spec').innerHTML = [
       ['Hops per token', nf(m.hops)],
       ['Durable Objects', nf(m.dos)],
-      ['Optimised', `${nf(m.sec * 1000)} ms/tok`],
-      ['Cost, 1M tokens', `$${m.usd.toFixed(2)}`]
+      ['Est. speed', `${nf(m.sec * 1000)} ms/tok`],
+      ['Est. cost / 1M', `$${m.usd.toFixed(2)}`]
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     $('fold').innerHTML = `<b>${m.name}</b>${m.hops} hops per token · ${nf(m.dos)} Durable Objects · ${nf(m.sec * 1000)} ms/tok`;
   }
@@ -187,7 +187,7 @@ const typeLabel = (k) => TYPES.find((t) => t[0] === k)[1];
 })();
 
 /* Collection */
-const COLS = [['name', 'Model', (m) => m.name], ['type', 'Type', (m) => typeLabel(m.type)], ['params', 'Parameters', (m) => m.params.toFixed(2) + 'B'], ['active', 'Active', (m) => m.active.toFixed(2) + 'B'], ['mib', 'Weights, MiB', (m) => nf(m.mib)], ['dos', 'Durable Objects', (m) => nf(m.dos)], ['hops', 'Hops', (m) => m.hops], ['cold', 'Cold wake, s', (m) => m.cold.toFixed(1)], ['built', 'As built, s/token', (m) => m.built.toFixed(2)], ['sec', 'Optimised, s/token', (m) => m.sec.toFixed(3)], ['agg', 'Tokens/s, 16 streams', (m) => m.agg.toFixed(1)], ['usd', '$/1M tokens', (m) => m.usd.toFixed(2)], ['usd16', '$/1M, 16 streams', (m) => m.usd16.toFixed(2)]];
+const COLS = [['name', 'Model', (m) => m.name], ['type', 'Type', (m) => typeLabel(m.type)], ['params', 'Parameters', (m) => m.params.toFixed(2) + 'B'], ['active', 'Active', (m) => m.active.toFixed(2) + 'B'], ['mib', 'Weights, MiB', (m) => nf(m.mib)], ['dos', 'Durable Objects', (m) => nf(m.dos)], ['hops', 'Hops', (m) => m.hops], ['cold', 'Cold start, s', (m) => m.cold.toFixed(1)], ['built', 'As built, s/token', (m) => m.built.toFixed(2)], ['sec', 'Target, s/token', (m) => m.sec.toFixed(3)], ['agg', 'Tokens/s, 16 streams', (m) => m.agg.toFixed(1)], ['usd', '$/1M tokens', (m) => m.usd.toFixed(2)], ['usd16', '$/1M, 16 streams', (m) => m.usd16.toFixed(2)]];
 $('cols').innerHTML = COLS.map((c) => `<th scope="col" data-k="${c[0]}"><button type="button">${c[1]}</button></th>`).join('');
 $('cols').onclick = (e) => { const t = e.target.closest('th'); if (!t) return; const k = t.dataset.k; if (st.col === k) st.dir *= -1; else { st.col = k; st.dir = k === 'agg' ? -1 : 1; } sheet(); };
 function sheet() {
@@ -197,7 +197,7 @@ function sheet() {
   $('rows').innerHTML = (st.all || q ? list : list.slice(0, 12)).map((m) => `<tr class="${m === st.a || m === st.b ? 'on' : ''}">${COLS.map((c, i) => `<td>${i ? c[2](m) : `<button type="button" data-i="${m.i}" aria-pressed="${m === st.a || m === st.b}">${m.name}</button>`}</td>`).join('')}</tr>`).join('');
   document.querySelectorAll('#cols th').forEach((t) => t.setAttribute('aria-sort', t.dataset.k === st.col ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
   $('none').hidden = list.length > 0; $('more').hidden = !!q || list.length <= 12; $('more').textContent = st.all ? 'Show fewer' : `Show all ${list.length}`;
-  $('chosen').textContent = `${st.a.name} and ${st.b.name}, side by side`;
+  $('chosen').textContent = `Compare ${st.a.name} vs. ${st.b.name}`;
 }
 $('rows').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return; const m = CATALOG[b.dataset.i];
@@ -209,7 +209,7 @@ const syncType = tabs($('types'), TYPES, () => st.type, (k) => { st.type = k; sh
 $('clear').onclick = () => { st.q = $('q').value = ''; st.type = 'all'; syncType(); sheet(); };
 
 /* Side by side */
-const LINES = [['hops', 'Hops per token', (v) => nf(v)], ['sec', 'Time per token', (v) => nf(v * 1000) + ' ms'], ['dos', 'Durable Objects', (v) => nf(v)], ['cold', 'Cold wake', (v) => nf(v, 1) + ' s'], ['usd', 'Cost per million tokens', (v) => '$' + v.toFixed(2)]];
+const LINES = [['hops', 'Hops per token', (v) => nf(v)], ['sec', 'Time per token', (v) => nf(v * 1000) + ' ms'], ['dos', 'Durable Objects', (v) => nf(v)], ['cold', 'Cold start', (v) => nf(v, 1) + ' s'], ['usd', 'Cost per 1M tokens', (v) => '$' + v.toFixed(2)]];
 $('pa').innerHTML = $('pb').innerHTML = TYPES.slice(1).map(([k, l]) => `<optgroup label="${l}">${CATALOG.filter((m) => m.type === k).map((m) => `<option value="${m.i}">${m.name}</option>`).join('')}</optgroup>`).join('');
 $('pa').onchange = (e) => { st.a = CATALOG[e.target.value]; pair(); sheet(); };
 $('pb').onchange = (e) => { st.b = CATALOG[e.target.value]; pair(); sheet(); };
@@ -223,7 +223,7 @@ function pair() {
     pa.style.setProperty('--w', a[k] / max * 100 + '%'); pb.style.setProperty('--w', b[k] / max * 100 + '%');
   });
   const N = ['none', 'one', 'two', 'three', 'four', 'five'];
-  $('verdict').textContent = wa === wb ? (wa ? `They are lower on ${N[wa]} each.` : 'They are level on all five.') : wa > wb ? `${a.name} is lower on ${wa === 5 ? 'all five' : N[wa] + ' of five'}.` : `${b.name} is lower on ${wb === 5 ? 'all five' : N[wb] + ' of five'}.`;
+  $('verdict').textContent = wa === wb ? (wa ? `Split: ${wa} each.` : 'Tied on all 5.') : wa > wb ? `${a.name} wins ${wa === 5 ? 'all 5' : wa + ' of 5'}.` : `${b.name} wins ${wb === 5 ? 'all 5' : wb + ' of 5'}.`;
 }
 
 /* Nemotron, four arrangements */
@@ -232,7 +232,7 @@ function plan() {
   $('plan').innerHTML = S.steps.map((s) => `<li><div class="col"><p class="n">${nf(Math.round(s.avg))}</p><div class="b" style="--v:${s.avg / max}">${s.med ? `<div class="m" style="--m:${s.med / s.avg}"><span>${s.med} median</span></div>` : ''}</div></div><h3>${s.t}</h3><small>${s.n}</small></li>`).join('');
   $('say').textContent = S.say;
 }
-tabs($('prompts'), [['P2', 'Blue sky'], ['P1', 'Capital of France'], ['P6', 'Code edit']], () => st.prompt, (k) => { st.prompt = k; plan(); });
+tabs($('prompts'), [['P2', 'Why is the sky blue?'], ['P1', 'Capital of France'], ['P6', 'Code edit']], () => st.prompt, (k) => { st.prompt = k; plan(); });
 
 /* Twenty warm runs */
 function runs(hit = -1) {

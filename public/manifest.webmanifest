@@ -1,7 +1,7 @@
 {
   "name": "Edge Model Catalog",
   "short_name": "Edge Catalog",
-  "description": "Fifty-one open-weight models sized for Cloudflare Durable Objects, with measured edge receipts.",
+  "description": "51 open AI models sized for Cloudflare Durable Objects with no GPUs or containers.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

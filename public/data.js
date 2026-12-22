@@ -62,19 +62,19 @@ P2: { steps: [
   { avg: 936.45, t: 'Chain of 13', n: 'E5, 1,502 DOs, EWR' },
   { avg: 1020.72, t: 'Stacked, chain + draft 4', n: 'E2, 1,502 DOs, EWR' },
   { avg: 646.83, med: 610, t: '13 pairs at 60 MiB', n: 'E2, 1,489 DOs, IAD' }],
-  say: 'Why is the sky blue, in one sentence. The average drops from 1,932 to 647 ms per token, about 3× quicker on the same prompt.' },
+  say: 'Prompt: "Why is the sky blue?" Average drops from 1,932 to 647 ms per token (about 3× faster on the exact same prompt).' },
 P1: { steps: [
   { avg: 2774.57, t: 'Coordinator star', n: 'E5, 1,502 DOs, EWR' },
   { avg: 1201.71, t: 'Chain of 13', n: 'E5, 1,502 DOs, EWR' },
   { avg: 900.14, t: 'Stacked, chain + draft 4', n: 'E2, 1,502 DOs, EWR' },
   { avg: 879.15, med: 588, t: '13 pairs at 60 MiB', n: 'E2, 1,489 DOs, IAD' }],
-  say: 'The capital of France. The answer is only seven tokens, so one slow step drags the average: 879 ms, against a median step of 588.' },
+  say: 'Prompt: "Capital of France." The answer is only 7 tokens, so one slow step pulls the average to 879 ms even though the median step is 588 ms.' },
 P6: { steps: [
   { avg: 690.88, t: 'Stacked, chain + draft 4', n: 'E2, 1,502 DOs, EWR' },
   { avg: 676.73, t: 'Stacked, chain + draft 3', n: 'E2, 1,502 DOs, EWR' },
   { avg: 569, t: 'Stacked, star + draft 3', n: 'E2, 1,502 DOs, EWR' },
   { avg: 568.86, med: 407, t: '13 pairs at 60 MiB', n: 'E2, 1,489 DOs, IAD' }],
-  say: 'A code edit. The last change left the average flat at 569, but the median step falls to 407 and the best run hits 397. The last step used a near-identical prompt with twice the output: 127 tokens, not 64.' }
+  say: 'Prompt: a Python code edit. Average stays at 569 ms, while the median step drops to 407 ms and the best run hits 397 ms. The last setup generated 127 tokens instead of 64.' }
 };
 
 // Warm runs, p50 decode ms per token, in the order they ran.
@@ -82,14 +82,14 @@ const cyc = (a) => Array.from({ length: 20 }, (_, i) => a[i % a.length]);
 window.RUNS = [
 { id: 'nemotron', name: 'Nemotron 30B', max: 700, p: cyc(['P1','P2','P5','P6-edit']),
   v: [617,672.5,663,434,588,610,592.5,401,601.5,580.5,586.5,459,579,592,564,397,569.5,614,591.5,407],
-  facts: [['Ran on','Cloudflare edge, IAD'],['Durable Objects','1,489'],['Best median step','397 ms, run 16'],['That run, on average','562 ms per token'],['Quality checks','20 of 20 pass'],['Token parity','No P9 receipt yet'],['Out of memory','0']] },
+  facts: [['Where it ran','Cloudflare edge (IAD)'],['Durable Objects','1,489'],['Fastest median','397 ms (run 16)'],['Average on that run','562 ms/tok'],['Quality checks','20 of 20 pass'],['Token match','Not tested yet'],['OOM crashes','0']] },
 { id: 'gemma', name: 'Gemma 270M', max: 150, p: cyc(['P1','P2','P5']),
   v: [65,65,65,65,65,65,65,66,64,65,65,64,82,65,64,65,64,65,65,65],
-  facts: [['Ran on','Local workerd'],['Durable Objects','7'],['Warm p50, on receipt','65 ms'],['Matches llama.cpp','50 of 50 tokens in sequence'],['17 × 23','Says 17. So does llama.cpp'],['Largest DO','58.13 MiB of Wasm'],['Out of memory','0']] },
+  facts: [['Where it ran','Local workerd'],['Durable Objects','7'],['Warm median','65 ms/tok'],['Matches llama.cpp','50 of 50 tokens in sequence'],['17 × 23','Says 17. So does llama.cpp'],['Largest DO','58.13 MiB of Wasm'],['OOM crashes','0']] },
 { id: 'lfm2', name: 'LFM2 1.2B', max: 150, p: cyc(['P1','P2','P3','P5']),
   v: [87,80,104,85,94,107,68,95,87,102,89,81,82,90,108,100,100,95,115,86],
-  facts: [['Ran on','Local workerd'],['Durable Objects','19'],['Warm p50, on receipt','90 ms'],['Matches llama.cpp','57 of 57 tokens'],['MMLU-mini','90.63%, 29 of 32'],['GSM8K, 8 items','5 right, llama.cpp got 3'],['Out of memory','0']] },
+  facts: [['Where it ran','Local workerd'],['Durable Objects','19'],['Warm median','90 ms/tok'],['Matches llama.cpp','57 of 57 tokens'],['MMLU-mini','90.63%, 29 of 32'],['GSM8K, 8 items','5 right, llama.cpp got 3'],['OOM crashes','0']] },
 { id: 'bitnet', name: 'BitNet 2B4T', max: 150, p: cyc(['P1','P2','P3','P5']),
   v: [107,99,58,91,90,98,120,99,96,72,97,79,83,76,87,80,90,141,113,103],
-  facts: [['Ran on','Local workerd'],['Durable Objects','17'],['Warm p50, on receipt','96 ms'],['First-pass checks','68 to 73 ms'],['Matches llama.cpp','52 of 52 tokens'],['GSM8K, 8 items','4 right, same as llama.cpp'],['MMLU-mini','84.38%, llama.cpp 87.5%'],['Out of memory','0']] }
+  facts: [['Where it ran','Local workerd'],['Durable Objects','17'],['Warm median','96 ms/tok'],['First checks','68–73 ms/tok'],['Matches llama.cpp','52 of 52 tokens'],['GSM8K, 8 items','4 right, same as llama.cpp'],['MMLU-mini','84.38%, llama.cpp 87.5%'],['OOM crashes','0']] }
 ];
