@@ -158,3 +158,51 @@ test('measured rows match the published runs in data.js', () => {
     assert.equal(m.durable_objects, Number(r.facts.find(([k]) => k === 'Durable Objects')[1].replace(',', '')));
   }
 });
+
+import { analyzeSignedZeroSparsity, parseGgufHeader, dissectGguf } from '../src/dissect.mjs';
+
+test('signed-zero sparsity catches both +0.0 and -0.0 and detects 0% all-dead 32-neuron blocks', () => {
+  // 64 BF16 values: 16x +0.0 (0x0000), 16x -0.0 (0x8000), 32x 1.0 (0x3f80), interleaved so no 32-elem block is all-zero
+  const buf = new Uint8Array(64 * 2);
+  const dv = new DataView(buf.buffer);
+  for (let i = 0; i < 64; i++) {
+    const v = i % 4 === 0 ? 0x0000 : i % 4 === 2 ? 0x8000 : 0x3f80;
+    dv.setUint16(i * 2, v, true);
+  }
+  const r = analyzeSignedZeroSparsity(buf, 'BF16', 32);
+  assert.equal(r.pos_zero, 16);
+  assert.equal(r.neg_zero, 16);
+  assert.equal(r.exact_zero_pct, 50);
+  assert.equal(r.neg_zero_share_pct, 50);
+  assert.equal(r.all_zero_blocks_pct, 0);
+  assert.equal(r.ragged_recommended, true);
+});
+
+test('parseGgufHeader & dissectGguf decode GGUF v3 metadata over HTTP Range', async () => {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const pushU32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); chunks.push(b); };
+  const pushU64 = (v) => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(v), true); chunks.push(b); };
+  const pushStr = (s) => { const sb = enc.encode(s); pushU64(sb.length); chunks.push(sb); };
+  chunks.push(enc.encode('GGUF'));
+  pushU32(3); // version 3
+  pushU64(196); // tensorCount
+  pushU64(2); // kvCount
+  pushStr('general.architecture'); pushU32(8); pushStr('qwen2');
+  pushStr('general.file_type'); pushU32(4); pushU32(15);
+  const total = chunks.reduce((s, c) => s + c.length, 0);
+  const bin = new Uint8Array(total);
+  let o = 0; for (const c of chunks) { bin.set(c, o); o += c.length; }
+
+  const p = parseGgufHeader(bin);
+  assert.equal(p.version, 3);
+  assert.equal(p.tensor_count, 196);
+  assert.equal(p.architecture, 'qwen2');
+  assert.equal(p.file_type, 15);
+
+  const out = await dissectGguf('Qwen/Qwen2.5-0.5B-GGUF', 'qwen2.5-0.5b-q4_k_m.gguf', {
+    fetcher: async () => new Response(bin, { status: 206 }),
+  });
+  assert.equal(out.gguf.architecture, 'qwen2');
+  assert.equal(out.gguf.tensor_count, 196);
+});

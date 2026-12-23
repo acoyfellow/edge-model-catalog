@@ -256,6 +256,7 @@ export function health(repo, cfg, t, a, table) {
     const s = trainabilityV1(v);
     return {
       verified: true, source: 'weight-xray.json', overall_status: v.overall_status,
+      xray_role: 'binary-health-veto', h4_note: 'Binary health veto only (H4: Spearman rho=-0.10 vs param count rho=+1.00). Rank spines with a fixed-budget LoRA probe.',
       trainability: { score: s.score, band: band(s.score), basis: 'score v1 on sampled weights', components: s.components },
       metrics: {
         exact_dead_pct: v.exact_dead_pct, effective_dead_pct: v.effective_dead_pct, near_zero_pct: v.near_zero_pct, zero_elem_pct: v.zero_elem_pct, neg_zero_share_pct: v.neg_zero_share_pct,
@@ -281,6 +282,7 @@ export function health(repo, cfg, t, a, table) {
   const score = round(mid * k, 1);
   return {
     verified: false, source: 'safetensors headers', overall_status: 'ESTIMATE',
+    xray_role: 'binary-health-veto', h4_note: 'Binary health veto only (H4: Spearman rho=-0.10 vs param count rho=+1.00). Rank spines with a fixed-budget LoRA probe.',
     trainability: { score, band: null, basis: `median of ${known.length} scanned models, marked down for header problems`, range: [known[0], known.at(-1)] },
     checks, header, command
   };
@@ -430,5 +432,170 @@ export async function dissect(rawRepo, { fetcher = (...a) => fetch(...a), table 
     prune: prune(repo, cfg, t, a, w, table),
     lobe: lobeFit(repo, a),
     read: { ...read, tensors: tensors.length, checkpoint_bytes: Math.round(t.bytes), exact: read.tensors_inferred === 0 && read.tensors_unresolved === 0 }
+  };
+}
+
+
+/* ---------- ±0.0 exact dead-neuron + 32-neuron block sparsity ---------- */
+export function analyzeSignedZeroSparsity(bytes, dtype = 'BF16', blockSize = 32) {
+  const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const dt = String(dtype).toUpperCase();
+  const elemBytes = dt === 'F32' ? 4 : (dt === 'BF16' || dt === 'F16') ? 2 : 0;
+  if (!elemBytes) throw new DissectError(422, 'unsupported_dtype', `Unsupported float dtype for signed-zero scan: ${dtype}`);
+  const count = Math.floor(buf.byteLength / elemBytes);
+  if (count === 0) return { dtype: dt, count: 0, pos_zero: 0, neg_zero: 0, exact_zero_pct: 0, neg_zero_share_pct: 0, block_size: blockSize, all_zero_blocks_pct: 0, ragged_recommended: false };
+
+  let posZero = 0, negZero = 0, allZeroBlocks = 0, totalBlocks = 0;
+  for (let bStart = 0; bStart < count; bStart += blockSize) {
+    const bEnd = Math.min(count, bStart + blockSize);
+    let blockAllZero = (bEnd - bStart) === blockSize;
+    for (let i = bStart; i < bEnd; i++) {
+      let isZero = false, isNeg = false;
+      if (elemBytes === 4) {
+        const u = dv.getUint32(i * 4, true);
+        isZero = (u & 0x7fffffff) === 0;
+        isNeg = (u >>> 31) === 1;
+      } else {
+        const u = dv.getUint16(i * 2, true);
+        isZero = (u & 0x7fff) === 0;
+        isNeg = (u >>> 15) === 1;
+      }
+      if (isZero) {
+        if (isNeg) negZero++; else posZero++;
+      } else {
+        blockAllZero = false;
+      }
+    }
+    if ((bEnd - bStart) === blockSize) {
+      totalBlocks++;
+      if (blockAllZero) allZeroBlocks++;
+    }
+  }
+  const exactZero = posZero + negZero;
+  const exactZeroPct = round((exactZero / count) * 100, 3);
+  const negZeroSharePct = exactZero > 0 ? round((negZero / exactZero) * 100, 2) : 0;
+  const allZeroBlocksPct = totalBlocks > 0 ? round((allZeroBlocks / totalBlocks) * 100, 3) : 0;
+  return {
+    dtype: dt,
+    count,
+    pos_zero: posZero,
+    neg_zero: negZero,
+    exact_zero_pct: exactZeroPct,
+    neg_zero_share_pct: negZeroSharePct,
+    block_size: blockSize,
+    all_zero_blocks_pct: allZeroBlocksPct,
+    ragged_recommended: exactZeroPct >= 5 && allZeroBlocksPct < exactZeroPct * 0.25,
+  };
+}
+
+/* ---------- Zero-download HTTP Range GGUF v2/v3 header dissector ---------- */
+const GGUF_VAL_SCALAR = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8 };
+
+export function parseGgufHeader(bytes) {
+  const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (buf.byteLength < 24) throw new DissectError(422, 'bad_gguf', 'GGUF header truncated (< 24 bytes).');
+  const magic = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
+  if (magic !== 'GGUF') throw new DissectError(422, 'bad_gguf', `Invalid GGUF magic: ${magic}`);
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const dec = new TextDecoder();
+  const version = dv.getUint32(4, true);
+  if (version < 2 || version > 3) throw new DissectError(422, 'bad_gguf', `Unsupported GGUF version: ${version}`);
+  const tensorCount = Number(dv.getBigUint64(8, true));
+  const kvCount = Number(dv.getBigUint64(16, true));
+
+  let off = 24;
+  const readStr = () => {
+    if (off + 8 > buf.byteLength) return null;
+    const len = Number(dv.getBigUint64(off, true));
+    off += 8;
+    if (len < 0 || len > 65536 || off + len > buf.byteLength) return null;
+    const s = dec.decode(buf.subarray(off, off + len));
+    off += len;
+    return s;
+  };
+  const readVal = (type) => {
+    if (type === 8) return readStr();
+    if (type === 9) {
+      if (off + 12 > buf.byteLength) return null;
+      const elemType = dv.getUint32(off, true);
+      const count = Number(dv.getBigUint64(off + 4, true));
+      off += 12;
+      if (elemType in GGUF_VAL_SCALAR) {
+        const skip = GGUF_VAL_SCALAR[elemType] * count;
+        if (off + skip > buf.byteLength) return null;
+        off += skip;
+        return `[array:${count}]`;
+      }
+      if (elemType === 8) {
+        for (let i = 0; i < count; i++) if (readStr() === null) return null;
+        return `[strings:${count}]`;
+      }
+      return null;
+    }
+    const sz = GGUF_VAL_SCALAR[type];
+    if (!sz || off + sz > buf.byteLength) return null;
+    let v;
+    if (type === 4) v = dv.getUint32(off, true);
+    else if (type === 5) v = dv.getInt32(off, true);
+    else if (type === 6) v = round(dv.getFloat32(off, true), 6);
+    else if (type === 7) v = buf[off] !== 0;
+    else if (type === 10) v = Number(dv.getBigUint64(off, true));
+    else if (type === 11) v = Number(dv.getBigInt64(off, true));
+    else if (type === 12) v = round(dv.getFloat64(off, true), 6);
+    else v = buf[off];
+    off += sz;
+    return v;
+  };
+
+  const metadata = {};
+  let parsedKv = 0;
+  for (let i = 0; i < kvCount; i++) {
+    const key = readStr();
+    if (key === null || off + 4 > buf.byteLength) break;
+    const vtype = dv.getUint32(off, true);
+    off += 4;
+    const val = readVal(vtype);
+    if (val === null) break;
+    parsedKv++;
+    if (typeof val !== 'string' || !val.startsWith('[')) {
+      if (key.startsWith('general.') || key.endsWith('.block_count') || key.endsWith('.embedding_length') || key.endsWith('.context_length') || key.endsWith('.expert_count')) {
+        metadata[key] = val;
+      }
+    }
+  }
+  return {
+    format: 'gguf',
+    version,
+    tensor_count: tensorCount,
+    kv_count: kvCount,
+    kv_parsed: parsedKv,
+    architecture: metadata['general.architecture'] || null,
+    name: metadata['general.name'] || null,
+    file_type: metadata['general.file_type'] ?? null,
+    quantization_version: metadata['general.quantization_version'] ?? null,
+    metadata,
+    bytes_read: buf.byteLength,
+  };
+}
+
+export async function dissectGguf(rawRepo, file, { fetcher = (...a) => fetch(...a) } = {}) {
+  const repo = validateRepo(rawRepo);
+  if (typeof file !== 'string' || !/^[\w.\/-]+\.gguf$/i.test(file) || file.includes('..')) {
+    throw new DissectError(400, 'bad_gguf_file', 'gguf query param must be a valid .gguf file path.');
+  }
+  const url = `https://huggingface.co/${repo}/resolve/main/${file}`;
+  const res = await fetcher(url, { headers: { Range: 'bytes=0-65535' } });
+  if (!res.ok && res.status !== 206) {
+    throw new DissectError(res.status === 404 ? 404 : 502, 'gguf_fetch_failed', `Could not read GGUF header (${res.status}).`);
+  }
+  const { bytes } = await readUpTo(res, 65536);
+  const parsed = parseGgufHeader(bytes);
+  return {
+    repo,
+    file,
+    revision: 'main',
+    gguf: parsed,
+    drift_audit_note: 'Zero-download HTTP Range GGUF header scan. Compare general.file_type & architecture against official safetensors checkpoint for silent norm drift.',
   };
 }
