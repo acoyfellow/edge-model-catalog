@@ -206,3 +206,145 @@ test('parseGgufHeader & dissectGguf decode GGUF v3 metadata over HTTP Range', as
   assert.equal(out.gguf.architecture, 'qwen2');
   assert.equal(out.gguf.tensor_count, 196);
 });
+
+import crypto from 'node:crypto';
+import { handleMcp } from '../src/mcp.mjs';
+
+test('large sharded MoE always reads embed, lm_head, and top-level norm shards (DeepSeek-V3 regression)', async () => {
+  const weightMap = {
+    'model.embed_tokens.weight': 'model-00001-of-00163.safetensors',
+    'model.norm.weight': 'model-00160-of-00163.safetensors',
+    'lm_head.weight': 'model-00160-of-00163.safetensors'
+  };
+  const files = {
+    'config.json': { model_type: 'deepseek_v3', num_hidden_layers: 2, hidden_size: 128, vocab_size: 1000, n_routed_experts: 4, num_experts_per_tok: 2, tie_word_embeddings: false },
+    'model.safetensors.index.json': { metadata: { total_size: 1000 }, weight_map: weightMap }
+  };
+  const shardTensors = new Map();
+  const add = (shard, name, dtype, shape) => {
+    weightMap[name] = shard;
+    if (!shardTensors.has(shard)) shardTensors.set(shard, []);
+    shardTensors.get(shard).push([name, dtype, shape]);
+  };
+  add('model-00001-of-00163.safetensors', 'model.embed_tokens.weight', 'BF16', [1000, 128]);
+  add('model-00160-of-00163.safetensors', 'model.norm.weight', 'BF16', [128]);
+  add('model-00160-of-00163.safetensors', 'lm_head.weight', 'BF16', [1000, 128]);
+  for (let i = 1; i <= 163; i++) {
+    const s = `model-${String(i).padStart(5, '0')}-of-00163.safetensors`;
+    if (i <= 2) {
+      const l = i - 1;
+      add(s, `model.layers.${l}.self_attn.q_proj.weight`, 'BF16', [128, 128]);
+      add(s, `model.layers.${l}.mlp.gate.weight`, 'BF16', [4, 128]);
+      add(s, `model.layers.${l}.mlp.experts.0.up_proj.weight`, 'BF16', [256, 128]);
+    } else if (i >= 161) {
+      add(s, `model.layers.2.embed_tokens.weight`, 'BF16', [1000, 128]);
+    } else if (!shardTensors.has(s)) {
+      add(s, `model.layers.0.mlp.experts.${i % 4}.down_proj.weight`, 'BF16', [128, 256]);
+    }
+  }
+  for (const [s, rows] of shardTensors.entries()) files[s] = file(rows);
+  const { fetcher } = fakeHub(files);
+  const d = await dissect('deepseek-ai/DeepSeek-V3-Sim', { fetcher, table });
+  assert.equal(d.anatomy.tied_embeddings, false);
+  assert.equal(d.read.tensors_unresolved, 0);
+  assert.equal(d.provenance.anatomy, 'estimated');
+});
+
+test('weight-xray.json SHA-256 matches canonical payload and health_only rows do not claim 0% dead', async () => {
+  const copy = structuredClone(table);
+  const claimed = copy.sha256;
+  delete copy.sha256;
+  const computed = crypto.createHash('sha256').update(JSON.stringify(copy)).digest('hex');
+  assert.equal(computed, claimed);
+
+  const healthOnly = table.models.filter((m) => m.audit_status === 'health_only');
+  assert.equal(healthOnly.length, 7);
+  for (const m of healthOnly) {
+    assert.equal(m.exact_dead_pct, null, `${m.repo} should have exact_dead_pct === null`);
+  }
+
+  const { fetcher } = fakeHub({
+    'config.json': { model_type: 'qwen3', num_hidden_layers: 2, hidden_size: 1024, vocab_size: 1000, tie_word_embeddings: true },
+    'model.safetensors': file(dense(2, 1024, 1000, 2048))
+  });
+  const d = await dissect('Qwen/Qwen3-0.6B', { fetcher, table });
+  assert.equal(d.verified, true);
+  assert.equal(d.provenance.health, 'scanned');
+  assert.equal(d.provenance.prune, 'not_audited');
+  assert.equal(d.prune.basis, 'not audited: health-only scan');
+});
+
+test('GGUF repo auto-detection produces full DO anatomy and vocab_size from tokenizer.ggml.tokens', async () => {
+  // Build a GGUF v3 header with llama arch + truncated tokenizer.ggml.tokens array
+  const enc = new TextEncoder();
+  const chunks = [];
+  const u32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); chunks.push(b); };
+  const u64 = (v) => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(v), true); chunks.push(b); };
+  const str = (s) => { const b = enc.encode(s); u64(b.length); chunks.push(b); };
+  chunks.push(enc.encode('GGUF'));
+  u32(3); u64(272); u64(7);
+  str('general.architecture'); u32(8); str('llama');
+  str('general.name'); u32(8); str('SmolLM2-135M');
+  str('llama.block_count'); u32(4); u32(30);
+  str('llama.embedding_length'); u32(4); u32(576);
+  str('llama.feed_forward_length'); u32(4); u32(1536);
+  str('llama.attention.head_count'); u32(4); u32(9);
+  // Truncated tokenizer.ggml.tokens array (claims 49152 strings, buffer ends immediately)
+  str('tokenizer.ggml.tokens'); u32(9); u32(8); u64(49152);
+  const len = chunks.reduce((s, c) => s + c.length, 0);
+  const ggufBytes = new Uint8Array(len);
+  let off = 0; for (const c of chunks) { ggufBytes.set(c, off); off += c.length; }
+
+  const fetcher = async (url) => {
+    if (url.includes('/api/models/')) return Response.json([{ type: 'file', path: 'SmolLM2-135M-Q4_K_M.gguf' }, { type: 'file', path: 'SmolLM2-135M-Q8_0.gguf' }]);
+    if (url.endsWith('SmolLM2-135M-Q4_K_M.gguf')) return new Response(ggufBytes, { status: 206 });
+    return new Response('not found', { status: 404 });
+  };
+  const d = await dissect('bartowski/SmolLM2-135M-Instruct-GGUF', { fetcher, table });
+  assert.equal(d.file, 'SmolLM2-135M-Q4_K_M.gguf');
+  assert.equal(d.gguf.vocab_size, 49152);
+  assert.equal(d.gguf.metadata_complete, false);
+  assert.equal(d.anatomy.num_hidden_layers, 30);
+  assert.equal(d.anatomy.durable_objects, 32);
+  assert.equal(d.provenance.anatomy, 'estimated');
+  assert.equal(d.gguf_files.length, 2);
+});
+
+test('MCP /mcp endpoint supports discovery, initialize, tools/list, dissect, compare, and list_verified', async () => {
+  const { fetcher } = fakeHub({
+    'config.json': { model_type: 'lfm2', num_hidden_layers: 16, hidden_size: 2048, vocab_size: 1000, tie_word_embeddings: true },
+    'model.safetensors': file(dense(16, 2048, 1000, 4096))
+  });
+
+  const infoRes = await handleMcp(new Request('https://catalog.customer0.dev/mcp', { method: 'GET' }), { table, fetcher });
+  assert.equal(infoRes.status, 200);
+  const info = await infoRes.json();
+  assert.deepEqual(info.tools.map((t) => t.name), ['dissect', 'compare', 'list_verified']);
+
+  const rpc = async (method, params = {}) => {
+    const res = await handleMcp(new Request('https://catalog.customer0.dev/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+    }), { table, fetcher });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const init = await rpc('initialize');
+  assert.equal(init.result.serverInfo.name, 'edge-model-catalog');
+
+  const list = await rpc('tools/list');
+  assert.equal(list.result.tools.length, 3);
+
+  const ver = await rpc('tools/call', { name: 'list_verified', arguments: { audit_status: 'ok' } });
+  assert.equal(ver.result.structuredContent.scanned_count, 7);
+  assert.equal(ver.result.structuredContent.measured_runs.length, 4);
+
+  const dis = await rpc('tools/call', { name: 'dissect', arguments: { repo: 'LiquidAI/LFM2-1.2B' } });
+  assert.equal(dis.result.structuredContent.provenance.anatomy, 'measured');
+  assert.equal(dis.result.structuredContent.provenance.health, 'scanned');
+
+  const cmp = await rpc('tools/call', { name: 'compare', arguments: { repo_a: 'LiquidAI/LFM2-1.2B', repo_b: 'LiquidAI/LFM2-1.2B' } });
+  assert.equal(cmp.result.structuredContent.delta_b_minus_a.durable_objects, 0);
+});

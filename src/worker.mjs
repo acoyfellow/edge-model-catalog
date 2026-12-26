@@ -1,5 +1,6 @@
 import table from '../public/weight-xray.json';
 import { dissect, dissectGguf, DissectError, validateRepo } from './dissect.mjs';
+import { handleMcp } from './mcp.mjs';
 
 const json = (body, status, cache) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache, 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' }
@@ -12,7 +13,7 @@ export async function handleDissect(request, ctx, deps = {}) {
     const repo = validateRepo(sp.get('repo'));
     const gguf = sp.get('gguf');
     const cache = deps.cache ?? globalThis.caches?.default;
-    const key = new Request(`${new URL(request.url).origin}/api/dissect?v=2&repo=${encodeURIComponent(repo)}${gguf ? `&gguf=${encodeURIComponent(gguf)}` : ''}`);
+    const key = new Request(`${new URL(request.url).origin}/api/dissect?v=3&repo=${encodeURIComponent(repo)}${gguf ? `&gguf=${encodeURIComponent(gguf)}` : ''}`);
     const hit = await cache?.match(key);
     if (hit) return hit;
     const payload = gguf
@@ -31,6 +32,7 @@ export async function handleDissect(request, ctx, deps = {}) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/mcp') return handleMcp(request, { table });
     if (pathname === '/api/dissect') return handleDissect(request, ctx);
     if (pathname.startsWith('/api/')) return json({ error: 'not_found', message: 'No such endpoint.' }, 404, 'no-store');
     return env.ASSETS.fetch(request);

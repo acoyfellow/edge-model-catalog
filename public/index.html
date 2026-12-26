@@ -76,7 +76,7 @@
 </section>
 
 <section id="dissect">
-  <div class="head"><h2>Dissect any model</h2><p>Paste a public Hugging Face repo. We read its config and safetensors headers, not the weights, and work out how it would run on Durable Objects. <span class="tag">Live</span></p></div>
+  <div class="head"><h2>Dissect any model</h2><p>Paste a public Hugging Face repo. We read its config and safetensors or GGUF headers over HTTP Range, not the weights, and work out how it would run on Durable Objects. <span class="tag">Live</span></p></div>
   <form id="dx-form" class="dx-form">
     <label class="vh" for="dx-repo">Hugging Face repo ID</label>
     <input id="dx-repo" name="repo" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" enterkeyhint="go">
@@ -150,7 +150,7 @@
 
 <section id="health">
   <div class="head"><h2>Weight health</h2>
-    <p>Real <code>weight-xray</code> forensic checks across eight top catalog models, streamed CPU-only via HTTP Range reads (640 MB total, zero full checkpoint downloads). <span class="tag">Measured · weight-xray v0.3.1</span></p></div>
+    <p>Real <code>weight-xray</code> forensic checks across 15 scanned catalog models (8 full health + dead-neuron audits shown below, plus 7 health-only triage spines in weight-xray.json; 930.7 MB total, zero full checkpoint downloads). <span class="tag">Measured · weight-xray v0.3.1</span></p></div>
   <div class="gw-kpis">
     <div><p class="big">640<span>MB</span></p><h3>Streamed across 8 models</h3><p>Health and dead-neuron audits ran over Hugging Face HTTP Range reads instead of pulling ~180 GB of full shards.</p></div>
     <div><p class="big">11.7<span>%</span></p><h3>Dead neurons in Ling-mini L01</h3><p>Only Ling-mini-2.0 had exact-zero dead neurons (1.46% overall). BitNet and Ling also hid 50% of zeros behind IEEE -0.0.</p></div>

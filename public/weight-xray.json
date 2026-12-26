@@ -15,11 +15,11 @@
       "arch_family": "mistral",
       "kind": "dense",
       "overall_status": "WARN",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": 0,
+      "effective_dead_pct": 0,
+      "near_zero_pct": 0,
+      "zero_elem_pct": 0,
+      "neg_zero_share_pct": 0,
       "audit_status": "ok",
       "audit_note": "Clean checkpoint on sampled checks: no dead-neuron collapse, sign-bit traps, or zero-scale blocks detected.",
       "outliers": {
@@ -80,9 +80,9 @@
       "pruning_estimate": {
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
-        "unaligned_gib": 0.0,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "unaligned_gib": 0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
@@ -104,11 +104,11 @@
       "arch_family": "mistral",
       "kind": "moe_2d",
       "overall_status": "WARN",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
+      "exact_dead_pct": 0,
+      "effective_dead_pct": 0,
       "near_zero_pct": 0.006975,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "zero_elem_pct": 0,
+      "neg_zero_share_pct": 0,
       "audit_status": "ok",
       "audit_note": "Clean checkpoint on sampled checks: no dead-neuron collapse, sign-bit traps, or zero-scale blocks detected.",
       "outliers": {
@@ -173,9 +173,9 @@
       "pruning_estimate": {
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
-        "unaligned_gib": 0.0,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "unaligned_gib": 0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
@@ -197,8 +197,8 @@
       "arch_family": "bitnet",
       "kind": "dense",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
+      "exact_dead_pct": 0,
+      "effective_dead_pct": 0,
       "near_zero_pct": null,
       "zero_elem_pct": 18.498886,
       "neg_zero_share_pct": 50.0173,
@@ -211,7 +211,7 @@
           "layers_sampled": 6,
           "max_spike_ratio": 2.093,
           "max_p99_spike_ratio": 2.093,
-          "max_channel_excess_kurtosis": 635.0,
+          "max_channel_excess_kurtosis": 635,
           "max_tensor_excess_kurtosis": -1.14,
           "warn_tensors": 0,
           "fail_tensors": 0
@@ -262,9 +262,9 @@
       "pruning_estimate": {
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
-        "unaligned_gib": 0.0,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "unaligned_gib": 0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
@@ -286,11 +286,11 @@
       "arch_family": "gemma3_text",
       "kind": "dense",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": 0,
+      "effective_dead_pct": 0,
+      "near_zero_pct": 0,
+      "zero_elem_pct": 0,
+      "neg_zero_share_pct": 0,
       "audit_status": "ok",
       "audit_note": "Clean checkpoint on sampled checks: no dead-neuron collapse, sign-bit traps, or zero-scale blocks detected.",
       "outliers": {
@@ -334,7 +334,7 @@
           "norms_scanned": 24,
           "gemma_shift_detected": true,
           "shifted_norms_count": 24,
-          "max_abs_gamma": 1193.0,
+          "max_abs_gamma": 1193,
           "min_gamma": -5.9688,
           "dead_gamma_count": 20,
           "max_dead_pct": 1.9531,
@@ -351,15 +351,15 @@
       "pruning_estimate": {
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
-        "unaligned_gib": 0.0,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "unaligned_gib": 0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
       "network_mb_downloaded": 44.65,
       "health_mb_downloaded": 23.65,
-      "audit_mb_downloaded": 21.0,
+      "audit_mb_downloaded": 21,
       "elapsed_sec": 2.94,
       "receipts": {
         "health_summary_sha256": "f56375379db9797475694080818434cfaddcfd31b2050c44cbb888143ae38618",
@@ -375,11 +375,11 @@
       "arch_family": "nemotron",
       "kind": "moe_2d",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
+      "exact_dead_pct": 0,
+      "effective_dead_pct": 0,
       "near_zero_pct": 0.686961,
-      "zero_elem_pct": 5e-06,
-      "neg_zero_share_pct": 0.0,
+      "zero_elem_pct": 0.000005,
+      "neg_zero_share_pct": 0,
       "audit_status": "ok",
       "audit_note": "BF16/FP16 decay plateau: exact-zero dead neurons are 0.0000%, but unbiased layer-weighted near-zero (rms < 1e-04) is 0.69%. Weight decay often parks dead relu2 neurons near 1e-19..1e-15 instead of literal 0.0.",
       "outliers": {
@@ -444,13 +444,13 @@
       "pruning_estimate": {
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
-        "unaligned_gib": 0.0,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "unaligned_gib": 0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
-      "network_mb_downloaded": 127.0,
+      "network_mb_downloaded": 127,
       "health_mb_downloaded": 36.07,
       "audit_mb_downloaded": 90.93,
       "elapsed_sec": 4.19,
@@ -523,7 +523,7 @@
           "max_abs_gamma": 25.5,
           "min_gamma": -0.3223,
           "dead_gamma_count": 0,
-          "max_dead_pct": 0.0,
+          "max_dead_pct": 0,
           "negative_gamma_count": 2,
           "max_negative_pct": 0.0694,
           "nonfinite_total": 0
@@ -537,7 +537,7 @@
       "pruning_estimate": null,
       "network_mb_downloaded": 28.35,
       "health_mb_downloaded": 28.35,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 1.88,
       "receipts": {
         "health_summary_sha256": "e3abf3eeb0bddb90a87a54f11fc4557361bb88597f888983795cf0977c279485",
@@ -553,11 +553,11 @@
       "arch_family": "qwen",
       "kind": "moe_2d",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": 0,
+      "effective_dead_pct": 0,
+      "near_zero_pct": 0,
+      "zero_elem_pct": 0,
+      "neg_zero_share_pct": 0,
       "audit_status": "ok",
       "audit_note": "Clean checkpoint on sampled checks: no dead-neuron collapse, sign-bit traps, or zero-scale blocks detected.",
       "outliers": {
@@ -622,9 +622,9 @@
       "pruning_estimate": {
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
-        "unaligned_gib": 0.0,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "unaligned_gib": 0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
@@ -716,8 +716,8 @@
         "scope": "extrapolated_down_proj",
         "extrapolated": true,
         "unaligned_gib": 0.1392,
-        "ragged_128_gib": 0.0,
-        "uniform_128_gib": 0.0,
+        "ragged_128_gib": 0,
+        "uniform_128_gib": 0,
         "outlier_warning": null,
         "note": "down_proj/w2 bytes only (extrapolated to all layers and experts); paired up_proj/w1 compaction scales savings ~2x (2.125x MXFP4 with scales, 3x SwiGLU)."
       },
@@ -739,11 +739,11 @@
       "arch_family": "granitemoehybrid",
       "kind": "dense",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -787,7 +787,7 @@
           "norms_scanned": 24,
           "gemma_shift_detected": false,
           "shifted_norms_count": 0,
-          "max_abs_gamma": 122.0,
+          "max_abs_gamma": 122,
           "min_gamma": -0.0806,
           "dead_gamma_count": 51,
           "max_dead_pct": 0.2686,
@@ -806,12 +806,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 118,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -819,12 +819,12 @@
         "reason": "Zero NaN/Inf across 30 sampled tensors (12,644,352 elems); all 118 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 42.16,
       "health_mb_downloaded": 42.16,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 10.51,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
@@ -839,11 +839,11 @@
       "arch_family": "mistral",
       "kind": "dense",
       "overall_status": "WARN",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -887,7 +887,7 @@
           "norms_scanned": 24,
           "gemma_shift_detected": false,
           "shifted_norms_count": 0,
-          "max_abs_gamma": 4.0,
+          "max_abs_gamma": 4,
           "min_gamma": -3.6719,
           "dead_gamma_count": 3,
           "max_dead_pct": 0.0977,
@@ -906,12 +906,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 46,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -919,12 +919,12 @@
         "reason": "Zero NaN/Inf across 31 sampled tensors (13,650,304 elems); all 46 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 27.32,
       "health_mb_downloaded": 27.32,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 15.44,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
@@ -939,11 +939,11 @@
       "arch_family": "mistral",
       "kind": "dense",
       "overall_status": "PASS",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -1006,12 +1006,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 46,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -1019,12 +1019,12 @@
         "reason": "Zero NaN/Inf across 31 sampled tensors (13,790,592 elems); all 46 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 27.6,
       "health_mb_downloaded": 27.6,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 14.21,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
@@ -1039,11 +1039,11 @@
       "arch_family": "llama",
       "kind": "dense",
       "overall_status": "WARN",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -1106,12 +1106,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 34,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -1119,12 +1119,12 @@
         "reason": "Zero NaN/Inf across 36 sampled tensors (25,214,976 elems); all 34 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 50.45,
       "health_mb_downloaded": 50.45,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 15.79,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
@@ -1139,11 +1139,11 @@
       "arch_family": "qwen",
       "kind": "dense",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -1206,12 +1206,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 115,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -1219,12 +1219,12 @@
         "reason": "Zero NaN/Inf across 36 sampled tensors (24,394,112 elems); all 115 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 48.83,
       "health_mb_downloaded": 48.83,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 14.28,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
@@ -1239,11 +1239,11 @@
       "arch_family": "qwen",
       "kind": "dense",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -1306,12 +1306,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 115,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -1319,12 +1319,12 @@
         "reason": "Zero NaN/Inf across 36 sampled tensors (22,048,128 elems); all 115 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 44.16,
       "health_mb_downloaded": 44.16,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 9.03,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
@@ -1339,11 +1339,11 @@
       "arch_family": "llama",
       "kind": "dense",
       "overall_status": "FAIL",
-      "exact_dead_pct": 0.0,
-      "effective_dead_pct": 0.0,
-      "near_zero_pct": 0.0,
-      "zero_elem_pct": 0.0,
-      "neg_zero_share_pct": 0.0,
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
       "audit_status": "health_only",
       "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 1.0, HTTP Range reads) in <3B spine triage.",
       "outliers": {
@@ -1406,12 +1406,12 @@
           "inf_count": 0,
           "nonfinite_scale_blocks": 0,
           "subnormal_count": 0,
-          "max_subnormal_pct": 0.0,
+          "max_subnormal_pct": 0,
           "saturated_tensors_warn": 0,
           "saturated_tensors_fail": 0,
           "zero_scale_blocks": 0,
           "total_scale_blocks": 0,
-          "zero_scale_pct": 0.0,
+          "zero_scale_pct": 0,
           "sensitive_headers_checked": 50,
           "low_bit_sensitive_fail": 0,
           "low_bit_sensitive_warn": 0
@@ -1419,17 +1419,18 @@
         "reason": "Zero NaN/Inf across 36 sampled tensors (25,214,976 elems); all 50 inspected sensitive headers have safe precision."
       },
       "pruning_estimate": {
-        "exact_dead_pct": 0.0,
-        "note": "Dense <3B spine; health-only triage scan."
+        "exact_dead_pct": null,
+        "note": "Dense <3B spine; health-only triage scan (dead-neuron audit not run)."
       },
       "network_mb_downloaded": 50.46,
       "health_mb_downloaded": 50.46,
-      "audit_mb_downloaded": 0.0,
+      "audit_mb_downloaded": 0,
       "elapsed_sec": 18.05,
       "receipts": {
         "triage_receipt_sha256": "8a9c67aa3758244e2ec0a003e8f61c7facbf88b2c2e106b204470a4c30e0ae9d"
       }
     }
   ],
-  "sha256": "35c9d69353525e49f220c76e9d80e956ebb6d16c0176379ce26562817c8396d9"
+  "sha256_basis": "sha256(JSON.stringify(doc_without_sha256))",
+  "sha256": "1745248dc0e7596318db1124824cee4524920a15988cd949cd830adcfc6f32b8"
 }

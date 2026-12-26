@@ -28,7 +28,7 @@
 - Unhosted / private / custom .lobe tier ($0/mo idle on DOs): Gemma-3-270M (65 ms/tok, $0.05/M), LFM2-1.2B (90 ms/tok, $0.20/M), BitNet-2B4T (96 ms/tok, $0.29/M), Ling-mini-2.0 ($0.25/M).
 
 ## Weight Health (aktor-lab/weight-xray v0.3.1, HTTP Range reads)
-- Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 35c9d69353525e49f220c76e9d80e956ebb6d16c0176379ce26562817c8396d9, 639.7 MB total streamed across 8 models, CPU-only, 0 full shard downloads).
+- Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 1745248dc0e7596318db1124824cee4524920a15988cd949cd830adcfc6f32b8, 930.7 MB total streamed across 15 models: 8 full health+audit + 7 health-only triage, CPU-only, 0 full shard downloads).
 - LiquidAI/LFM2-1.2B: WARN | 0.00% dead | outliers PASS (29.5x) | dense | rank PASS (29.9) | norm WARN (11 negative gammas) | 130.1 MB.
 - LiquidAI/LFM2-8B-A1B: WARN | 0.00% dead (0.01% near-zero) | outliers PASS (17.6x) | MoE WARN (cos 0.95, skew 1.73x) | rank PASS (14.7) | 98.6 MB.
 - microsoft/bitnet-b1.58-2B-4T: FAIL | 0.00% dead (18.5% zero-elem, 50.0% -0.0) | outliers PASS (2.1x) | dense | rank WARN (2.22 at L5 down_proj) | norm FAIL (43.6% dead L1 sub-norm) | 66.8 MB.
@@ -44,3 +44,8 @@
 - verified: true means the health metrics come from weight-xray.json. Otherwise the score is an estimate and the response includes the weight-xray command to run.
 - Sized at 60 MiB per DO. The 51-model table uses 30 MiB, so DO counts differ.
 - Errors are JSON { error, message }: 400 invalid_repo, 404 not_public or no_config, 422 no_safetensors or unsupported_layout, 503 and 504 for Hugging Face problems.
+
+## MCP endpoint (for agents)
+- POST https://catalog.customer0.dev/mcp (Streamable HTTP JSON-RPC 2.0; GET /mcp for discovery).
+- Tools: dissect (safetensors or GGUF repo), compare (two repos side by side), list_verified (15 scanned spines + 4 measured runs).
+- Every response includes explicit provenance tags (measured | scanned | estimated | not_audited).

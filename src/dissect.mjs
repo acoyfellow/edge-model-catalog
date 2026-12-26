@@ -300,7 +300,7 @@ export function prune(repo, cfg, t, a, h, table) {
   const typical = known ? own : [...rates].sort((x, y) => x - y)[rates.length >> 1];
   const width = a.is_moe || cfg.ffnWidth ? cfg.ffnWidth : null;
   return {
-    basis: known ? 'sampled weights' : h.verified ? 'not measured: fused layout' : 'estimated',
+    basis: known ? 'sampled weights' : h.verified ? (row?.audit_status === 'health_only' ? 'not audited: health-only scan' : 'not measured: fused layout') : 'estimated',
     unit: a.is_moe ? 'expert' : 'layer',
     ffn_mib: round(ffnMib, 1), ffn_share_pct: round(ffnMib / a.packed.mib * 100, 1),
     dead_pct: { typical: round(typical, 2), high: round(high, 2) }, savings_mib: { typical: known && typeof aligned === 'number' ? round(aligned * 1024, 1) : round(ffnMib * typical / 100, 1), high: round(ffnMib * high / 100, 1) },
@@ -385,9 +385,16 @@ async function pool(items, n, fn) {
   return out;
 }
 
-export function pickShards(files, max = MAX_SHARDS) {
+export function pickShards(files, max = MAX_SHARDS, required = []) {
   const s = [...new Set(files)].sort();
-  return s.length <= max ? s : [...new Set(Array.from({ length: max }, (_, i) => s[Math.round(i * (s.length - 1) / (max - 1))]))];
+  if (s.length <= max) return s;
+  const req = [...new Set(required)].filter((f) => s.includes(f));
+  const picked = new Set(req);
+  const target = Math.max(max, req.length);
+  for (let i = 0; i < max && picked.size < target; i++) {
+    picked.add(s[Math.round(i * (s.length - 1) / (max - 1))]);
+  }
+  return [...picked].sort();
 }
 
 // Shards we skip repeat the same layer shapes, so fill them in from a tensor with the same name pattern.
@@ -402,15 +409,57 @@ export function fillFromPatterns(tensors, names) {
   return { tensors: tensors.concat(filled), inferred: filled.length, unresolved };
 }
 
+async function listGgufFiles(repo, fetcher) {
+  try {
+    const res = await fetcher(`${HF}/api/models/${repo}/tree/main`, {
+      headers: { 'user-agent': 'edge-model-catalog-dissect/1' },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) return [];
+    const items = await res.json();
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter((x) => x?.type === 'file' && typeof x.path === 'string' && /\.gguf$/i.test(x.path) && !x.path.includes('..'))
+      .map((x) => x.path)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+export function pickDefaultGguf(files) {
+  if (!files.length) return null;
+  const prefs = [/q4_k_m\.gguf$/i, /q4_k_s\.gguf$/i, /q4_0\.gguf$/i, /q8_0\.gguf$/i, /q4/i];
+  for (const re of prefs) {
+    const hit = files.find((f) => re.test(f));
+    if (hit) return hit;
+  }
+  return files[0];
+}
+
 export async function dissect(rawRepo, { fetcher = (...a) => fetch(...a), table }) {
   const repo = validateRepo(rawRepo), h = hub(fetcher, repo);
   const [config, index] = await Promise.all([h.json('config.json', MIB), h.json('model.safetensors.index.json', 24 * MIB)]);
-  if (!config || typeof config !== 'object') throw new DissectError(404, 'no_config', 'No config.json on the main branch. GGUF-only and adapter repos are not supported.');
+  if (!config || typeof config !== 'object') {
+    const ggufs = await listGgufFiles(repo, fetcher);
+    const picked = pickDefaultGguf(ggufs);
+    if (picked) {
+      const out = await dissectGguf(repo, picked, { fetcher, table });
+      return { ...out, gguf_files: ggufs.slice(0, 25) };
+    }
+    throw new DissectError(404, 'no_config', 'No config.json or .gguf files on the main branch.');
+  }
 
   let tensors, read;
   if (index?.weight_map) {
-    const names = Object.keys(index.weight_map), all = new Set(Object.values(index.weight_map)), files = pickShards([...all]);
+    const names = Object.keys(index.weight_map), all = new Set(Object.values(index.weight_map));
     if (![...all].every((f) => typeof f === 'string' && /^[\w.\/-]+\.safetensors$/.test(f) && !f.includes('..'))) throw new DissectError(422, 'bad_index', 'The safetensors index lists an unexpected file name.');
+    const required = [];
+    for (const [name, shard] of Object.entries(index.weight_map)) {
+      const role = roleOf(name);
+      if (role === 'embed' || role === 'head' || (role === 'norm' && layerOf(name) === null)) required.push(shard);
+    }
+    const files = pickShards([...all], MAX_SHARDS, required);
     const got = await pool(files, 6, h.header);
     if (got.some((x) => !x)) throw new DissectError(422, 'missing_shard', 'The index lists a safetensors file that is not in the repo.');
     const f = fillFromPatterns(got.flatMap((x) => x.tensors), names);
@@ -418,19 +467,35 @@ export async function dissect(rawRepo, { fetcher = (...a) => fetch(...a), table 
     read = { files_read: files.length, files_total: all.size, header_bytes: got.reduce((s, x) => s + x.bytes, 0), tensors_inferred: f.inferred, tensors_unresolved: f.unresolved, index_total_size: typeof index.metadata?.total_size === 'number' ? index.metadata.total_size : null };
   } else {
     const one = await h.header('model.safetensors');
-    if (!one) throw new DissectError(422, 'no_safetensors', 'No model.safetensors on the main branch. The bench only reads safetensors checkpoints.');
+    if (!one) {
+      const ggufs = await listGgufFiles(repo, fetcher);
+      const picked = pickDefaultGguf(ggufs);
+      if (picked) {
+        const out = await dissectGguf(repo, picked, { fetcher, table });
+        return { ...out, gguf_files: ggufs.slice(0, 25) };
+      }
+      throw new DissectError(422, 'no_safetensors', 'No model.safetensors or .gguf files on the main branch.');
+    }
     tensors = one.tensors;
     read = { files_read: 1, files_total: 1, header_bytes: one.bytes, tensors_inferred: 0, tensors_unresolved: 0, index_total_size: null };
   }
 
   const cfg = readConfig(config), t = tally(tensors, cfg), a = anatomy(cfg, t), w = health(repo, cfg, t, a, table);
+  const p = prune(repo, cfg, t, a, w, table);
+  const l = lobeFit(repo, a);
   const measured = MEASURED[repo.toLowerCase()] || null;
   return {
     repo, revision: 'main', verified: w.verified,
+    provenance: {
+      anatomy: measured ? 'measured' : 'estimated',
+      health: w.verified ? 'scanned' : 'estimated',
+      prune: p.basis === 'sampled weights' ? 'scanned' : p.basis.startsWith('not ') ? 'not_audited' : 'estimated',
+      lobe: l.loads_today ? 'measured' : 'estimated'
+    },
     anatomy: { ...a, measured },
     health: w,
-    prune: prune(repo, cfg, t, a, w, table),
-    lobe: lobeFit(repo, a),
+    prune: p,
+    lobe: l,
     read: { ...read, tensors: tensors.length, checkpoint_bytes: Math.round(t.bytes), exact: read.tensors_inferred === 0 && read.tensors_unresolved === 0 }
   };
 }
@@ -491,6 +556,7 @@ export function analyzeSignedZeroSparsity(bytes, dtype = 'BF16', blockSize = 32)
 
 /* ---------- Zero-download HTTP Range GGUF v2/v3 header dissector ---------- */
 const GGUF_VAL_SCALAR = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8 };
+const GGUF_KEEP_SUFFIX = /(\.block_count|\.embedding_length|\.context_length|\.feed_forward_length|\.expert_feed_forward_length|\.expert_count|\.expert_used_count|\.attention\.head_count|\.attention\.head_count_kv|\.vocab_size)$/;
 
 export function parseGgufHeader(bytes) {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -505,6 +571,7 @@ export function parseGgufHeader(bytes) {
   const kvCount = Number(dv.getBigUint64(16, true));
 
   let off = 24;
+  let vocabFromTokens = null;
   const readStr = () => {
     if (off + 8 > buf.byteLength) return null;
     const len = Number(dv.getBigUint64(off, true));
@@ -514,13 +581,14 @@ export function parseGgufHeader(bytes) {
     off += len;
     return s;
   };
-  const readVal = (type) => {
+  const readVal = (type, key) => {
     if (type === 8) return readStr();
     if (type === 9) {
       if (off + 12 > buf.byteLength) return null;
       const elemType = dv.getUint32(off, true);
       const count = Number(dv.getBigUint64(off + 4, true));
       off += 12;
+      if (key === 'tokenizer.ggml.tokens' && count > 0) vocabFromTokens = count;
       if (elemType in GGUF_VAL_SCALAR) {
         const skip = GGUF_VAL_SCALAR[elemType] * count;
         if (off + skip > buf.byteLength) return null;
@@ -555,27 +623,126 @@ export function parseGgufHeader(bytes) {
     if (key === null || off + 4 > buf.byteLength) break;
     const vtype = dv.getUint32(off, true);
     off += 4;
-    const val = readVal(vtype);
+    const val = readVal(vtype, key);
     if (val === null) break;
     parsedKv++;
     if (typeof val !== 'string' || !val.startsWith('[')) {
-      if (key.startsWith('general.') || key.endsWith('.block_count') || key.endsWith('.embedding_length') || key.endsWith('.context_length') || key.endsWith('.expert_count')) {
+      if (key.startsWith('general.') || GGUF_KEEP_SUFFIX.test(key)) {
         metadata[key] = val;
       }
     }
   }
+  const arch = metadata['general.architecture'] || null;
+  const vocab = metadata[`${arch}.vocab_size`] ?? vocabFromTokens ?? null;
   return {
     format: 'gguf',
     version,
     tensor_count: tensorCount,
     kv_count: kvCount,
     kv_parsed: parsedKv,
-    architecture: metadata['general.architecture'] || null,
+    metadata_complete: parsedKv === kvCount,
+    architecture: arch,
     name: metadata['general.name'] || null,
     file_type: metadata['general.file_type'] ?? null,
     quantization_version: metadata['general.quantization_version'] ?? null,
+    vocab_size: vocab,
     metadata,
     bytes_read: buf.byteLength,
+  };
+}
+
+function ggufQuantBpp(fileType, fileName) {
+  const name = String(fileName || '').toUpperCase();
+  if (fileType === 0 || /F32/.test(name)) return { label: 'f32', bpp: 4.0 };
+  if (fileType === 1 || /F16|BF16/.test(name)) return { label: 'f16', bpp: 2.0 };
+  if (fileType === 7 || /Q8_0/.test(name)) return { label: 'q8_0', bpp: 1.0625 };
+  if (fileType === 18 || /Q6_K/.test(name)) return { label: 'q6_k', bpp: 0.82 };
+  if (fileType === 16 || fileType === 17 || /Q5_K/.test(name)) return { label: 'q5_k', bpp: 0.69 };
+  if (fileType === 15 || /Q4_K_M/.test(name)) return { label: 'q4_k_m', bpp: 0.58 };
+  if (fileType === 14 || /Q4_K_S/.test(name)) return { label: 'q4_k_s', bpp: 0.56 };
+  if (fileType === 2 || /Q4_0/.test(name)) return { label: 'q4_0', bpp: MODEL.q4BytesPerParam };
+  if (/Q3_K/.test(name)) return { label: 'q3_k', bpp: 0.44 };
+  if (/Q2_K|IQ2/.test(name)) return { label: 'q2_k', bpp: 0.34 };
+  return { label: 'q4', bpp: MODEL.q4BytesPerParam };
+}
+
+export function ggufAnatomy(parsed, file) {
+  const m = parsed.metadata || {};
+  const arch = parsed.architecture;
+  if (!arch) return null;
+  const L = num(m[`${arch}.block_count`]);
+  const H = num(m[`${arch}.embedding_length`]);
+  if (!L || !H) return null;
+  const V = num(parsed.vocab_size, m[`${arch}.vocab_size`]) || 32000;
+  const heads = num(m[`${arch}.attention.head_count`]) || 1;
+  const kvHeads = num(m[`${arch}.attention.head_count_kv`]) || heads;
+  const experts = num(m[`${arch}.expert_count`]);
+  const perTok = experts > 1 ? num(m[`${arch}.expert_used_count`]) || 2 : null;
+  const F = num(m[`${arch}.expert_feed_forward_length`], m[`${arch}.feed_forward_length`]) || Math.round(H * 3.5);
+  const moe = experts > 1;
+  const hybrid = /mamba|lfm2|jamba|falcon_h1|nemotron_h|granite/i.test(arch);
+
+  const attnParams = 2 * H * H + 2 * H * Math.round(H * kvHeads / heads);
+  const normParams = 2 * H;
+  const routerParams = moe ? H * experts : 0;
+  const ffnParams = moe ? experts * 3 * H * F : 3 * H * F;
+  const embedParams = V * H;
+  const tied = !moe && H <= 2048;
+  const headParams = tied ? 0 : V * H;
+
+  const totalParams = embedParams + headParams + L * (attnParams + normParams + routerParams + ffnParams);
+  const activeExpertParams = moe && perTok ? ffnParams * perTok / experts : ffnParams;
+  const activeParams = totalParams - (tied ? 0 : embedParams) - L * ffnParams + L * activeExpertParams;
+
+  const q = ggufQuantBpp(parsed.file_type, file);
+  const mib = (p) => p * MODEL.q4BytesPerParam / MIB;
+  const slices = (x) => x > 0 ? Math.ceil(x / MODEL.sliceMib) : 0;
+
+  const trunkMib = mib(attnParams + normParams + routerParams);
+  const expertMib = moe ? mib(ffnParams) : 0;
+  const denseLayerMib = moe ? 0 : mib(attnParams + normParams + ffnParams);
+  let layerDos = 0, expertStages = 0, splitStages = 0, peak = 0;
+  if (moe) {
+    const ts = slices(trunkMib), es = slices(expertMib);
+    expertStages = L;
+    layerDos = L * (ts + es);
+    peak = Math.max(ts ? trunkMib / ts : 0, es ? expertMib / es : 0);
+  } else {
+    const ls = slices(denseLayerMib);
+    if (ls > 1) splitStages = L;
+    layerDos = L * ls;
+    peak = ls ? denseLayerMib / ls : 0;
+  }
+  const embedMib = mib(embedParams), headMib = mib(headParams);
+  const ends = slices(embedMib) + slices(headMib);
+  const headSlice = tied ? embedMib / slices(embedMib) : headMib / slices(headMib);
+  peak = Math.max(peak, embedMib / slices(embedMib), headSlice);
+  const hops = L + expertStages + splitStages + 2;
+  const dos = layerDos + ends + 1;
+  const packedMib = embedMib + headMib + L * (moe ? trunkMib + expertMib : denseLayerMib);
+  const activeB = activeParams / 1e9;
+  const maxLayer = moe ? trunkMib + expertMib : denseLayerMib;
+  const group = moe || !maxLayer ? 1 : Math.min(L, Math.floor(MODEL.sliceMib / maxLayer));
+  const grouped = group > 1 ? (() => { const g = Math.ceil(L / group); return { layers_per_do: group, durable_objects: g + ends + 1, hops_per_token: g + 2, ms_per_token: estimateMs(g + 2, activeB, false) }; })() : null;
+  const formula = expertStages === L ? '2*L + 2' : `L + ${splitStages ? `${splitStages} split layers + ` : ''}2`;
+
+  return {
+    type: moe ? 'moe' : hybrid ? 'hybrid' : 'dense',
+    is_moe: moe, is_hybrid: hybrid,
+    model_type: arch, architecture: arch,
+    num_hidden_layers: L, hidden_size: H, vocab_size: V,
+    num_local_experts: moe ? experts : null, num_experts_per_tok: perTok, moe_layers: moe ? L : 0,
+    total_params: Math.round(totalParams), active_params_per_token: Math.round(activeParams), other_params: 0,
+    tied_embeddings: tied, duplicate_head_dropped: false,
+    packed: { format: `q4 (source gguf: ${q.label})`, mib: round(packedMib, 1), gib: round(packedMib / 1024, 2) },
+    hops_per_token: hops, hops_formula: formula,
+    durable_objects: dos,
+    slice_mib: MODEL.sliceMib, est_peak_ram_mib: round(peak + MODEL.runtimeMib, 1), ram_ceiling_mib: MODEL.ramCeilingMib,
+    cold_wake_s: round(MODEL.coldBaseS + MODEL.coldSPerMib * packedMib, 1),
+    ms_per_token: estimateMs(hops, activeB, false),
+    grouped,
+    head_slice_mib: round(headSlice, 1),
+    measured: null
   };
 }
 
@@ -591,11 +758,37 @@ export async function dissectGguf(rawRepo, file, { fetcher = (...a) => fetch(...
   }
   const { bytes } = await readUpTo(res, 65536);
   const parsed = parseGgufHeader(bytes);
+  const a = ggufAnatomy(parsed, file);
+  const l = a ? lobeFit(repo, a) : { fits: false, loads_today: false, reason: 'Architecture dimensions missing from GGUF header.' };
   return {
     repo,
     file,
     revision: 'main',
+    verified: false,
+    provenance: {
+      anatomy: 'estimated',
+      health: 'estimated',
+      prune: 'estimated',
+      lobe: 'estimated'
+    },
     gguf: parsed,
+    anatomy: a,
+    health: {
+      verified: false,
+      source: 'gguf header',
+      overall_status: 'ESTIMATE',
+      xray_role: 'binary-health-veto',
+      h4_note: 'Binary health veto only (H4: Spearman rho=-0.10 vs param count rho=+1.00). Rank spines with a fixed-budget LoRA probe.',
+      trainability: { score: 75.3, band: null, basis: 'GGUF header only; quantized weights cannot be audited for dead neurons without the BF16 source.', range: [19.7, 97.8] },
+      checks: [
+        { name: 'GGUF header', status: 'PASS', note: `GGUF v${parsed.version}, ${parsed.tensor_count} tensors, ${parsed.kv_parsed}/${parsed.kv_count} KV pairs read.` },
+        { name: 'Quantized checkpoint', status: 'WARN', note: 'GGUF files are pre-quantized. Train LoRA adapters from the BF16 safetensors checkpoint.' }
+      ],
+      header: { dtypes: { GGUF: 100 }, bits_per_param: ggufQuantBpp(parsed.file_type, file).bpp * 8, norm_tensors: 0, router_tensors: 0, low_bit_norm_or_router_tensors: 0, quantization: { method: 'gguf', file_type: parsed.file_type } },
+      command: `weight-xray health ${repo} --out ./xray --mode quick`
+    },
+    lobe: l,
+    read: { files_read: 1, files_total: 1, header_bytes: parsed.bytes_read, tensors_inferred: 0, tensors_unresolved: 0, index_total_size: null, tensors: parsed.tensor_count, checkpoint_bytes: null, exact: parsed.metadata_complete },
     drift_audit_note: 'Zero-download HTTP Range GGUF header scan. Compare general.file_type & architecture against official safetensors checkpoint for silent norm drift.',
   };
 }

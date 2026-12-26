@@ -69,10 +69,22 @@ function lobeCard(l) {
   ]);
 }
 
+function ggufCard(g, file) {
+  return card('GGUF header', g.metadata_complete ? 'Complete' : 'Partial', `v${g.version}`, `${nf(g.tensor_count)} tensors`, 'Zero-download HTTP Range scan of the first 64 KiB of the GGUF file.', [
+    ['File', file],
+    ['Architecture', g.architecture || 'unknown'],
+    ['KV metadata read', `${nf(g.kv_parsed)} of ${nf(g.kv_count)}`],
+    g.vocab_size && ['Vocab size', nf(g.vocab_size)],
+    g.file_type != null && ['GGUF file_type', String(g.file_type)]
+  ]);
+}
+
 function render(d) {
   const r = d.read;
-  out.innerHTML = `<div class="dx-grid">${anatomyCard(d.anatomy)}${healthCard(d.health)}${pruneCard(d.prune, d.anatomy.is_moe)}${lobeCard(d.lobe)}</div>
-    <div class="dx-foot"><span>Read ${nf(r.header_bytes / 1024)} KiB of headers from ${r.files_read} of ${r.files_total} ${r.files_total === 1 ? 'file' : 'files'}${r.exact ? '' : '. The rest was filled in from matching layers'}. The table above uses 30 MiB per object, so its counts differ.</span><a class="link" href="/api/dissect?repo=${encodeURIComponent(d.repo)}">JSON</a><a class="link" href="https://huggingface.co/${esc(d.repo)}">Hugging Face</a></div>`;
+  const third = d.prune ? pruneCard(d.prune, d.anatomy.is_moe) : d.gguf ? ggufCard(d.gguf, d.file) : '';
+  const jsonHref = `/api/dissect?repo=${encodeURIComponent(d.repo)}${d.file ? `&gguf=${encodeURIComponent(d.file)}` : ''}`;
+  out.innerHTML = `<div class="dx-grid">${d.anatomy ? anatomyCard(d.anatomy) : ''}${healthCard(d.health)}${third}${lobeCard(d.lobe)}</div>
+    <div class="dx-foot"><span>Read ${nf(r.header_bytes / 1024)} KiB of headers from ${r.files_read} of ${r.files_total} ${r.files_total === 1 ? 'file' : 'files'}${d.file ? ` (${esc(d.file)})` : ''}${r.exact ? '' : d.gguf ? ' (tokenizer array truncated at 64 KiB)' : '. The rest was filled in from matching layers'}. The table above uses 30 MiB per object, so its counts differ.</span><a class="link" href="${jsonHref}">JSON</a><a class="link" href="https://huggingface.co/${esc(d.repo)}">Hugging Face</a></div>`;
   out.hidden = false;
 }
 
