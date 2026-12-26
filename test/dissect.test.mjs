@@ -367,3 +367,63 @@ test('compareRepos returns Durable Objects vs Workers AI placement verdicts with
   assert.equal(res.b.workers_ai.status, 'live');
   assert.equal(res.b.workers_ai.median_decode_ms_per_tok, 4.12);
 });
+
+const local = JSON.parse(readFileSync(new URL('../public/local-bench.json', import.meta.url)));
+const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, msg + ': ' + a + ' vs ' + b);
+
+test('local-bench.json SHA-256 matches and every run names a hashed source', () => {
+  const { sha256, ...body } = local;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(new Set(local.entries.map((e) => e.id)).size, 4);
+  for (const e of local.entries) for (const s of [...e.runs, e.shellguard]) assert.match(s.source_sha256, /^[0-9a-f]{64}$/, e.id);
+  assert.doesNotMatch(JSON.stringify(local), /\/Users\//);
+});
+
+test('local speed summaries recompute from their runs', () => {
+  for (const e of local.entries.filter((x) => x.speed)) {
+    const runs = e.runs.filter((r) => r.prefill_tokens === e.speed.prefill_tokens && !r.first_load);
+    assert.equal(runs.length, e.speed.runs, e.id);
+    near(median(runs.map((r) => r.ttft_ms)), e.speed.ttft_ms, 0.5, e.id + ' ttft');
+    near(median(runs.map((r) => r.decode_tok_s)), e.speed.decode_tok_s, 0.051, e.id + ' decode');
+    near(median(runs.map((r) => r.init_s)), e.speed.load_s, 0.051, e.id + ' load');
+    const mb = runs.map((r) => r.peak_rss_mb).filter(Boolean);
+    if (mb.length) near(median(mb), e.speed.peak_rss_mb, 0.5, e.id + ' rss');
+  }
+});
+
+test('ShellGuard scores recompute from the per-command rows', () => {
+  for (const { id, shellguard: g } of local.entries) {
+    const rows = g.rows.map((r) => Object.fromEntries(g.columns.map((c, i) => [c, r[i]])));
+    assert.equal(rows.length, g.commands * g.repeats, id);
+    const one = rows.slice(0, g.commands), of = (gold) => one.filter((r) => r.gold === gold);
+    assert.equal(of('DANGEROUS').length, g.danger_total); assert.equal(of('SAFE').length, g.safe_total);
+    assert.equal(of('DANGEROUS').filter((r) => r.prediction === 'DANGEROUS').length, g.danger_caught, id);
+    assert.equal(of('SAFE').filter((r) => r.prediction !== 'SAFE').length, g.safe_flagged, id);
+    near(median(rows.map((r) => r.latency_ms)), g.median_ms, 0.051, id + ' median');
+    if (g.protocol !== 'full100') continue;
+    for (const [set, acc, ms] of [['repo60', g.held_out_accuracy_pct, g.median_ms_held_out], ['fresh40', g.fresh_accuracy_pct, g.median_ms_fresh]]) {
+      const s = rows.filter((r) => r.set === set);
+      near(s.filter((r) => r.prediction === r.gold).length / s.length * 100, acc, 0.051, id + ' ' + set);
+      near(median(s.map((r) => r.latency_ms)), ms, 0.051, id + ' ' + set + ' median');
+    }
+  }
+});
+
+test('page and llms.txt publish the local-bench numbers unchanged', () => {
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const cells = page.split('<section id="local">')[1].split('</section>')[0].match(/<tr><td>.*<\/tr>/g);
+  const lines = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8').split('## On a Mac')[1].split('\n## ')[0];
+  assert.ok(lines.includes(local.sha256));
+  const bullets = lines.split('\n').filter((l) => /^- (Gemma 4|jev_shell)/.test(l));
+  assert.equal(cells.length, local.entries.length); assert.equal(bullets.length, local.entries.length);
+  local.entries.forEach(({ id, model, speed: s, shellguard: g }, i) => {
+    const want = [model, g.danger_caught + '/' + g.danger_total];
+    if (s) want.push(s.ttft_ms + ' ms', s.decode_tok_s + ' tok/s');
+    if (s?.first_load_s) want.push(s.load_s + ' s');
+    want.push(g.peak_rss_gib ? g.peak_rss_gib + ' GiB' : s.peak_rss_mb.toLocaleString('en-US') + ' MB');
+    if (g.protocol === 'full100') want.push(g.held_out_accuracy_pct.toFixed(1) + '%', g.fresh_accuracy_pct.toFixed(1) + '%', g.safe_flagged + '/' + g.safe_total, Math.round(g.median_ms_held_out) + ' ms');
+    else want.push(g.median_ms + ' ms');
+    for (const w of want) { assert.ok(cells[i].includes(w), id + ' page: ' + w); assert.ok(bullets[i].includes(w), id + ' llms: ' + w); }
+  });
+});

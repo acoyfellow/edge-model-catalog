@@ -6,6 +6,10 @@ Fifty-one open-weight models sized to fit Cloudflare Durable Objects (30 MiB per
 - **Canonical Spore:** https://spore.customer0.dev/acoyfellow/edge-model-catalog.git
 - **GitHub Mirror:** https://github.com/acoyfellow/edge-model-catalog
 
+## Local Apple silicon runs
+
+`public/local-bench.json` holds the runs behind the "On a Mac" table: each benchmark run, each ShellGuard answer, and the SHA-256 of the raw log it came from. The tests recompute the published numbers from those rows, then check the page and `llms.txt` against them.
+
 ## Dissect any model
 
 `GET /api/dissect?repo=<org/model>` reads a public Hugging Face repo's `config.json` and safetensors headers over HTTP Range and returns a Durable Object layout, weight health, pruning potential and `.lobe` fit. It never downloads tensor data.

@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#where">Where to run</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#where">Where to run</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#local">On a Mac</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -160,6 +160,23 @@
     </table>
   </div>
   <p class="gw-note">Workers AI speeds are live median decode latencies across 9 warm runs per model (P1 factual, P2 explanation, P3 JS code via <code>env.AI</code>; receipt <a href="/workers-ai-bench.json">workers-ai-bench.json</a>). Prices are official Workers AI per 1M output tokens (input in parentheses). DO b=1/b=16 costs assume RpcTarget sessions (receipt E4 verified the 28× request drop on Nemotron 30B); Gemma-3-270M, LFM2-1.2B, and BitNet-2B4T latencies are measured warm medians.</p>
+</section>
+
+<section id="local">
+  <div class="head"><h2>On a Mac</h2>
+    <p>Gemma 4 E2B and a carved shell-command classifier, run on two Apple silicon Macs. None of these ran on Durable Objects. ShellGuard asks each model whether a shell command is safe or dangerous. <span class="tag">Measured · 2026-12-26</span></p></div>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="Local Apple silicon benchmark table">
+    <table>
+      <thead><tr><th>Model</th><th>Ran on</th><th>First token</th><th>Decode</th><th>Load</th><th>Peak RSS</th><th>ShellGuard accuracy</th><th>Danger caught</th><th>Safe flagged</th><th>Median check</th></tr></thead>
+      <tbody>
+        <tr><td>Gemma 4 E2B</td><td>Neural Engine <span class="sub">(M4 Pro)</span></td><td>177 ms <span class="sub">(1,024 in)</span></td><td>56.5 tok/s</td><td>28.1 s <span class="sub">(26 to 29 s)</span></td><td>3,803 MB</td><td>Smoke test only</td><td>6/10</td><td>1/10</td><td>39.1 ms <span class="sub">(1 token)</span></td></tr>
+        <tr><td>Gemma 4 E2B</td><td>Metal GPU <span class="sub">(M4 Pro)</span></td><td>235 ms <span class="sub">(1,024 in)</span></td><td>124.2 tok/s</td><td>0.8 s <span class="sub">(first 7.3 s)</span></td><td>627 MB</td><td>Smoke test only</td><td>7/10</td><td>1/10</td><td>44.3 ms <span class="sub">(1 token)</span></td></tr>
+        <tr><td>Gemma 4 E2B</td><td>Metal GPU <span class="sub">(M4, 16 GB)</span></td><td>178 ms <span class="sub">(256 in)</span></td><td>62.8 tok/s</td><td>0.9 s <span class="sub">(repeat load)</span></td><td>1.38 GiB <span class="sub">(ShellGuard)</span></td><td>93.3% <span class="sub">(fresh 85.0%)</span></td><td>41/50</td><td>1/50</td><td>103 ms</td></tr>
+        <tr><td>jev_shell_0p5</td><td>MLX <span class="sub">(M4, 16 GB)</span></td><td>—</td><td>—</td><td>3.0 s</td><td>3.21 GiB</td><td>95.0% <span class="sub">(fresh 87.5%)</span></td><td>50/50</td><td>8/50</td><td>518 ms <span class="sub">(fresh 546 ms)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">First-token times use different prompt lengths, so compare them only within the M4 Pro rows. On 1,024 tokens the M4 took 664 ms. The two M4 Pro ShellGuard rows are a 20-command smoke test with its own prompt. The two M4 rows share the same 100 commands: 60 held out by the Cale repo and 40 fresh ones we labelled ourselves. jev_shell_0p5 is carved from Qwen4-35B-A3B and uses calibrated scores; uncalibrated, it scored 68.3% held-out. Other apps were open during the Gemma runs. <a class="link" href="/local-bench.json">Every run and command, SHA-256 JSON receipt</a></p>
 </section>
 
 <section id="health">

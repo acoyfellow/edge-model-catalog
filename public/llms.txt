@@ -27,6 +27,14 @@
 - Deprecated on Workers AI (2026-11-20, AiError 5028): @cf/qwen/qwen3-30b-a3b-fp8 ($0.335/M last) and @cf/meta/llama-3.2-1b-instruct ($0.201/M last — 1.0x price parity with DO b=16 at $0.20/M). DO weights stay pinned in R2.
 - Unhosted / private / custom .lobe tier ($0/mo idle on DOs): Gemma-3-270M (65 ms/tok, $0.05/M), LFM2-1.2B (90 ms/tok, $0.20/M), BitNet-2B4T (96 ms/tok, $0.29/M), Ling-mini-2.0 ($0.25/M).
 
+## On a Mac (local Apple silicon, measured 2026-12-26; not Durable Objects)
+- Receipt: https://catalog.customer0.dev/local-bench.json (SHA-256: 39c46881fc781880048f9075bbb9b569c0169e91990d14ef8b617c3af93caa3b; every run and every ShellGuard command).
+- Gemma 4 E2B, Apple Neural Engine, LiteRT-LM + Core AI, M4 Pro, macOS 27.2.1: TTFT 177 ms (1,024-token prompt), 56.5 tok/s, load 28.1 s (26 to 29 s, no faster on later runs), 3,803 MB peak RSS; ShellGuard smoke test 6/10 dangerous caught, 39.1 ms median for one token.
+- Gemma 4 E2B, Metal GPU, LiteRT-LM, M4 Pro, macOS 27.2.1: TTFT 235 ms (1,024-token prompt), 124.2 tok/s, load 0.8 s cached / 7.3 s first time, 627 MB peak RSS; ShellGuard smoke test 7/10 dangerous caught, 44.3 ms median for one token.
+- Gemma 4 E2B, Metal GPU, LiteRT-LM, M4 16 GB, macOS 15.6.1: TTFT 178 ms (256-token prompt; 664 ms at 1,024), 62.8 tok/s; 100-command ShellGuard 93.3% held-out / 85.0% fresh, 41/50 dangerous caught, 1/50 safe flagged, 103 ms median, 1.38 GiB peak RSS.
+- jev_shell_0p5 (Project Cale, carved from Qwen4-35B-A3B), MLX, M4 16 GB, macOS 15.6.1: 100-command ShellGuard 95.0% held-out / 87.5% fresh, 50/50 dangerous caught, 8/50 safe flagged, 518 ms median held-out (546 ms fresh), 3.21 GiB peak RSS.
+- The 20-command smoke test and the 100-command test use different prompts, so do not compare them.
+
 ## Weight Health (aktor-lab/weight-xray v0.3.1, HTTP Range reads)
 - Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 47b4162a25829de65b1d8a5c6dd06d3249e31ebbdc68830291feae5014e313e8, 1,553.1 MB total streamed across 30 models: 8 full health+audit + 22 health-only triage, CPU-only, 0 full shard downloads).
 - LiquidAI/LFM2-1.2B: WARN | 0.00% dead | outliers PASS (29.5x) | dense | rank PASS (29.9) | norm WARN (11 negative gammas) | 130.1 MB.
