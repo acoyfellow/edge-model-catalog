@@ -3,8 +3,8 @@
   "generated_at": "2026-12-22T11:58:48.512660+00:00",
   "tool": "aktor-lab/weight-xray@0.3.1",
   "mode": "quick (health --max-gb 0.3, audit --max-gb 0.2, CPU-only, HTTP Range reads)",
-  "total_models": 30,
-  "total_network_mb_downloaded": 1553.1,
+  "total_models": 49,
+  "total_network_mb_downloaded": 2342.4,
   "models": [
     {
       "slug": "lfm2-1.2b",
@@ -2686,8 +2686,1593 @@
       "receipts": {
         "health_summary_sha256": "0dce13eb60971a16efb953cd9f7e9e05d9e5ab087c32f1f1f1ae60b9f4c26a12"
       }
+    },
+    {
+      "slug": "smollm2-135m",
+      "repo": "HuggingFaceTB/SmolLM2-135M",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "FAIL",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 44.618,
+          "max_p99_spike_ratio": 21.972,
+          "max_channel_excess_kurtosis": 550.14,
+          "max_tensor_excess_kurtosis": 25,
+          "warn_tensors": 1,
+          "fail_tensors": 1
+        },
+        "reason": "Severe quant-killer outlier channel(s) in 1/12 sampled projections (peak spike ratio 44.6x, tensor excess kurtosis 25.0 at model.layers.0.self_attn.o_proj.weight); protect in FP8/BF16."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 9.547,
+          "mean_stable_rank": 48.598,
+          "min_rank_99_ratio": 0.7949,
+          "mean_rank_99_ratio": 0.9144
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=9.5, min rank_99_ratio=0.795)."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 61,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.3438,
+          "min_gamma": -2.125,
+          "dead_gamma_count": 4,
+          "max_dead_pct": 0.5208,
+          "negative_gamma_count": 294,
+          "max_negative_pct": 49.1319,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/61 norms: 4 near-zero gamma elements (|gamma|<1e-3); negative gammas detected (min=-2.125, count=294)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (7,312,896 elems); all 62 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 14.66,
+      "health_mb_downloaded": 14.66,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "7c2b721246791ec711cacdeef0cd4d77fe194d82dcf61dffa15a7875f97c1533"
+      }
+    },
+    {
+      "slug": "falcon-h1-0.5b",
+      "repo": "tiiuae/Falcon-H1-0.5B-Instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "falcon_h1",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "FAIL",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 67.119,
+          "max_p99_spike_ratio": 9.907,
+          "max_channel_excess_kurtosis": 1010.91,
+          "max_tensor_excess_kurtosis": 11.3,
+          "warn_tensors": 1,
+          "fail_tensors": 1
+        },
+        "reason": "Severe quant-killer outlier channel(s) in 1/12 sampled projections (peak spike ratio 67.1x, tensor excess kurtosis 11.3 at model.layers.35.feed_forward.down_proj.weight); protect in FP8/BF16."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 39.544,
+          "mean_stable_rank": 83.76,
+          "min_rank_99_ratio": 0.9062,
+          "mean_rank_99_ratio": 0.9407
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=39.5, min rank_99_ratio=0.906)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 73,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 106,
+          "min_gamma": -0.0991,
+          "dead_gamma_count": 5,
+          "max_dead_pct": 0.0977,
+          "negative_gamma_count": 3,
+          "max_negative_pct": 0.0977,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/73 norms: gamma explosion max(|gamma|)=106.00 > 50 at model.final_layernorm.weight."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (15,753,216 elems); all 75 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 31.57,
+      "health_mb_downloaded": 31.57,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "795cc801522a9209f7277708ac0ae15d99a3dbe096e2e4b27d5f1d3c2498cc1a"
+      }
+    },
+    {
+      "slug": "granite-4.0-h-350m",
+      "repo": "ibm-granite/granite-4.0-h-350m",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "granitemoehybrid",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 6,
+          "layers_sampled": 6,
+          "max_spike_ratio": 24.849,
+          "max_p99_spike_ratio": 13.047,
+          "max_channel_excess_kurtosis": 689.8,
+          "max_tensor_excess_kurtosis": 6.73,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 6 sampled tensors (peak max/median_rms=24.8x, max tensor kurtosis=6.7)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 4,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 15.548,
+          "mean_stable_rank": 59.885,
+          "min_rank_99_ratio": 0.9023,
+          "mean_rank_99_ratio": 0.9345
+        },
+        "reason": "Healthy spectral rank across 4 sampled matrices (min stable_rank=15.5, min rank_99_ratio=0.902)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 93,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 386,
+          "min_gamma": -0.0001,
+          "dead_gamma_count": 17,
+          "max_dead_pct": 0.3255,
+          "negative_gamma_count": 0,
+          "max_negative_pct": 0,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/93 norms: gamma explosion max(|gamma|)=386.00 > 50 at model.norm.weight."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 30 sampled tensors (12,409,344 elems); all 94 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 33.12,
+      "health_mb_downloaded": 33.12,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 2.3,
+      "receipts": {
+        "health_summary_sha256": "6aaed70993dbc62a40e8908b1ff57dde7f97fda6ebeab740b489cc8840b1a2e3"
+      }
+    },
+    {
+      "slug": "gemma-3-4b",
+      "repo": "unsloth/gemma-3-4b-it",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "gemma3_text",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 31.543,
+          "max_p99_spike_ratio": 17.893,
+          "max_channel_excess_kurtosis": 209.13,
+          "max_tensor_excess_kurtosis": 6.37,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=31.5x, max tensor kurtosis=6.4)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 16.318,
+          "mean_stable_rank": 43.141,
+          "min_rank_99_ratio": 0.9219,
+          "mean_rank_99_ratio": 0.9536
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=16.3, min rank_99_ratio=0.922)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 205,
+          "norms_scanned": 24,
+          "gemma_shift_detected": true,
+          "shifted_norms_count": 24,
+          "max_abs_gamma": 303,
+          "min_gamma": -56,
+          "dead_gamma_count": 56,
+          "max_dead_pct": 7.8125,
+          "negative_gamma_count": 140,
+          "max_negative_pct": 2.3438,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/205 norms (1+w shift applied to 24/24 norms): gamma explosion max(|gamma|)=303.00 > 50 at language_model.model.layers.32.post_attention_layernorm.weight; dead norm channels (up to 7.81% |gamma|<1e-3 at language_model.model.layers.30.self_attn.k_norm.weight)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (20,490,240 elems); all 208 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 46.51,
+      "health_mb_downloaded": 46.51,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "81dc7ea41caf0d69e273c88fda75c50c569c2feaee2a15cf3432ef0b3ea865fa"
+      }
+    },
+    {
+      "slug": "smallthinker-4b-a0.6b",
+      "repo": "PowerInfer/SmallThinker-4BA0.6B-Instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "smallthinker",
+      "kind": "dense",
+      "overall_status": "PASS",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 6,
+          "layers_sampled": 6,
+          "max_spike_ratio": 25.498,
+          "max_p99_spike_ratio": 13.77,
+          "max_channel_excess_kurtosis": 272.72,
+          "max_tensor_excess_kurtosis": 3.14,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 6 sampled tensors (peak max/median_rms=25.5x, max tensor kurtosis=3.1)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 6,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 33.685,
+          "mean_stable_rank": 51.727,
+          "min_rank_99_ratio": 0.7031,
+          "mean_rank_99_ratio": 0.8897
+        },
+        "reason": "Healthy spectral rank across 6 sampled matrices (min stable_rank=33.7, min rank_99_ratio=0.703)."
+      },
+      "norm_gammas": {
+        "status": "PASS",
+        "metrics": {
+          "norms_found": 65,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 4.0625,
+          "min_gamma": 0.0101,
+          "dead_gamma_count": 0,
+          "max_dead_pct": 0,
+          "negative_gamma_count": 0,
+          "max_negative_pct": 0,
+          "nonfinite_total": 0
+        },
+        "reason": "All 24/65 norms healthy: max(|gamma|)=4.06, min=0.010, dead=0."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 30 sampled tensors (11,833,344 elems); all 67 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 24.42,
+      "health_mb_downloaded": 24.42,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "12cdaf4ff5e7920599e369250f4c90cc2e36659e15ce06bb5c703c97e4c39a3c"
+      }
+    },
+    {
+      "slug": "phi-4-mini",
+      "repo": "microsoft/Phi-4-mini-instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "phi3",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "WARN",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 36.759,
+          "max_p99_spike_ratio": 24.664,
+          "max_channel_excess_kurtosis": 271.74,
+          "max_tensor_excess_kurtosis": 13.95,
+          "warn_tensors": 1,
+          "fail_tensors": 0
+        },
+        "reason": "Elevated outlier channels in 1/12 sampled projections (peak spike ratio 36.8x, tensor excess kurtosis 13.9 at model.layers.31.self_attn.o_proj.weight); consider FP8/BF16 protection."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 7.998,
+          "mean_stable_rank": 65.234,
+          "min_rank_99_ratio": 0.7422,
+          "mean_rank_99_ratio": 0.91
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=8.00, min rank_99_ratio=0.742 at model.layers.31.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "PASS",
+        "metrics": {
+          "norms_found": 65,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.2656,
+          "min_gamma": -0.054,
+          "dead_gamma_count": 1,
+          "max_dead_pct": 0.0326,
+          "negative_gamma_count": 8,
+          "max_negative_pct": 0.1953,
+          "nonfinite_total": 0
+        },
+        "reason": "All 24/65 norms healthy: max(|gamma|)=3.27, min=-0.054, dead=1."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (24,453,120 elems); all 66 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 48.95,
+      "health_mb_downloaded": 48.95,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 23.3,
+      "receipts": {
+        "health_summary_sha256": "27856cee69fc080bf18949e2a4b2ff6d61e92aed8645c03161362987fe4e805d"
+      }
+    },
+    {
+      "slug": "falcon3-3b-1.58bit",
+      "repo": "tiiuae/Falcon3-3B-Instruct-1.58bit",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "bitnet",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 2.402,
+          "max_p99_spike_ratio": 2.402,
+          "max_channel_excess_kurtosis": 28.82,
+          "max_tensor_excess_kurtosis": -0.5,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=2.4x, max tensor kurtosis=-0.5)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 2.392,
+          "mean_stable_rank": 3.725,
+          "min_rank_99_ratio": 0.9297,
+          "mean_rank_99_ratio": 0.9407
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=2.39, min rank_99_ratio=0.930 at model.layers.21.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 45,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 2.3281,
+          "min_gamma": -0.083,
+          "dead_gamma_count": 19,
+          "max_dead_pct": 0.5208,
+          "negative_gamma_count": 1208,
+          "max_negative_pct": 39.1927,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/45 norms: 19 near-zero gamma elements (|gamma|<1e-3); negative gammas detected (min=-0.083, count=1208)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (70,852,608 elems); all 47 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 35.58,
+      "health_mb_downloaded": 35.58,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "0da1090ef80d57e0488694edcc5f5d31e8f375fc5cb793561fe96cd02455b29c"
+      }
+    },
+    {
+      "slug": "falcon3-7b-1.58bit",
+      "repo": "tiiuae/Falcon3-7B-Instruct-1.58bit",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "bitnet",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 2.246,
+          "max_p99_spike_ratio": 2.246,
+          "max_channel_excess_kurtosis": 70.14,
+          "max_tensor_excess_kurtosis": -0.71,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=2.2x, max tensor kurtosis=-0.7)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "FAIL",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 1.888,
+          "mean_stable_rank": 3.351,
+          "min_rank_99_ratio": 0.9102,
+          "mean_rank_99_ratio": 0.9481
+        },
+        "reason": "Severe low-rank collapse detected: min stable_rank=1.89, min rank_99_ratio=0.910 at model.layers.27.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 57,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 2.9844,
+          "min_gamma": -0.377,
+          "dead_gamma_count": 21,
+          "max_dead_pct": 0.5859,
+          "negative_gamma_count": 1301,
+          "max_negative_pct": 42.1549,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/57 norms: 21 near-zero gamma elements (|gamma|<1e-3); negative gammas detected (min=-0.377, count=1301)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (63,774,720 elems); all 59 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 32.05,
+      "health_mb_downloaded": 32.05,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "dca5bcb4b17381df5f95777297886b08589727cfb36600b729ce1533493e2d8e"
+      }
+    },
+    {
+      "slug": "falcon3-10b-1.58bit",
+      "repo": "tiiuae/Falcon3-10B-Instruct-1.58bit",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "bitnet",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 2.233,
+          "max_p99_spike_ratio": 2.233,
+          "max_channel_excess_kurtosis": 123.01,
+          "max_tensor_excess_kurtosis": -0.68,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=2.2x, max tensor kurtosis=-0.7)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 2.081,
+          "mean_stable_rank": 3.373,
+          "min_rank_99_ratio": 0.9199,
+          "mean_rank_99_ratio": 0.9502
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=2.08, min rank_99_ratio=0.920 at model.layers.39.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 81,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.1094,
+          "min_gamma": -0.418,
+          "dead_gamma_count": 157,
+          "max_dead_pct": 5.013,
+          "negative_gamma_count": 1230,
+          "max_negative_pct": 39.7461,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/81 norms: dead norm channels (up to 5.01% |gamma|<1e-3 at model.layers.0.input_layernorm.weight)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (63,774,720 elems); all 83 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 32.07,
+      "health_mb_downloaded": 32.07,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "d6857da83beac399acc70263fd651fc406d6fcb9bc0229266888b65c35fa0242"
+      }
+    },
+    {
+      "slug": "bitnet-b1.58-3b",
+      "repo": "1bitLLM/bitnet_b1_58-3B",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "WARN",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 29.322,
+          "max_p99_spike_ratio": 24.621,
+          "max_channel_excess_kurtosis": 182.64,
+          "max_tensor_excess_kurtosis": 31.38,
+          "warn_tensors": 1,
+          "fail_tensors": 0
+        },
+        "reason": "Elevated outlier channels in 1/12 sampled projections (peak spike ratio 29.3x, tensor excess kurtosis 31.4 at model.layers.25.self_attn.o_proj.weight); consider FP8/BF16 protection."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 6.216,
+          "mean_stable_rank": 39.324,
+          "min_rank_99_ratio": 0.5273,
+          "mean_rank_99_ratio": 0.8851
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=6.22, min rank_99_ratio=0.527 at model.layers.0.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 79,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 1,
+          "min_gamma": -0.0026,
+          "dead_gamma_count": 79,
+          "max_dead_pct": 0.3704,
+          "negative_gamma_count": 1,
+          "max_negative_pct": 0.0116,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/79 norms: 79 near-zero gamma elements (|gamma|<1e-3)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (11,671,040 elems); all 80 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 46.75,
+      "health_mb_downloaded": 46.75,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "18aa9ddbb60e6645c0711605db3ec7dd77381f86fd84781c543b029701567c87"
+      }
+    },
+    {
+      "slug": "llama3-8b-1.58",
+      "repo": "HF1BitLLM/Llama3-8B-1.58-100B-tokens",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "bitnet",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 2.162,
+          "max_p99_spike_ratio": 2.162,
+          "max_channel_excess_kurtosis": 19.41,
+          "max_tensor_excess_kurtosis": -0.87,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=2.2x, max tensor kurtosis=-0.9)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 2.394,
+          "mean_stable_rank": 3.46,
+          "min_rank_99_ratio": 0.9023,
+          "mean_rank_99_ratio": 0.9258
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=2.39, min rank_99_ratio=0.902 at model.layers.12.mlp.down_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 65,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.0938,
+          "min_gamma": -0.2012,
+          "dead_gamma_count": 178,
+          "max_dead_pct": 3.8574,
+          "negative_gamma_count": 664,
+          "max_negative_pct": 15.7227,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/65 norms: 178 near-zero gamma elements (|gamma|<1e-3); negative gammas detected (min=-0.201, count=664)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (94,470,144 elems); all 67 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 47.44,
+      "health_mb_downloaded": 47.44,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "45971cb35f01166d85cdce86e95e2cf57d0277566e45aae506a9bd41bea18ecc"
+      }
+    },
+    {
+      "slug": "smallthinker-21b-a3b",
+      "repo": "PowerInfer/SmallThinker-21BA3B-Instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "unknown",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "WARN",
+        "metrics": {
+          "tensors_scanned": 6,
+          "layers_sampled": 6,
+          "max_spike_ratio": 33.226,
+          "max_p99_spike_ratio": 19.399,
+          "max_channel_excess_kurtosis": 293.6,
+          "max_tensor_excess_kurtosis": 17.3,
+          "warn_tensors": 2,
+          "fail_tensors": 0
+        },
+        "reason": "Elevated outlier channels in 2/6 sampled projections (peak spike ratio 33.2x, tensor excess kurtosis 17.3 at model.layers.0.self_attn.o_proj.weight); consider FP8/BF16 protection."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 6,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 19.789,
+          "mean_stable_rank": 42.821,
+          "min_rank_99_ratio": 0.9023,
+          "mean_rank_99_ratio": 0.9332
+        },
+        "reason": "Healthy spectral rank across 6 sampled matrices (min stable_rank=19.8, min rank_99_ratio=0.902)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 105,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 6.2188,
+          "min_gamma": -0.1367,
+          "dead_gamma_count": 769,
+          "max_dead_pct": 29.1797,
+          "negative_gamma_count": 78,
+          "max_negative_pct": 3.0078,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/105 norms: dead norm channels (up to 29.18% |gamma|<1e-3 at model.layers.0.input_layernorm.weight)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 30 sampled tensors (11,071,488 elems); all 107 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 24.52,
+      "health_mb_downloaded": 24.52,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 0,
+      "receipts": {
+        "health_summary_sha256": "c4eed8496821f3d26dfee9f57a3b29190489371e09f7ab22e9afbcb0f6d616bf"
+      }
+    },
+    {
+      "slug": "pacore-8b",
+      "repo": "stepfun-ai/PaCoRe-8B",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "qwen",
+      "kind": "dense",
+      "overall_status": "WARN",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 25.648,
+          "max_p99_spike_ratio": 15.613,
+          "max_channel_excess_kurtosis": 188.95,
+          "max_tensor_excess_kurtosis": 2.46,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=25.6x, max tensor kurtosis=2.5)."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 15.395,
+          "mean_stable_rank": 57.888,
+          "min_rank_99_ratio": 0.9297,
+          "mean_rank_99_ratio": 0.9536
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=15.4, min rank_99_ratio=0.930)."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 145,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 28.125,
+          "min_gamma": -0.6523,
+          "dead_gamma_count": 24,
+          "max_dead_pct": 0.7812,
+          "negative_gamma_count": 18,
+          "max_negative_pct": 3.9062,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/145 norms: elevated max(|gamma|)=28.12 at model.layers.34.input_layernorm.weight; 24 near-zero gamma elements (|gamma|<1e-3)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (22,070,784 elems); all 147 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 44.22,
+      "health_mb_downloaded": 44.22,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 24.9,
+      "receipts": {
+        "health_summary_sha256": "ce2acc55b65dcb081d6a7cc7ac1170353b7939024ba501696ee73d5eac039912"
+      }
+    },
+    {
+      "slug": "ernie-4.5-21b-a3b",
+      "repo": "baidu/ERNIE-4.5-21B-A3B-PT",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "ernie4_5_moe",
+      "kind": "moe",
+      "overall_status": "WARN",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 28.291,
+          "max_p99_spike_ratio": 12.254,
+          "max_channel_excess_kurtosis": 371.14,
+          "max_tensor_excess_kurtosis": 3.15,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 12 sampled tensors (peak max/median_rms=28.3x, max tensor kurtosis=3.1)."
+      },
+      "moe_routers": {
+        "status": "PASS",
+        "metrics": {
+          "routers_found": 27,
+          "routers_scanned": 16,
+          "starved_experts_total": 0,
+          "nonfinite_total": 0,
+          "max_norm_skew": 2.6214,
+          "max_pairwise_cosine": 0.705376
+        },
+        "reason": "All 16/27 MoE routers healthy: 0 starved experts, max_cosine=0.7054, max_norm_skew=2.62x."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 29.583,
+          "mean_stable_rank": 72.395,
+          "min_rank_99_ratio": 0.9043,
+          "mean_rank_99_ratio": 0.9398
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=29.6, min rank_99_ratio=0.904)."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 59,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 4.6562,
+          "min_gamma": -0.7109,
+          "dead_gamma_count": 7,
+          "max_dead_pct": 0.0391,
+          "negative_gamma_count": 28,
+          "max_negative_pct": 1.0938,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/59 norms: 7 near-zero gamma elements (|gamma|<1e-3)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 52 sampled tensors (25,882,624 elems); all 87 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 58.21,
+      "health_mb_downloaded": 58.21,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 3.7,
+      "receipts": {
+        "health_summary_sha256": "0b3a6e2f19f4a7fc0eccb9aee2a2208acdd1238337460963359203996a5ec425"
+      }
+    },
+    {
+      "slug": "qwen3-next-80b-a3b",
+      "repo": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "qwen",
+      "kind": "moe",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "PASS",
+        "metrics": {
+          "tensors_scanned": 7,
+          "layers_sampled": 6,
+          "max_spike_ratio": 22.399,
+          "max_p99_spike_ratio": 10.094,
+          "max_channel_excess_kurtosis": 217.38,
+          "max_tensor_excess_kurtosis": 8.86,
+          "warn_tensors": 0,
+          "fail_tensors": 0
+        },
+        "reason": "Clean projection spectra across 7 sampled tensors (peak max/median_rms=22.4x, max tensor kurtosis=8.9)."
+      },
+      "moe_routers": {
+        "status": "FAIL",
+        "metrics": {
+          "routers_found": 48,
+          "routers_scanned": 16,
+          "starved_experts_total": 0,
+          "nonfinite_total": 0,
+          "max_norm_skew": 2.4549,
+          "max_pairwise_cosine": 0.987274
+        },
+        "reason": "Router anomaly across 16/48 MoE routers: starved_experts=0, max_cosine=0.9873, max_norm_skew=2.4549 (worst L47)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 7,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 23.505,
+          "mean_stable_rank": 74.146,
+          "min_rank_99_ratio": 0.2793,
+          "mean_rank_99_ratio": 0.8577
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=23.50, min rank_99_ratio=0.279 at model.layers.0.mlp.experts.0.down_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "WARN",
+        "metrics": {
+          "norms_found": 157,
+          "norms_scanned": 24,
+          "gemma_shift_detected": true,
+          "shifted_norms_count": 23,
+          "max_abs_gamma": 2.2812,
+          "min_gamma": -0.3359,
+          "dead_gamma_count": 2,
+          "max_dead_pct": 0.7812,
+          "negative_gamma_count": 2,
+          "max_negative_pct": 0.3906,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/157 norms (1+w shift applied to 23/24 norms): 2 near-zero gamma elements (|gamma|<1e-3)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 47 sampled tensors (25,198,080 elems); all 213 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 75.44,
+      "health_mb_downloaded": 75.44,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 10.3,
+      "receipts": {
+        "health_summary_sha256": "d9632669c23cf359b2f34efff54e92327ec4a95992914c67b4a8b4e02f6f5f9b"
+      }
+    },
+    {
+      "slug": "llama-3.2-3b",
+      "repo": "unsloth/Llama-3.2-3B-Instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "WARN",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 46.325,
+          "max_p99_spike_ratio": 16.489,
+          "max_channel_excess_kurtosis": 224.17,
+          "max_tensor_excess_kurtosis": 15.92,
+          "warn_tensors": 3,
+          "fail_tensors": 0
+        },
+        "reason": "Elevated outlier channels in 3/12 sampled projections (peak spike ratio 46.3x, tensor excess kurtosis 15.9 at model.layers.0.mlp.down_proj.weight); consider FP8/BF16 protection."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 28.274,
+          "mean_stable_rank": 77.369,
+          "min_rank_99_ratio": 0.9102,
+          "mean_rank_99_ratio": 0.9343
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=28.3, min rank_99_ratio=0.910)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 57,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 2.3594,
+          "min_gamma": -0.2637,
+          "dead_gamma_count": 347,
+          "max_dead_pct": 9.8633,
+          "negative_gamma_count": 363,
+          "max_negative_pct": 11.7513,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/57 norms: dead norm channels (up to 9.86% |gamma|<1e-3 at model.layers.0.input_layernorm.weight)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (24,453,120 elems); all 58 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 48.96,
+      "health_mb_downloaded": 48.96,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 2.2,
+      "receipts": {
+        "health_summary_sha256": "9e08649d4c13a25e32df1db04b3593db6e4ed71d0d82dfde47a31c2c44f2581a"
+      }
+    },
+    {
+      "slug": "smollm2-360m",
+      "repo": "HuggingFaceTB/SmolLM2-360M",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "llama",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "FAIL",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 80.748,
+          "max_p99_spike_ratio": 51.273,
+          "max_channel_excess_kurtosis": 823.42,
+          "max_tensor_excess_kurtosis": 126.79,
+          "warn_tensors": 2,
+          "fail_tensors": 1
+        },
+        "reason": "Severe quant-killer outlier channel(s) in 1/12 sampled projections (peak spike ratio 80.7x, tensor excess kurtosis 126.8 at model.layers.0.self_attn.o_proj.weight); protect in FP8/BF16."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 8.177,
+          "mean_stable_rank": 43.604,
+          "min_rank_99_ratio": 0.8848,
+          "mean_rank_99_ratio": 0.9387
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=8.2, min rank_99_ratio=0.885)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 65,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.7656,
+          "min_gamma": -0.4023,
+          "dead_gamma_count": 80,
+          "max_dead_pct": 6.3542,
+          "negative_gamma_count": 501,
+          "max_negative_pct": 47.5,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/65 norms: dead norm channels (up to 6.35% |gamma|<1e-3 at model.layers.0.input_layernorm.weight)."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (17,349,120 elems); all 66 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 34.73,
+      "health_mb_downloaded": 34.73,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 2.2,
+      "receipts": {
+        "health_summary_sha256": "2e4d0138085bd8fd3edecb34b76bb46b88c430f4090d2369120ddd61cea287dd"
+      }
+    },
+    {
+      "slug": "ministral-3-3b",
+      "repo": "mistralai/Ministral-3-3B-Instruct-2512",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "fp8",
+      "arch_family": "ministral3",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "FAIL",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 67.872,
+          "max_p99_spike_ratio": 39.157,
+          "max_channel_excess_kurtosis": 951.21,
+          "max_tensor_excess_kurtosis": 52.81,
+          "warn_tensors": 6,
+          "fail_tensors": 1
+        },
+        "reason": "Severe quant-killer outlier channel(s) in 1/12 sampled projections (peak spike ratio 67.9x, tensor excess kurtosis 52.8 at language_model.model.layers.0.self_attn.o_proj.weight); protect in FP8/BF16."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "WARN",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 3.072,
+          "mean_stable_rank": 24.191,
+          "min_rank_99_ratio": 0.8477,
+          "mean_rank_99_ratio": 0.9048
+        },
+        "reason": "Significant low-rank redundancy detected: min stable_rank=3.07, min rank_99_ratio=0.848 at language_model.model.layers.15.self_attn.o_proj.weight."
+      },
+      "norm_gammas": {
+        "status": "PASS",
+        "metrics": {
+          "norms_found": 53,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 3.5625,
+          "min_gamma": 0.1279,
+          "dead_gamma_count": 0,
+          "max_dead_pct": 0,
+          "negative_gamma_count": 0,
+          "max_negative_pct": 0,
+          "nonfinite_total": 0
+        },
+        "reason": "All 24/53 norms healthy: max(|gamma|)=3.56, min=0.128, dead=0."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (46,473,216 elems); all 103 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 67.38,
+      "health_mb_downloaded": 67.38,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 4.5,
+      "receipts": {
+        "health_summary_sha256": "9136064385521142c88fdc89423805b7aa56e4c685de4a2ba8704973fec4be46"
+      }
+    },
+    {
+      "slug": "falcon-h1-7b",
+      "repo": "tiiuae/Falcon-H1-7B-Instruct",
+      "tool_version": "0.5.0",
+      "source": "hf_http_range",
+      "format": "safetensors",
+      "arch_family": "falcon_h1",
+      "kind": "dense",
+      "overall_status": "FAIL",
+      "exact_dead_pct": null,
+      "effective_dead_pct": null,
+      "near_zero_pct": null,
+      "zero_elem_pct": null,
+      "neg_zero_share_pct": null,
+      "audit_status": "health_only",
+      "audit_note": "Scanned via weight-xray health (--mode quick --max-gb 0.15, HTTP Range reads); dead-neuron audit not run.",
+      "outliers": {
+        "status": "WARN",
+        "metrics": {
+          "tensors_scanned": 12,
+          "layers_sampled": 6,
+          "max_spike_ratio": 38.865,
+          "max_p99_spike_ratio": 15.214,
+          "max_channel_excess_kurtosis": 849.79,
+          "max_tensor_excess_kurtosis": 17.75,
+          "warn_tensors": 1,
+          "fail_tensors": 0
+        },
+        "reason": "Elevated outlier channels in 1/12 sampled projections (peak spike ratio 38.9x, tensor excess kurtosis 17.8 at model.layers.8.self_attn.o_proj.weight); consider FP8/BF16 protection."
+      },
+      "moe_routers": {
+        "status": "SKIP",
+        "metrics": {
+          "routers_found": 0,
+          "routers_scanned": 0
+        },
+        "reason": "No MoE router (gate.weight / ffn_gate_inp.weight) tensors detected (dense model)."
+      },
+      "effective_rank": {
+        "status": "PASS",
+        "metrics": {
+          "matrices_scanned": 12,
+          "sampled_submatrix_used": true,
+          "min_stable_rank": 17.307,
+          "mean_stable_rank": 51.452,
+          "min_rank_99_ratio": 0.8457,
+          "mean_rank_99_ratio": 0.9381
+        },
+        "reason": "Healthy spectral rank across 12 sampled matrices (min stable_rank=17.3, min rank_99_ratio=0.846)."
+      },
+      "norm_gammas": {
+        "status": "FAIL",
+        "metrics": {
+          "norms_found": 133,
+          "norms_scanned": 24,
+          "gemma_shift_detected": false,
+          "shifted_norms_count": 0,
+          "max_abs_gamma": 203,
+          "min_gamma": -7.875,
+          "dead_gamma_count": 114,
+          "max_dead_pct": 3.1576,
+          "negative_gamma_count": 3080,
+          "max_negative_pct": 50.1628,
+          "nonfinite_total": 0
+        },
+        "reason": "Norm anomaly across 24/133 norms: gamma explosion max(|gamma|)=203.00 > 50 at model.final_layernorm.weight."
+      },
+      "quant_corruption": {
+        "status": "PASS",
+        "reason": "Zero NaN/Inf across 36 sampled tensors (21,307,392 elems); all 135 inspected sensitive headers have safe precision."
+      },
+      "pruning_estimate": {
+        "exact_dead_pct": null,
+        "note": "Health-only scan; dead-neuron audit not run."
+      },
+      "network_mb_downloaded": 42.76,
+      "health_mb_downloaded": 42.76,
+      "audit_mb_downloaded": 0,
+      "elapsed_sec": 2.2,
+      "receipts": {
+        "health_summary_sha256": "22c94726df657408406cbdcbb22e2ef52c87b5202089c71b075a4688babcd042"
+      }
     }
   ],
   "sha256_basis": "sha256(JSON.stringify(doc_without_sha256))",
-  "sha256": "47b4162a25829de65b1d8a5c6dd06d3249e31ebbdc68830291feae5014e313e8"
+  "sha256": "61159d1dd31fb71fa58ebd19ede2e0d245defa2583485e93840a5c6dba7de257"
 }

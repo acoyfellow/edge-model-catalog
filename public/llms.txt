@@ -36,7 +36,7 @@
 - The 20-command smoke test and the 100-command test use different prompts, so do not compare them.
 
 ## Weight Health (aktor-lab/weight-xray v0.3.1, HTTP Range reads)
-- Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 47b4162a25829de65b1d8a5c6dd06d3249e31ebbdc68830291feae5014e313e8, 1,553.1 MB total streamed across 30 models: 8 full health+audit + 22 health-only triage, CPU-only, 0 full shard downloads).
+- Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 61159d1dd31fb71fa58ebd19ede2e0d245defa2583485e93840a5c6dba7de257, 2342.4 MB total streamed across 49 models: 8 full health+audit + 41 health-only triage, CPU-only, 0 full shard downloads).
 - LiquidAI/LFM2-1.2B: WARN | 0.00% dead | outliers PASS (29.5x) | dense | rank PASS (29.9) | norm WARN (11 negative gammas) | 130.1 MB.
 - LiquidAI/LFM2-8B-A1B: WARN | 0.00% dead (0.01% near-zero) | outliers PASS (17.6x) | MoE WARN (cos 0.95, skew 1.73x) | rank PASS (14.7) | 98.6 MB.
 - microsoft/bitnet-b1.58-2B-4T: FAIL | 0.00% dead (18.5% zero-elem, 50.0% -0.0) | outliers PASS (2.1x) | dense | rank WARN (2.22 at L5 down_proj) | norm FAIL (43.6% dead L1 sub-norm) | 66.8 MB.
