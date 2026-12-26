@@ -121,4 +121,42 @@ out.onclick = async (e) => {
 mark();
 const linked = new URLSearchParams(location.search).get('repo');
 if (linked) { input.value = linked; run(); }
+
+// Where should this run? (Durable Objects vs. Workers AI)
+const whForm = $('wh-form'), whA = $('wh-a'), whB = $('wh-b'), whGo = $('wh-go'), whOut = $('wh-out'), whStatus = $('wh-status');
+if (whForm) {
+  let whCtl = null;
+  const whCard = (m) => {
+    const d = m.durable_objects, w = m.workers_ai, rec = m.recommendation;
+    return card(m.repo, rec.label, d ? nf(d.ms_per_token) : 'n/a', d ? `ms/tok (${d.ms_provenance})` : '', rec.reason, [
+      ['Durable Objects (60 MiB)', d ? `${nf(d.durable_objects)} DOs, ${nf(d.hops_per_token)} hops, $0/mo idle` : 'n/a'],
+      ['R2 size / Peak RAM', d ? `${size(d.packed_mib)} · ${nf(d.est_peak_ram_mib)}/128 MiB` : 'n/a'],
+      ['Workers AI', w ? `${w.status === 'live' ? `${w.median_decode_ms_per_tok} ms/tok, ${w.price_out_per_m}/M out` : `deprecated (${w.price_out_per_m}/M last)`} (${w.model_id})` : 'Not hosted on Workers AI'],
+      ['Weight health', `${m.health_status || 'ESTIMATE'} · ${m.trainability_score ?? '?'}/100 (${m.provenance?.health || 'estimated'})`],
+      ['.lobe fit', d?.lobe_loads_today ? 'Loads today' : d?.lobe_fits ? 'Fits (needs spine hash)' : 'No headroom']
+    ]);
+  };
+  const runWh = async () => {
+    const clean = (v) => v.trim().replace(/^https?:\/\/(www\.)?huggingface\.co\//, '').replace(/^\/+|[?#].*$/g, '').split('/').slice(0, 2).join('/');
+    const a = clean(whA.value), b = clean(whB.value);
+    whA.value = a; whB.value = b;
+    whCtl?.abort(); const mine = whCtl = new AbortController();
+    whGo.disabled = true; whStatus.textContent = `Comparing ${a} vs ${b}…`; whStatus.classList.remove('bad');
+    try {
+      const res = await fetch(`/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`, { signal: mine.signal });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      whOut.innerHTML = `<div class="dx-grid">${whCard(data.a)}${whCard(data.b)}</div><div class="dx-foot"><span>Delta (B − A): ${data.delta_b_minus_a.durable_objects >= 0 ? '+' : ''}${nf(data.delta_b_minus_a.durable_objects)} DOs, ${data.delta_b_minus_a.ms_per_token >= 0 ? '+' : ''}${nf(data.delta_b_minus_a.ms_per_token)} ms/tok.</span><a class="link" href="/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}">JSON</a></div>`;
+      whOut.hidden = false;
+      whStatus.textContent = `${data.a.repo}: ${data.a.recommendation.label} · ${data.b.repo}: ${data.b.recommendation.label}`;
+    } catch (e) {
+      if (mine !== whCtl) return;
+      whOut.hidden = true; whStatus.textContent = e.message || 'Compare failed.'; whStatus.classList.add('bad');
+    } finally {
+      if (mine === whCtl) whGo.disabled = false;
+    }
+  };
+  whForm.onsubmit = (e) => { e.preventDefault(); runWh(); };
+}
+
 })();

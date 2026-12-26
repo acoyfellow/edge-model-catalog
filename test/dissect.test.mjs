@@ -348,3 +348,22 @@ test('MCP /mcp endpoint supports discovery, initialize, tools/list, dissect, com
   const cmp = await rpc('tools/call', { name: 'compare', arguments: { repo_a: 'LiquidAI/LFM2-1.2B', repo_b: 'LiquidAI/LFM2-1.2B' } });
   assert.equal(cmp.result.structuredContent.delta_b_minus_a.durable_objects, 0);
 });
+
+import { compareRepos } from '../src/compare.mjs';
+const bench = JSON.parse(readFileSync(new URL('../public/workers-ai-bench.json', import.meta.url)));
+
+test('compareRepos returns Durable Objects vs Workers AI placement verdicts with real bench numbers', async () => {
+  const { fetcher } = fakeHub({
+    'config.json': { model_type: 'lfm2', num_hidden_layers: 16, hidden_size: 2048, vocab_size: 1000, tie_word_embeddings: true },
+    'model.safetensors': file(dense(16, 2048, 1000, 4096))
+  });
+  const res = await compareRepos(
+    { repoA: 'LiquidAI/LFM2-1.2B', repoB: 'openai/gpt-oss-20b' },
+    { table, bench, fetcher }
+  );
+  assert.equal(res.a.recommendation.where, 'durable_objects_lobe');
+  assert.equal(res.a.workers_ai, null);
+  assert.equal(res.b.recommendation.where, 'workers_ai');
+  assert.equal(res.b.workers_ai.status, 'live');
+  assert.equal(res.b.workers_ai.median_decode_ms_per_tok, 4.12);
+});

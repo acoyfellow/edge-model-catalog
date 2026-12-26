@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#where">Where to run</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -88,6 +88,20 @@
   <p id="dx-status" role="status"></p>
   <div id="dx-out" hidden></div>
   <noscript><p>This tool needs JavaScript. The same data is at <code>/api/dissect?repo=org/model</code>.</p></noscript>
+</section>
+
+
+<section id="where">
+  <div class="head"><h2>Where should this run?</h2><p>Compare any two public Hugging Face repos across <strong>Durable Objects</strong> and <strong>Workers AI</strong> (live benchmarks + R2 sizing + <code>.lobe</code> fit). <span class="tag">Live · /api/compare</span></p></div>
+  <form id="wh-form" class="dx-form">
+    <label class="vh" for="wh-a">First Hugging Face repo</label>
+    <input id="wh-a" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model A" maxlength="200" autocomplete="off" spellcheck="false">
+    <label class="vh" for="wh-b">Second Hugging Face repo</label>
+    <input id="wh-b" type="text" value="openai/gpt-oss-20b" placeholder="org/model B" maxlength="200" autocomplete="off" spellcheck="false">
+    <button type="submit" id="wh-go">Compare</button>
+  </form>
+  <p id="wh-status" role="status"></p>
+  <div id="wh-out" hidden></div>
 </section>
 
 <section id="pair" class="stone">

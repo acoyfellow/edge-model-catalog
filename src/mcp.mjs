@@ -1,4 +1,5 @@
 import { dissect, dissectGguf, DissectError, MEASURED, trainabilityV1, band } from './dissect.mjs';
+import { compareRepos } from './compare.mjs';
 
 const PROTOCOL_VERSION = '2025-03-26';
 const SERVER_INFO = { name: 'edge-model-catalog', version: '1.0.0' };
@@ -26,7 +27,7 @@ const TOOLS = [
   },
   {
     name: 'compare',
-    description: 'Compare two public Hugging Face models side by side on Durable Object count, hops/token, estimated or measured ms/token, packed R2 size, peak RAM, weight health, and .lobe fit, with explicit provenance per field.',
+    description: 'Compare two public Hugging Face models side by side across Cloudflare Durable Objects and Cloudflare Workers AI (latency, pricing, DO count, hops, packed R2 size, peak RAM, weight health, .lobe fit, and placement verdict), with explicit provenance per field.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -41,7 +42,7 @@ const TOOLS = [
   },
   {
     name: 'list_verified',
-    description: 'List the 15 weight-xray scanned models (with SHA-256 receipt and audit_status) and the 4 measured Durable Object inference runs.',
+    description: 'List the scanned weight-xray models (with SHA-256 receipt and audit_status) and the 4 measured Durable Object inference runs.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -61,31 +62,7 @@ const jsonRes = (body, status = 200) => new Response(JSON.stringify(body), {
 const rpcOk = (id, result) => jsonRes({ jsonrpc: '2.0', id, result });
 const rpcErr = (id, code, message, status = 200) => jsonRes({ jsonrpc: '2.0', id, error: { code, message } }, status);
 
-function summarizeForCompare(d) {
-  const a = d.anatomy;
-  return {
-    repo: d.repo,
-    file: d.file || null,
-    verified: d.verified,
-    provenance: d.provenance,
-    type: a?.type ?? null,
-    total_params: a?.total_params ?? null,
-    active_params_per_token: a?.active_params_per_token ?? null,
-    packed_mib: a?.packed?.mib ?? null,
-    durable_objects: a?.durable_objects ?? null,
-    hops_per_token: a?.hops_per_token ?? null,
-    ms_per_token: a?.measured?.ms_per_token ?? a?.ms_per_token ?? null,
-    ms_provenance: a?.measured ? 'measured' : 'estimated',
-    est_peak_ram_mib: a?.est_peak_ram_mib ?? null,
-    cold_wake_s: a?.cold_wake_s ?? null,
-    health_status: d.health?.overall_status ?? null,
-    trainability_score: d.health?.trainability?.score ?? null,
-    lobe_fits: d.lobe?.fits ?? null,
-    lobe_loads_today: d.lobe?.loads_today ?? false
-  };
-}
-
-async function runTool(name, args, { table, fetcher }) {
+async function runTool(name, args, { table, bench, fetcher }) {
   if (name === 'dissect') {
     const repo = args?.repo;
     const gguf = args?.gguf;
@@ -94,22 +71,10 @@ async function runTool(name, args, { table, fetcher }) {
       : await dissect(repo, { table, fetcher });
   }
   if (name === 'compare') {
-    const [a, b] = await Promise.all([
-      args?.gguf_a ? dissectGguf(args.repo_a, args.gguf_a, { fetcher }) : dissect(args?.repo_a, { table, fetcher }),
-      args?.gguf_b ? dissectGguf(args.repo_b, args.gguf_b, { fetcher }) : dissect(args?.repo_b, { table, fetcher })
-    ]);
-    const sa = summarizeForCompare(a);
-    const sb = summarizeForCompare(b);
-    return {
-      a: sa,
-      b: sb,
-      delta_b_minus_a: {
-        durable_objects: (sb.durable_objects ?? 0) - (sa.durable_objects ?? 0),
-        hops_per_token: (sb.hops_per_token ?? 0) - (sa.hops_per_token ?? 0),
-        ms_per_token: (sb.ms_per_token ?? 0) - (sa.ms_per_token ?? 0),
-        packed_mib: Math.round(((sb.packed_mib ?? 0) - (sa.packed_mib ?? 0)) * 10) / 10
-      }
-    };
+    return await compareRepos(
+      { repoA: args?.repo_a, repoB: args?.repo_b, ggufA: args?.gguf_a, ggufB: args?.gguf_b },
+      { table, bench, fetcher }
+    );
   }
   if (name === 'list_verified') {
     let models = table.models.map((m) => {
@@ -177,7 +142,7 @@ export async function handleMcp(request, deps = {}) {
     const name = msg.params?.name;
     const args = msg.params?.arguments || {};
     try {
-      const result = await runTool(name, args, { table: deps.table, fetcher: deps.fetcher });
+      const result = await runTool(name, args, { table: deps.table, bench: deps.bench, fetcher: deps.fetcher });
       return rpcOk(id, {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
         structuredContent: result
