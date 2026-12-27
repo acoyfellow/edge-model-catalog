@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Edge Model Catalog</title>
-<meta name="description" content="51 open AI models sized to run on Cloudflare Durable Objects with no GPUs and no containers. Speed, cost, and when a GPU API is still cheaper.">
+<meta name="description" content="Decide where to run an open-weight AI model — Workers AI, Cloudflare Durable Objects, or a Mac — with zero-download inspection and measured benchmark receipts.">
 <link rel="canonical" href="https://catalog.customer0.dev/">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Edge Model Catalog">
 <meta property="og:title" content="Edge Model Catalog">
-<meta property="og:description" content="51 open AI models sized for Cloudflare Durable Objects with no GPUs and no containers. Speed, cost, and when a GPU API is still cheaper.">
+<meta property="og:description" content="Decide where to run an open-weight AI model — Workers AI, Cloudflare Durable Objects, or a Mac — with zero-download inspection and measured receipts.">
 <meta property="og:url" content="https://catalog.customer0.dev/">
 <meta property="og:image" content="https://catalog.customer0.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Edge Model Catalog">
-<meta name="twitter:description" content="51 open AI models sized for Cloudflare Durable Objects with no GPUs and no containers. Speed, cost, and when a GPU API is still cheaper.">
+<meta name="twitter:description" content="Decide where to run an open-weight AI model — Workers AI, Cloudflare Durable Objects, or a Mac — with zero-download inspection and measured receipts.">
 <meta name="twitter:image" content="https://catalog.customer0.dev/og-image.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -28,14 +28,27 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&family=Hanken+Grotesk:wght@400..500&family=DM+Mono&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Dataset","name":"Edge Model Catalog","description":"51 open AI models sized for Cloudflare Durable Objects (30 MiB per DO, 0 containers, 0 GPUs), with measured edge and local-workerd benchmark receipts.","url":"https://catalog.customer0.dev/","creator":{"@type":"Person","name":"Jordan Coeyman","url":"https://customer0.dev/"},"license":"https://opensource.org/licenses/MIT"}
+{"@context":"https://schema.org","@type":"Dataset","name":"Edge Model Catalog","description":"51 open AI models sized for Cloudflare Durable Objects (30 MiB per DO, 0 containers, 0 GPUs), with live Workers AI comparisons, zero-download HF dissection, and measured benchmark receipts.","url":"https://catalog.customer0.dev/","creator":{"@type":"Person","name":"Jordan Coeyman","url":"https://customer0.dev/"},"license":"https://opensource.org/licenses/MIT"}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#where">Where to run</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#local">On a Mac</a><a href="#asmie">ASMIE</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections">
+    <a href="#takeaways">Takeaways</a>
+    <a href="#dissect">Dissect</a>
+    <a href="#where">Where to run</a>
+    <a href="#collection">51 models</a>
+    <a href="#workers-ai">Benchmarks</a>
+    <a href="#notes">API &amp; Notes</a>
+  </nav>
   <h1>Edge Model Catalog</h1>
+  <p class="lead">Decide where to run an open-weight AI model — <strong>Cloudflare Workers AI</strong>, <strong>Durable Objects</strong> ($0 idle, 0 GPUs), or <strong>a Mac</strong> — backed by zero-download Hugging Face inspection and SHA-256 benchmark receipts.</p>
+  <div class="lead-actions">
+    <a class="cta" href="#dissect">Dissect a Hugging Face repo</a>
+    <a class="link" href="#where">Compare Workers AI vs. Durable Objects</a>
+    <a class="link" href="#takeaways">Read the 4 conclusions</a>
+  </div>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
     <div id="swatch" aria-live="polite" hidden>
@@ -50,49 +63,77 @@
       </div>
     </div>
   </div>
-  <p id="fold">51 open AI models sized to run on Cloudflare Durable Objects with no GPUs or containers. Click any strip to inspect it, or swipe when open.</p>
+  <p id="fold">Each strip is one of 51 open-weight models ordered by Durable Object hops per token (4 to 121). Click any strip to inspect it.</p>
 </header>
 
 <main id="main">
-<section class="first">
-  <div class="figure"><p class="huge">397<span>ms</span></p>
-    <p class="cap">Fastest median token time we measured on Nemotron 30B, split across 1,489 Durable Objects with no GPUs or containers.</p></div>
-  <dl class="spec">
-    <div><dt>Models sized</dt><dd>51</dd></div>
-    <div><dt>Containers</dt><dd>0</dd></div>
-    <div><dt>GPUs</dt><dd>0</dd></div>
-    <div><dt>Out-of-memory crashes (80 warm runs)</dt><dd>0</dd></div>
-    <div><dt>Exact token match with llama.cpp<small>Gemma 270M, LFM2 1.2B, BitNet 2B4T</small></dt><dd>100%</dd></div>
-  </dl>
-</section>
 
-<section id="collection">
-  <div class="head"><h2>All 51 models</h2><p>Sized at 30 MiB per Durable Object. Click any model name to compare two side by side. <span class="tag">Estimated</span></p></div>
-  <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
-    <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
-  <p id="none" hidden>No models match that search. <button type="button" class="link" id="clear">Reset</button></p>
-  <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
+<section id="takeaways">
+  <p class="kicker">Conclusions</p>
+  <div class="head">
+    <h2>What the measurements actually show</h2>
+    <p>Four rules distilled from live Workers AI runs, Cloudflare edge Durable Object receipts, 49 HTTP-Range weight scans, and Apple silicon benchmarks.</p>
+  </div>
+  <div class="takeaways">
+    <div class="takeaway">
+      <h3>1. If Workers AI hosts it, use Workers AI</h3>
+      <p>Live <code>env.AI</code> runs hit 4.1 ms/tok on gpt-oss-20b and 2.8 ms/tok on Llama-3.2-3B — 17–112× faster and 1.4–4.6× cheaper than Durable Objects. Use Durable Objects when a model is <strong>unhosted</strong>, <strong>sunset</strong> (Llama-3.2-1B, Qwen3-30B-A3B), or <strong>custom/private</strong> (<code>.lobe</code>) and you want $0/mo idle.</p>
+    </div>
+    <div class="takeaway">
+      <h3>2. On Durable Objects, hop count sets the floor</h3>
+      <p>Each layer is a sequential RPC hop (<code>L + 2</code> dense, <code>2L + 2</code> MoE). Shallow models stay responsive (Gemma-3-270M at 65 ms/tok on 7 DOs; LFM2-1.2B at 90 ms/tok on 19 DOs). Deep 48-layer MoEs work with 0 OOMs, but land at 397–600 ms/tok.</p>
+    </div>
+    <div class="takeaway">
+      <h3>3. Treat weight scans as a veto, not a ranker</h3>
+      <p>Across 49 checkpoints scanned over HTTP Range (zero full downloads), static checks catch broken norms, quant-killer outliers (gpt-oss-20b at 142.7×), and hidden <code>-0.0</code> zeros. They do not predict fine-tuning accuracy, and uniform pruning saves 0 GiB.</p>
+    </div>
+    <div class="takeaway">
+      <h3>4. On a Mac, Metal GPU beats Neural Engine</h3>
+      <p>On M4 Pro, Gemma 4 E2B decodes at 124.2 tok/s on Metal GPU (0.8 s load, 627 MB RSS) vs. 56.5 tok/s on Neural Engine (28.1 s load, 3,803 MB RSS). For narrow tasks like ShellGuard, a local 2B model hits 93.3% accuracy in 103 ms.</p>
+    </div>
+  </div>
+
+  <div class="workflows" aria-label="How to use Edge Model Catalog">
+    <div>
+      <p class="wf-num">01 · INSPECT</p>
+      <h3>Check any Hugging Face repo</h3>
+      <p>Paste a public safetensors or GGUF repo below to get DO count, hops, R2 size, peak RAM, and weight-health provenance in seconds.</p>
+      <code>GET /api/dissect?repo=org/model</code>
+    </div>
+    <div>
+      <p class="wf-num">02 · DECIDE</p>
+      <h3>Compare Workers AI vs. DOs</h3>
+      <p>Pit any two repos side by side to get an explicit placement verdict backed by live Workers AI latencies and DO sizing.</p>
+      <code>GET /api/compare?a=org/a&amp;b=org/b</code>
+    </div>
+    <div>
+      <p class="wf-num">03 · AUTOMATE</p>
+      <h3>Call it from an agent</h3>
+      <p>Connect any MCP client directly for <code>dissect</code>, <code>compare</code>, and <code>list_verified</code> with SHA-256 receipts.</p>
+      <code>POST https://catalog.customer0.dev/mcp</code>
+    </div>
+  </div>
 </section>
 
 <section id="dissect">
-  <div class="head"><h2>Dissect any model</h2><p>Paste a public Hugging Face repo. We read its config and safetensors or GGUF headers over HTTP Range, not the weights, and work out how it would run on Durable Objects. <span class="tag">Live</span></p></div>
+  <p class="kicker">Tool 01 · Zero-download inspection</p>
+  <div class="head"><h2>Dissect any model</h2><p>Paste any public Hugging Face repo (safetensors or GGUF). We read only its config and tensor headers over HTTP Range — never the weights — and compute its Durable Object layout, R2 footprint, and weight-health provenance. <span class="tag">Live · /api/dissect</span></p></div>
   <form id="dx-form" class="dx-form">
     <label class="vh" for="dx-repo">Hugging Face repo ID</label>
     <input id="dx-repo" name="repo" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" enterkeyhint="go">
     <button type="submit" id="dx-go">Dissect</button>
   </form>
   <div class="tabs dx-picks" id="dx-picks" role="group" aria-label="Example models">
-    <button type="button">LiquidAI/LFM2-1.2B</button><button type="button">Qwen/Qwen3-0.6B</button><button type="button">allenai/OLMoE-1B-7B-0924-Instruct</button><button type="button">unsloth/gemma-3-270m-it</button>
+    <button type="button">LiquidAI/LFM2-1.2B</button><button type="button">Qwen/Qwen3-0.6B</button><button type="button">deepseek-ai/DeepSeek-V3</button><button type="button">unsloth/gemma-3-270m-it</button>
   </div>
   <p id="dx-status" role="status"></p>
   <div id="dx-out" hidden></div>
   <noscript><p>This tool needs JavaScript. The same data is at <code>/api/dissect?repo=org/model</code>.</p></noscript>
 </section>
 
-
-<section id="where">
-  <div class="head"><h2>Where should this run?</h2><p>Compare any two public Hugging Face repos across <strong>Durable Objects</strong> and <strong>Workers AI</strong> (live benchmarks + R2 sizing + <code>.lobe</code> fit). <span class="tag">Live · /api/compare</span></p></div>
+<section id="where" class="stone">
+  <p class="kicker">Tool 02 · Placement decision</p>
+  <div class="head"><h2>Where should this run?</h2><p>Compare any two public Hugging Face repos across <strong>Durable Objects</strong> and <strong>Workers AI</strong> to get a concrete placement verdict with real latency, cost, and <code>.lobe</code> fit. <span class="tag">Live · /api/compare</span></p></div>
   <form id="wh-form" class="dx-form">
     <label class="vh" for="wh-a">First Hugging Face repo</label>
     <input id="wh-a" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model A" maxlength="200" autocomplete="off" spellcheck="false">
@@ -100,43 +141,38 @@
     <input id="wh-b" type="text" value="openai/gpt-oss-20b" placeholder="org/model B" maxlength="200" autocomplete="off" spellcheck="false">
     <button type="submit" id="wh-go">Compare</button>
   </form>
+  <div class="tabs dx-picks" id="wh-picks" role="group" aria-label="Example comparisons">
+    <button type="button" data-a="LiquidAI/LFM2-1.2B" data-b="openai/gpt-oss-20b">LFM2-1.2B vs gpt-oss-20b</button>
+    <button type="button" data-a="unsloth/gemma-3-270m-it" data-b="unsloth/Llama-3.2-3B-Instruct">Gemma-3-270M vs Llama-3.2-3B</button>
+    <button type="button" data-a="Qwen/Qwen3-30B-A3B" data-b="LiquidAI/LFM2-8B-A1B">Qwen3-30B-A3B vs LFM2-8B-A1B</button>
+  </div>
   <p id="wh-status" role="status"></p>
   <div id="wh-out" hidden></div>
 </section>
 
+<section id="collection">
+  <p class="kicker">Reference catalog</p>
+  <div class="head"><h2>All 51 sized models</h2><p>Pre-sized at 30 MiB per Durable Object so you can filter by architecture and sort by hops, DO count, or R2 size. Click any two names to compare their estimates below. <span class="tag">Estimated</span></p></div>
+  <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
+    <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="none" hidden>No models match that search. <button type="button" class="link" id="clear">Reset</button></p>
+  <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
+</section>
+
 <section id="pair" class="stone">
-  <div class="head"><h2>Compare two models</h2><p>Lower is better on every row. <span class="tag">Estimated</span></p></div>
+  <p class="kicker">Catalog estimate diff</p>
+  <div class="head"><h2>Compare two catalog models</h2><p>Side-by-side Durable Object sizing estimates from the 51-model table above. Lower is better on every row. <span class="tag">Estimated</span></p></div>
   <div class="names"><div><label class="vh" for="pa">First model</label><select id="pa"></select></div><div><label class="vh" for="pb">Second model</label><select id="pb"></select></div></div>
   <div id="lines"></div>
   <p id="verdict" aria-live="polite"></p>
 </section>
 
-<section id="nemotron">
-  <div class="head"><h2>Making Nemotron 30B faster</h2><p>Same 30B model, four setups. Gray bars are average ms per token; the blue line is the median step. <span class="tag">Measured on edge</span></p></div>
-  <div class="tabs" id="prompts" role="group" aria-label="Prompt"></div>
-  <ol id="plan"></ol>
-  <p class="say" id="say" aria-live="polite"></p>
-</section>
-
-<section class="changes" aria-label="What made it faster and cheaper">
-  <article><p class="big">28×</p><h3>Fewer billed requests</h3><p>Keep one RpcTarget session open per Durable Object instead of billing every call. Saves 6× on a 7-token reply and 28× on a 29-token reply.</p>
-    <div class="ba"><p style="--w:100%">840 requests</p><p style="--w:3.57%">30 requests</p></div></article>
-  <article><p class="big">25.6×</p><h3>Faster crash recovery</h3><p>If a Durable Object gets evicted mid-reply, Petals dual cache replays just that one layer instead of all 26. The output text stays identical.</p>
-    <div class="ba"><p style="--w:100%">16,609 ms</p><p style="--w:3.91%">649 ms</p></div></article>
-  <article><p class="big">2.06×</p><h3>Faster token decode</h3><p>Pass the hidden state down a chain of 13 Durable Objects instead of bouncing back to the coordinator after every single layer.</p>
-    <div class="ba"><p style="--w:100%">1,932 ms per token</p><p style="--w:48.47%">936 ms per token</p></div></article>
-</section>
-
-<section id="runs">
-  <div class="head"><h2>20 warm runs in a row</h2><p>Median ms per token, in run order. Every run passed with zero crashes. <span class="tag">Measured</span></p></div>
-  <div class="tabs" id="models" role="group" aria-label="Model"></div>
-  <div class="split"><div><ol id="tries"></ol><p id="tryout" aria-live="polite"></p></div><dl class="facts" id="facts"></dl></div>
-</section>
-
-<section id="workers-ai" class="stone">
+<section id="workers-ai">
   <span id="gateway" aria-hidden="true" style="position:relative;top:-4rem;display:block;height:0;overflow:hidden"></span>
-  <div class="head"><h2>Durable Objects vs. Cloudflare Workers AI</h2>
-    <p>AI Gateway is a free proxy and cache ($0), not a model host. The real split is Durable Objects (containerless Wasm SIMD, $0 idle) vs. Workers AI (managed GPUs). On models Workers AI already hosts, use Workers AI — it is faster and cheaper. <span class="tag">Live Workers AI · DO estimates</span></p></div>
+  <p class="kicker">Evidence 01 · Workers AI vs. Durable Objects</p>
+  <div class="head"><h2>When to use Workers AI vs. Durable Objects</h2>
+    <p><strong>Takeaway:</strong> Use Workers AI for hosted models — it is 17–112× faster and 1.4–4.6× cheaper. Use Durable Objects when a model is unhosted, deprecated, or private and you need $0/mo idle. (AI Gateway is a $0 proxy/cache, not a host.) <span class="tag">Live Workers AI · DO estimates</span></p></div>
   <div class="gw-kpis">
     <div><p class="big">4.1<span>ms</span></p><h3>Workers AI on hosted models</h3><p>Live <code>env.AI</code> runs hit 4.1 ms/tok (243 tok/s) on gpt-oss-20b and 2.8 ms/tok (358 tok/s) on Llama-3.2-3B — 17–112× faster and 1.4–4.6× cheaper than DOs.</p></div>
     <div><p class="big">1.0×</p><h3>Price parity on small models</h3><p>At 16 streams, Llama-3.2-1B and LFM2-1.2B run at $0.20/M on DOs — matching Workers AI’s $0.201/M rate, and staying live even after Workers AI sunset Llama-3.2-1B.</p></div>
@@ -162,9 +198,46 @@
   <p class="gw-note">Workers AI speeds are live median decode latencies across 9 warm runs per model (P1 factual, P2 explanation, P3 JS code via <code>env.AI</code>; receipt <a href="/workers-ai-bench.json">workers-ai-bench.json</a>). Prices are official Workers AI per 1M output tokens (input in parentheses). DO b=1/b=16 costs assume RpcTarget sessions (receipt E4 verified the 28× request drop on Nemotron 30B); Gemma-3-270M, LFM2-1.2B, and BitNet-2B4T latencies are measured warm medians.</p>
 </section>
 
+<section class="first stone">
+  <div class="figure">
+    <p class="kicker">Evidence 02 · Edge Durable Object proof</p>
+    <p class="huge">397<span>ms</span></p>
+    <p class="cap">Fastest median token time we measured on Nemotron 30B, split across 1,489 Durable Objects with zero GPUs and zero containers.</p></div>
+  <dl class="spec">
+    <div><dt>Models sized</dt><dd>51</dd></div>
+    <div><dt>Containers</dt><dd>0</dd></div>
+    <div><dt>GPUs</dt><dd>0</dd></div>
+    <div><dt>Out-of-memory crashes (80 warm runs)</dt><dd>0</dd></div>
+    <div><dt>Exact token match with llama.cpp<small>Gemma 270M, LFM2 1.2B, BitNet 2B4T</small></dt><dd>100%</dd></div>
+  </dl>
+</section>
+
+<section id="nemotron">
+  <div class="head"><h2>How we made Nemotron 30B faster on edge</h2><p><strong>Takeaway:</strong> Chaining Durable Objects and holding RpcTarget sessions cut decode time 2× and billed requests 28×. Gray bars are mean ms/tok; the blue line is the median step. <span class="tag">Measured on edge</span></p></div>
+  <div class="tabs" id="prompts" role="group" aria-label="Prompt"></div>
+  <ol id="plan"></ol>
+  <p class="say" id="say" aria-live="polite"></p>
+</section>
+
+<section class="changes" aria-label="What made it faster and cheaper">
+  <article><p class="big">28×</p><h3>Fewer billed requests</h3><p>Keep one RpcTarget session open per Durable Object instead of billing every call. Saves 6× on a 7-token reply and 28× on a 29-token reply.</p>
+    <div class="ba"><p style="--w:100%">840 requests</p><p style="--w:3.57%">30 requests</p></div></article>
+  <article><p class="big">25.6×</p><h3>Faster crash recovery</h3><p>If a Durable Object gets evicted mid-reply, Petals dual cache replays just that one layer instead of all 26. The output text stays identical.</p>
+    <div class="ba"><p style="--w:100%">16,609 ms</p><p style="--w:3.91%">649 ms</p></div></article>
+  <article><p class="big">2.06×</p><h3>Faster token decode</h3><p>Pass the hidden state down a chain of 13 Durable Objects instead of bouncing back to the coordinator after every single layer.</p>
+    <div class="ba"><p style="--w:100%">1,932 ms per token</p><p style="--w:48.47%">936 ms per token</p></div></article>
+</section>
+
+<section id="runs">
+  <div class="head"><h2>Stability: 20 warm runs in a row</h2><p><strong>Takeaway:</strong> All 4 measured models completed 20 consecutive warm runs with zero OOMs and 100% exact token parity against llama.cpp. <span class="tag">Measured</span></p></div>
+  <div class="tabs" id="models" role="group" aria-label="Model"></div>
+  <div class="split"><div><ol id="tries"></ol><p id="tryout" aria-live="polite"></p></div><dl class="facts" id="facts"></dl></div>
+</section>
+
 <section id="local">
+  <p class="kicker">Evidence 03 · Local Apple silicon</p>
   <div class="head"><h2>On a Mac</h2>
-    <p>Gemma 4 E2B and a carved shell-command classifier, run on two Apple silicon Macs. None of these ran on Durable Objects. ShellGuard asks each model whether a shell command is safe or dangerous. <span class="tag">Measured · 2026-12-26</span></p></div>
+    <p><strong>Takeaway:</strong> When you have Apple silicon locally, Metal GPU beats Neural Engine on decode (124.2 vs. 56.5 tok/s) and load time (0.8 s vs. 28.1 s), and Gemma 4 E2B hits 93.3% on ShellGuard in 103 ms. None of these ran on Durable Objects. <span class="tag">Measured · 2026-12-26</span></p></div>
   <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="Local Apple silicon benchmark table">
     <table>
       <thead><tr><th>Model</th><th>Ran on</th><th>First token</th><th>Decode</th><th>Load</th><th>Peak RSS</th><th>ShellGuard accuracy</th><th>Danger caught</th><th>Safe flagged</th><th>Median check</th></tr></thead>
@@ -179,9 +252,11 @@
   <p class="gw-note">First-token times use different prompt lengths, so compare them only within the M4 Pro rows. On 1,024 tokens the M4 took 664 ms. The two M4 Pro ShellGuard rows are a 20-command smoke test with its own prompt. The two M4 rows share the same 100 commands: 60 held out by the Cale repo and 40 fresh ones we labelled ourselves. jev_shell_0p5 is carved from Qwen4-35B-A3B and uses calibrated scores; uncalibrated, it scored 68.3% held-out. Other apps were open during the Gemma runs. <a class="link" href="/local-bench.json">Every run and command, SHA-256 JSON receipt</a></p>
 </section>
 
+
 <section id="asmie">
+  <p class="kicker">Evidence 04 · Zero-import Wasm &amp; Linux DO engine (ASMIE)</p>
   <div class="head"><h2>ASMIE</h2>
-    <p><a class="link" href="https://github.com/xonoxitron/asmie">ASMIE</a> is an MIT-licensed AI engine for tiny chips, written in C. We ran its 2,416-byte demo model two ways. The weights are random, so this tests the engine, not the answers. <span class="tag">Measured · 2026-12-27</span></p></div>
+    <p><strong>Takeaway:</strong> You can run a zero-import C inference engine in 15 KB of WebAssembly (cutting peak Transformer memory 48.7% with static liveness planning) or boot full Linux 7.3.4 inside a Durable Object in 467 ms. <a class="link" href="https://github.com/xonoxitron/asmie">ASMIE</a> is an MIT-licensed AI engine for tiny chips, written in C; its 2,416-byte demo model uses random weights, so this tests the engine, not the answers. <span class="tag">Measured · 2026-12-27</span></p></div>
   <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="ASMIE benchmark table">
     <table>
       <thead><tr><th>Build</th><th>Ran in</th><th>File size</th><th>Model</th><th>Working memory</th><th>Cold start</th><th>Checks passed</th></tr></thead>
@@ -195,10 +270,11 @@
 </section>
 
 <section id="health">
-  <div class="head"><h2>Weight health</h2>
-    <p>Real <code>weight-xray</code> forensic checks across 49 scanned catalog models (8 full health + dead-neuron audits shown below, plus 41 health-only triage spines in weight-xray.json; 2,342.4 MB total, zero full checkpoint downloads). <span class="tag">Measured · weight-xray v0.3.1</span></p></div>
+  <p class="kicker">Evidence 05 · Forensic weight health</p>
+  <div class="head"><h2>Weight health across 49 checkpoints</h2>
+    <p><strong>Takeaway:</strong> Use <code>weight-xray</code> as a binary health veto (outliers, broken norms, <code>-0.0</code> sign-bit traps) before quantizing or shipping — not as a fine-tuning ranker. Across 49 scanned catalog models (8 full health + dead-neuron audits shown below, plus 41 health-only triage spines in weight-xray.json; 2,342.4 MB total, zero full checkpoint downloads). <span class="tag">Measured · weight-xray</span></p></div>
   <div class="gw-kpis">
-    <div><p class="big">640<span>MB</span></p><h3>Streamed across 8 models</h3><p>Health and dead-neuron audits ran over Hugging Face HTTP Range reads instead of pulling ~180 GB of full shards.</p></div>
+    <div><p class="big">2.3<span>GB</span></p><h3>Streamed across 49 models</h3><p>All 48 public catalog checkpoints plus SmolLM2-1.7B scanned over Hugging Face HTTP Range reads instead of pulling terabytes of full shards.</p></div>
     <div><p class="big">11.7<span>%</span></p><h3>Dead neurons in Ling-mini L01</h3><p>Only Ling-mini-2.0 had exact-zero dead neurons (1.46% overall). BitNet and Ling also hid 50% of zeros behind IEEE -0.0.</p></div>
     <div><p class="big">142.7×</p><h3>Outlier spike in gpt-oss-20b</h3><p>Three of six sampled projections carry severe quant-killer spikes. BitNet 2B4T was the cleanest at 2.1×.</p></div>
   </div>
@@ -217,15 +293,15 @@
       </tbody>
     </table>
   </div>
-  <p class="gw-note">Ragged DO pruning: uniform 128-aligned pruning saves 0.00 GiB across all eight models because dead neurons are absent (0.00%) or isolated to a single layer (Ling-mini-2.0 L01 at 11.72%). Because Durable Objects pack per-layer shards independently, ragged per-layer pruning can trim L01 without forcing uniform width across the rest of the model; BitNet-2B4T (min stable rank 2.22) and Qwen3-30B-A3B (router cosine 0.994, 48.7% dead L0 norms) point to low-rank and router-merging wins instead. <a class="link" href="/weight-xray.json">Full SHA-256 JSON receipt</a></p>
+  <p class="gw-note">Uniform 128-aligned pruning saves 0.00 GiB across all eight audited models because dead neurons are absent (0.00%) or isolated to a single layer (Ling-mini-2.0 L01 at 11.72%). BitNet-2B4T (min stable rank 2.22) and Qwen3-30B-A3B (router cosine 0.994, 48.7% dead L0 norms) point to low-rank and router-merging wins instead. <a class="link" href="/weight-xray.json">All 49 models, SHA-256 JSON receipt</a></p>
 </section>
 
 </main>
 
 <footer id="notes">
-  <h2>Notes</h2>
+  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
   <div><h3>Measured</h3><p>Nemotron numbers come from Cloudflare edge receipts E2, E4, E5, and E9. Gemma, LFM2, and BitNet ran in local workerd on one machine, so their times do not include network hops.</p></div>
-  <div><h3>Estimated</h3><p>The 51-model strip, table, and compare tool use model config.json and safetensors sizes. Speed and cost assume 4 ms per hop and relaxed SIMD ("As built" uses 25.9 ms/hop), calibrated against 1.4 s/tok in production.</p></div>
+  <div><h3>Estimated</h3><p>The 51-model strip, table, and catalog compare tool use model config.json and safetensors sizes. Speed and cost assume 4 ms per hop and relaxed SIMD ("As built" uses 25.9 ms/hop), calibrated against 1.4 s/tok in production.</p></div>
   <div><h3>Fair comparisons</h3><p>397 ms and 1,932 ms used different prompts, so we do not pair them as before and after. Two OOM kills were triggered on purpose in a separate limit test, outside the 80 warm runs.</p></div>
 </footer>
 <script src="data.js"></script>

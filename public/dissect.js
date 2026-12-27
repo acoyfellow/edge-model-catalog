@@ -157,6 +157,14 @@ if (whForm) {
     }
   };
   whForm.onsubmit = (e) => { e.preventDefault(); runWh(); };
+  const whPicks = $("wh-picks");
+  if (whPicks) whPicks.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b || !b.dataset.a) return;
+    whA.value = b.dataset.a; whB.value = b.dataset.b;
+    runWh();
+  };
+  runWh();
 }
 
 })();
