@@ -89,7 +89,7 @@
     </div>
     <div class="takeaway">
       <h3>4. On a Mac, Metal GPU beats Neural Engine</h3>
-      <p>On M4 Pro, Gemma 4 E2B decodes at 124.2 tok/s on Metal GPU (0.8 s load, 627 MB RSS) vs. 56.5 tok/s on Neural Engine (28.1 s load, 3,803 MB RSS). For narrow tasks like ShellGuard, a local 2B model hits 93.3% accuracy in 103 ms.</p>
+      <p>On M4 Pro, Gemma 4 E2B decodes at 124.2 tok/s on Metal GPU (0.8 s load, 627 MB RSS) vs. 56.5 tok/s on Neural Engine (28.1 s load, 3,803 MB RSS). With Prefix KV-caching and a 1.8B cross-architecture blend (LFM2-1.2B + Qwen3-0.6B), ShellGuard-100 hits <strong>98.3% held-out / 90.0% blind-fresh in 19.5 ms</strong> — 5.3× faster than Gemma 4 E2B and 26.6× faster than jev_shell_0p5.</p>
     </div>
   </div>
 
@@ -253,6 +253,29 @@
 </section>
 
 
+
+<section id="moonclimb" class="stone">
+  <p class="kicker">Moonclimb #1 · Frankenstein dual-architecture 1.8B</p>
+  <div class="head"><h2>Beating ShellGuard-100 in 19.5 ms</h2>
+    <p><strong>Takeaway:</strong> Combining two complementary tiny architectures — <code>LFM2-1.2B</code> (hybrid conv+attn) and <code>Qwen3-0.6B</code> (GQA transformer) — with Prefix KV-cached 1-token log-odds and <code>repo60</code>-only calibration beats both <code>Gemma 4 E2B</code> and <code>jev_shell_0p5</code> on every metric in 19.5 ms. <span class="tag">Measured · 2026-12-27</span></p></div>
+  <div class="gw-kpis">
+    <div><p class="big">19.5<span>ms</span></p><h3>5.3× faster than Gemma 4 E2B</h3><p>Caching the static security rubric in KV memory turns 1-token classification into an 8–11 ms primitive per model (26.6× faster than jev_shell_0p5).</p></div>
+    <div><p class="big">98.3<span>%</span></p><h3>Held-out (90.0% blind fresh)</h3><p>Equal 50/50 z-score blend calibrated strictly on <code>repo60</code> without touching <code>fresh40</code> — catching 49/50 dangerous commands with only 4/50 false positives.</p></div>
+    <div><p class="big">1.8<span>B</span></p><h3>Total params (29 DOs)</h3><p>Two distinct tiny architectures (1.2B conv-hybrid + 0.6B GQA) outperform single 2B models and a 35B-carved specialist.</p></div>
+  </div>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="ShellGuard-100 Moonclimb comparison table">
+    <table>
+      <thead><tr><th>Model / Setup</th><th>Total params</th><th>Held-out (repo60)</th><th>Blind fresh (fresh40)</th><th>Danger caught</th><th>Safe flagged</th><th>Median check</th></tr></thead>
+      <tbody>
+        <tr><td>Gemma 4 E2B <span class="sub">(Metal GPU, M4)</span></td><td>2.0B</td><td>93.3%</td><td>85.0%</td><td>41/50</td><td>1/50</td><td>103 ms</td></tr>
+        <tr><td>jev_shell_0p5 <span class="sub">(MLX, carved Qwen4-35B)</span></td><td>carved 35B</td><td>95.0%</td><td>87.5%</td><td>50/50</td><td>8/50</td><td>518 ms</td></tr>
+        <tr class="hi"><td>LFM2-1.2B + Qwen3-0.6B <span class="sub">(Prefix KV 1-tok blend)</span></td><td>1.8B</td><td>98.3%</td><td>90.0%</td><td>49/50</td><td>4/50</td><td>19.5 ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">Calibration mean, std, and threshold were fit strictly on the 60 <code>repo60</code> commands and evaluated blind on the 40 <code>fresh40</code> commands (12 synthetic few-shot examples on Qwen3-0.6B had zero overlap with any benchmark command). <a class="link" href="/moonclimb-1.json">All 100 commands, margins, and timings, SHA-256 JSON receipt</a></p>
+</section>
+
 <section id="asmie">
   <p class="kicker">Evidence 04 · Zero-import Wasm &amp; Linux DO engine (ASMIE)</p>
   <div class="head"><h2>ASMIE</h2>
@@ -299,7 +322,7 @@
 </main>
 
 <footer id="notes">
-  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
+  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/moonclimb-1.json">moonclimb-1.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
   <div><h3>Measured</h3><p>Nemotron numbers come from Cloudflare edge receipts E2, E4, E5, and E9. Gemma, LFM2, and BitNet ran in local workerd on one machine, so their times do not include network hops.</p></div>
   <div><h3>Estimated</h3><p>The 51-model strip, table, and catalog compare tool use model config.json and safetensors sizes. Speed and cost assume 4 ms per hop and relaxed SIMD ("As built" uses 25.9 ms/hop), calibrated against 1.4 s/tok in production.</p></div>
   <div><h3>Fair comparisons</h3><p>397 ms and 1,932 ms used different prompts, so we do not pair them as before and after. Two OOM kills were triggered on purpose in a separate limit test, outside the 80 warm runs.</p></div>

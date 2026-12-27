@@ -64,3 +64,7 @@
 - POST https://catalog.customer0.dev/mcp (Streamable HTTP JSON-RPC 2.0; GET /mcp for discovery).
 - Tools: dissect (safetensors or GGUF repo), compare (two repos side by side), list_verified (15 scanned spines + 4 measured runs).
 - Every response includes explicit provenance tags (measured | scanned | estimated | not_audited).
+
+## Moonclimb #1 (ShellGuard-100 Frontier)
+- Receipt: https://catalog.customer0.dev/moonclimb-1.json (SHA-256: a727362886f7a27eb25de6403cd3b3a5ff5b30d28da20a64f2d04e6cfaf53ec5)
+- LFM2-1.2B + Qwen3-0.6B (1.8B Prefix KV-cached 1-token log-odds blend, repo60-only calibration): 98.3% repo60, 90.0% blind fresh40, 49/50 danger caught, 4/50 safe flagged, 19.5 ms median on Apple M4 MLX.

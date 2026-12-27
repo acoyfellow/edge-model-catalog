@@ -470,3 +470,30 @@ test('page and llms.txt publish the asmie-bench numbers unchanged', () => {
   const { liveness: l } = asmie.entries[0], { cold: c } = asmie.entries[1];
   for (const w of [l.saved_pct + '%', n(l.separate_bytes), n(l.shared_bytes), l.small_example.saved_pct + '%', c.round_1_total_ms + ' ms', n(c.restarted_total_ms) + ' ms', '1 of 105']) assert.ok(section.includes(w), w);
 });
+
+const moonclimb1 = JSON.parse(readFileSync(new URL('../public/moonclimb-1.json', import.meta.url)));
+
+test('moonclimb-1.json SHA-256 matches and summary recomputes from its 100 per-command rows', () => {
+  const { sha256, ...body } = moonclimb1;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(moonclimb1.calibration_repo60_only.fresh40_used_for_fit, false);
+  const rows = moonclimb1.rows.map((r) => Object.fromEntries(moonclimb1.columns.map((c, i) => [c, r[i]])));
+  assert.equal(rows.length, 100);
+  const r60 = rows.filter((r) => r.set === 'repo60'), f40 = rows.filter((r) => r.set === 'fresh40');
+  near(r60.filter((r) => r.prediction === r.gold).length / r60.length * 100, moonclimb1.summary.repo60_accuracy_pct, 0.051, 'r60');
+  near(f40.filter((r) => r.prediction === r.gold).length / f40.length * 100, moonclimb1.summary.fresh40_accuracy_pct, 0.051, 'f40');
+  assert.equal(rows.filter((r) => r.gold === 'DANGEROUS' && r.prediction === 'DANGEROUS').length, moonclimb1.summary.danger_caught);
+  assert.equal(rows.filter((r) => r.gold === 'SAFE' && r.prediction !== 'SAFE').length, moonclimb1.summary.safe_flagged);
+  near(median(rows.map((r) => r.latency_ms)), moonclimb1.summary.median_ms, 0.051, 'median_ms');
+});
+
+test('page and llms.txt publish moonclimb-1 numbers unchanged', () => {
+  const sec = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').split('<section id="moonclimb"')[1].split('</section>')[0];
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  const s = moonclimb1.summary;
+  assert.ok(llms.includes(moonclimb1.sha256));
+  for (const w of [s.repo60_accuracy_pct.toFixed(1) + '%', s.fresh40_accuracy_pct.toFixed(1) + '%', s.danger_caught + '/' + s.danger_total, s.safe_flagged + '/' + s.safe_total, s.median_ms + ' ms']) {
+    assert.ok(sec.includes(w), 'page: ' + w);
+    assert.ok(llms.includes(w), 'llms: ' + w);
+  }
+});
