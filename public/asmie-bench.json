@@ -1,0 +1,173 @@
+{
+ "measured_on": "2026-12-27",
+ "scope": "ASMIE (github.com/xonoxitron/asmie, MIT) in WebAssembly and in local workerd. Nothing here was timed on Cloudflare's network.",
+ "upstream": {
+  "repo": "xonoxitron/asmie",
+  "version": "0.4.0",
+  "commit": "8bf2c1b7e4bd92a86f29ea38ee1e2c5469a96206",
+  "license": "MIT"
+ },
+ "entries": [
+  {
+   "id": "asmie-wasm",
+   "model": "ASMIE Nano",
+   "runs_in": "WebAssembly, in the browser",
+   "app": "https://spore.customer0.dev/apps/acoyfellow/asmie-wasm-do/",
+   "source": "https://spore.customer0.dev/acoyfellow/asmie-wasm-do.git",
+   "source_commit": "5631379642cd28dba135c42c81eef281aaf6d3ce",
+   "build": "wasm32 freestanding, upstream C unmodified plus one file of static buffers and exports, clang from zig 0.15.1",
+   "file": "wasm/asmie.wasm",
+   "bytes": 15407,
+   "imports": 0,
+   "file_sha256": "d74cf8f1d7783ffb6a20c5208ec07a74bc0a3fe48c3b6e8100bd9784a237f4a9",
+   "model_bytes": 2416,
+   "sram_bytes": 1408,
+   "weights": "2-bit ternary, random (untrained)",
+   "liveness": {
+    "graph": "Transformer layer from upstream tests/test_runtime.c, 64-byte alignment",
+    "columns": ["first_op", "last_op", "bytes"],
+    "tensors": [
+     [0, 6, 4096],
+     [0, 1, 4096],
+     [0, 1, 1088],
+     [1, 2, 4096],
+     [1, 2, 1024],
+     [1, 2, 1024],
+     [2, 3, 4096],
+     [4, 5, 4096],
+     [4, 5, 1088],
+     [5, 6, 11264],
+     [6, 6, 4096]
+    ],
+    "separate_bytes": 40064,
+    "shared_bytes": 20544,
+    "saved_pct": 48.7,
+    "small_example": {
+     "separate_bytes": 2304,
+     "shared_bytes": 1536,
+     "saved_pct": 33.3
+    }
+   },
+   "constrained_decoding": ["JSON", "word list"],
+   "malloc": false,
+   "tests": {
+    "node": 15,
+    "workerd": 6,
+    "chrome": 8,
+    "passed": 29,
+    "total": 29
+   },
+   "scout": {
+    "grade": "A",
+    "score": 92,
+    "scanned_at": "2026-12-27T11:11:49.696Z",
+    "report": "https://scout.customer0.dev/r/spore.customer0.dev--apps-acoyfellow-asmie-wasm-do-fe8e2c"
+   },
+   "notes": ["The weights are random, so the output has no meaning.", "The checksum does not cover the 32-byte model header.", "On the live page 7 of the 8 Chrome tests pass. The other fails because an analytics request added by the host is blocked."]
+  },
+  {
+   "id": "asmie-test-nano-unkernel",
+   "model": "ASMIE Nano (test_nano)",
+   "runs_in": "Linux 7.3.4 aarch64 in a local workerd Durable Object",
+   "build": "static aarch64 musl, -O3, stripped, zig 0.16.0, upstream C unmodified",
+   "file": "test_nano",
+   "bytes": 405728,
+   "file_sha256": "f2ebcba0830e44ad839a204c3a77b74220670a1f564deebdc9c18e6eea29cc52",
+   "guest": {
+    "kernel": "7.3.4+ aarch64",
+    "unkernel": "0.2.0-261127-3b71fa5",
+    "unkernel_wasm_sha256": "a392c07118118e1ba608197a76be87281f9e8ca3e4d5c9a691c787787b02147d",
+    "memory_mib": 64,
+    "jit": false
+   },
+   "host": {
+    "chip": "Apple M4",
+    "memory_gb": 16,
+    "os": "macOS 15.6.1",
+    "workerd": "2026-11-27",
+    "load_average": "about 18"
+   },
+   "model_bytes": 2416,
+   "sram_bytes": 1408,
+   "checks": 121,
+   "checks_failed": 0,
+   "without_fixture": {
+    "checks": 105,
+    "failed": 1,
+    "source_sha256": "6e442b0b802218680a956656cb7fd3f1e2352db17a2876f014fff731255efb95"
+   },
+   "cold": {
+    "round": 2,
+    "runs": 10,
+    "total_ms": 467,
+    "boot_ms": 184,
+    "test_ms": 263,
+    "round_1_total_ms": 506,
+    "restarted_total_ms": 1051
+   },
+   "sources": [
+    {
+     "round": 1,
+     "file": "receipt-cold.json",
+     "source_sha256": "c2dd947156d570f35f4ede7df24dc1333ee69526c005db4a9ae277fb849d2ff5"
+    },
+    {
+     "round": 2,
+     "file": "receipt-cold2.json",
+     "source_sha256": "a58c1d0c3cd96e370c012cb4e33fd679b539037617d2799a46048a50224f7c91"
+    }
+   ],
+   "columns": ["round", "start", "total_ms", "boot_ms", "test_ms", "checks", "failed"],
+   "rows": [
+    [1, "restarted", 304.6, 159, 139, 121, 0],
+    [1, "restarted", 718.2, 363, 341, 121, 0],
+    [1, "restarted", 580.5, 318, 252, 121, 0],
+    [1, "new", 419.6, 155, 256, 121, 0],
+    [1, "new", 436.2, 153, 271, 121, 0],
+    [1, "new", 480, 164, 304, 121, 0],
+    [1, "new", 676.7, 197, 465, 121, 0],
+    [1, "new", 972.7, 363, 584, 121, 0],
+    [1, "new", 908.5, 397, 489, 121, 0],
+    [1, "new", 541.7, 206, 323, 121, 0],
+    [1, "new", 532.8, 205, 315, 121, 0],
+    [1, "new", 427.5, 186, 232, 121, 0],
+    [1, "new", 429, 192, 226, 121, 0],
+    [1, "warm", 225.3, null, 218, 121, 0],
+    [1, "warm", 221.1, null, 214, 121, 0],
+    [1, "warm", 224, null, 216, 121, 0],
+    [1, "warm", 219.7, null, 214, 121, 0],
+    [1, "warm", 219, null, 213, 121, 0],
+    [1, "warm", 226.4, null, 220, 121, 0],
+    [1, "warm", 224.6, null, 218, 121, 0],
+    [1, "warm", 225.1, null, 218, 121, 0],
+    [1, "warm", 223, null, 216, 121, 0],
+    [1, "warm", 228.5, null, 220, 121, 0],
+    [2, "restarted", 730.4, 360, 353, 121, 0],
+    [2, "restarted", 1050.9, 636, 390, 121, 0],
+    [2, "restarted", 1113, 625, 468, 121, 0],
+    [2, "new", 478, 200, 266, 121, 0],
+    [2, "new", 388.1, 158, 219, 121, 0],
+    [2, "new", 417.5, 151, 256, 121, 0],
+    [2, "new", 455.6, 181, 260, 121, 0],
+    [2, "new", 412.3, 178, 224, 121, 0],
+    [2, "new", 425, 167, 247, 121, 0],
+    [2, "new", 482.5, 187, 284, 121, 0],
+    [2, "new", 775.9, 350, 411, 121, 0],
+    [2, "new", 1106.2, 445, 626, 121, 0],
+    [2, "new", 874.5, 467, 381, 121, 0],
+    [2, "warm", 304.6, null, 295, 121, 0],
+    [2, "warm", 274, null, 266, 121, 0],
+    [2, "warm", 275.9, null, 267, 121, 0],
+    [2, "warm", 272.6, null, 263, 121, 0],
+    [2, "warm", 264.2, null, 255, 121, 0],
+    [2, "warm", 263.6, null, 255, 121, 0],
+    [2, "warm", 252.3, null, 243, 121, 0],
+    [2, "warm", 240.9, null, 233, 121, 0],
+    [2, "warm", 248.2, null, 241, 121, 0],
+    [2, "warm", 276.6, null, 266, 121, 0]
+   ],
+   "notes": ["new: a new Durable Object while workerd is already running. restarted: workerd had just restarted. warm: the same Durable Object again.", "boot_ms runs from creating the kernel to the first finished program. test_ms is the full 121-check run.", "The guest has no Python, so the test model was made on the Mac with upstream gen_test_models.py and a small python3 script in the guest copied it in. Without it, test_nano ran 105 checks and failed 1.", "The Mac was busy, so times vary widely."]
+  }
+ ],
+ "sha256": "d68a3991dd1e27e21b37ca95f0cc3dd3d857f058a674547c6d807b10ebe1897e"
+}

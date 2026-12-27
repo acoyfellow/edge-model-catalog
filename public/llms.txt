@@ -35,6 +35,12 @@
 - jev_shell_0p5 (Project Cale, carved from Qwen4-35B-A3B), MLX, M4 16 GB, macOS 15.6.1: 100-command ShellGuard 95.0% held-out / 87.5% fresh, 50/50 dangerous caught, 8/50 safe flagged, 518 ms median held-out (546 ms fresh), 3.21 GiB peak RSS.
 - The 20-command smoke test and the 100-command test use different prompts, so do not compare them.
 
+## ASMIE (xonoxitron/asmie v0.4.0, MIT, measured 2026-12-27; not timed on Cloudflare's network)
+- Receipt: https://catalog.customer0.dev/asmie-bench.json (SHA-256: d68a3991dd1e27e21b37ca95f0cc3dd3d857f058a674547c6d807b10ebe1897e; every timed run).
+- ASMIE Nano, WebAssembly (freestanding wasm32, 0 imports, no malloc): 15.0 KB (15,407 B), 2-bit ternary model 2,416 B, 1,408 B working memory; memory planner saves 48.7% (40,064 to 20,544 B) on upstream's Transformer layer example and 33.3% on a smaller one; JSON and word-list constrained decoding; 29/29 local tests. Live: https://spore.customer0.dev/apps/acoyfellow/asmie-wasm-do/ (Scout A, 92/100 on 2026-12-27).
+- ASMIE Nano test_nano, Linux 7.3.4 aarch64 (unkernel) in a local workerd Durable Object on an M4 Mac: 396.2 KB (405,728 B) static binary, 2,416 B model, 1,408 B working memory, 467 ms median cold start including the test (184 ms boot, 263 ms test, 10 runs; an earlier 10 took 506 ms), 121/121 checks. One test model was made on the Mac because the guest has no Python; without it, 1 of 105 checks failed.
+- The demo weights are random, so the output has no meaning. ASMIE is not one of the 51 catalog models.
+
 ## Weight Health (aktor-lab/weight-xray v0.3.1, HTTP Range reads)
 - Receipt: https://catalog.customer0.dev/weight-xray.json (SHA-256: 61159d1dd31fb71fa58ebd19ede2e0d245defa2583485e93840a5c6dba7de257, 2342.4 MB total streamed across 49 models: 8 full health+audit + 41 health-only triage, CPU-only, 0 full shard downloads).
 - LiquidAI/LFM2-1.2B: WARN | 0.00% dead | outliers PASS (29.5x) | dense | rank PASS (29.9) | norm WARN (11 negative gammas) | 130.1 MB.

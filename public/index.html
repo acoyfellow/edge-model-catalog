@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
-  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#where">Where to run</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#local">On a Mac</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
+  <nav aria-label="Sections"><a href="#collection">Models</a><a href="#dissect">Dissect</a><a href="#where">Where to run</a><a href="#pair">Compare</a><a href="#nemotron">Nemotron</a><a href="#runs">20 runs</a><a href="#workers-ai">vs. Workers AI</a><a href="#local">On a Mac</a><a href="#asmie">ASMIE</a><a href="#health">Weight health</a><a href="#notes">Notes</a></nav>
   <h1>Edge Model Catalog</h1>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -177,6 +177,21 @@
     </table>
   </div>
   <p class="gw-note">First-token times use different prompt lengths, so compare them only within the M4 Pro rows. On 1,024 tokens the M4 took 664 ms. The two M4 Pro ShellGuard rows are a 20-command smoke test with its own prompt. The two M4 rows share the same 100 commands: 60 held out by the Cale repo and 40 fresh ones we labelled ourselves. jev_shell_0p5 is carved from Qwen4-35B-A3B and uses calibrated scores; uncalibrated, it scored 68.3% held-out. Other apps were open during the Gemma runs. <a class="link" href="/local-bench.json">Every run and command, SHA-256 JSON receipt</a></p>
+</section>
+
+<section id="asmie">
+  <div class="head"><h2>ASMIE</h2>
+    <p><a class="link" href="https://github.com/xonoxitron/asmie">ASMIE</a> is an MIT-licensed AI engine for tiny chips, written in C. We ran its 2,416-byte demo model two ways. The weights are random, so this tests the engine, not the answers. <span class="tag">Measured · 2026-12-27</span></p></div>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="ASMIE benchmark table">
+    <table>
+      <thead><tr><th>Build</th><th>Ran in</th><th>File size</th><th>Model</th><th>Working memory</th><th>Cold start</th><th>Checks passed</th></tr></thead>
+      <tbody>
+        <tr><td><a class="link" href="https://spore.customer0.dev/apps/acoyfellow/asmie-wasm-do/">WebAssembly</a> <span class="sub">(0 imports)</span></td><td>Browser</td><td>15.0 KB <span class="sub">(15,407 B)</span></td><td>2,416 B</td><td>1,408 B</td><td>Not timed</td><td>29/29</td></tr>
+        <tr><td>Linux program <span class="sub">(test_nano)</span></td><td>Linux 7.3.4 in a Durable Object <span class="sub">(local workerd)</span></td><td>396.2 KB <span class="sub">(405,728 B)</span></td><td>2,416 B</td><td>1,408 B</td><td>467 ms <span class="sub">(184 ms boot, 263 ms test)</span></td><td>121/121</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">The WebAssembly file also holds ASMIE's memory planner and a checker that keeps output to valid JSON or a word list, with no malloc. On ASMIE's own Transformer layer example the planner cuts peak memory by 48.7%, from 40,064 to 20,544 bytes; on a smaller example it saves 33.3%. The 29 checks are our tests; the 121 are ASMIE's own. The Linux run used a static aarch64 build in local workerd on a busy M4 Mac, not Cloudflare's network. Its cold start is the median of 10 new Durable Objects and includes the whole test; an earlier set of 10 took 506 ms, and the first one after a workerd restart took 1,051 ms (median of 3). That Linux has no Python, so we made one test model on the Mac and copied it in. Without it, 1 of 105 checks failed. <a class="link" href="/asmie-bench.json">Every run, SHA-256 JSON receipt</a></p>
 </section>
 
 <section id="health">

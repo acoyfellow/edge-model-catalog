@@ -10,6 +10,10 @@ Fifty-one open-weight models sized to fit Cloudflare Durable Objects (30 MiB per
 
 `public/local-bench.json` holds the runs behind the "On a Mac" table: each benchmark run, each ShellGuard answer, and the SHA-256 of the raw log it came from. The tests recompute the published numbers from those rows, then check the page and `llms.txt` against them.
 
+## ASMIE runs
+
+`public/asmie-bench.json` holds the runs behind the "ASMIE" table: every timed run in local workerd, the memory planner's input, and the SHA-256 of each binary and raw log. The tests recompute the published numbers from it.
+
 ## Dissect any model
 
 `GET /api/dissect?repo=<org/model>` reads a public Hugging Face repo's `config.json` and safetensors headers over HTTP Range and returns a Durable Object layout, weight health, pruning potential and `.lobe` fit. It never downloads tensor data.

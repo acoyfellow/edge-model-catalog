@@ -427,3 +427,46 @@ test('page and llms.txt publish the local-bench numbers unchanged', () => {
     for (const w of want) { assert.ok(cells[i].includes(w), id + ' page: ' + w); assert.ok(bullets[i].includes(w), id + ' llms: ' + w); }
   });
 });
+
+const asmie = JSON.parse(readFileSync(new URL('../public/asmie-bench.json', import.meta.url)));
+
+test('asmie-bench.json SHA-256 matches and its medians recompute from the runs', () => {
+  const { sha256, ...body } = asmie;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.doesNotMatch(JSON.stringify(asmie), /\/Users\//);
+  const [wasm, linux] = asmie.entries;
+  for (const h of [wasm.file_sha256, linux.file_sha256, ...linux.sources.map((s) => s.source_sha256)]) assert.match(h, /^[0-9a-f]{64}$/);
+  const rows = linux.rows.map((r) => Object.fromEntries(linux.columns.map((c, i) => [c, r[i]])));
+  assert.ok(rows.every((r) => r.checks === linux.checks && r.failed === linux.checks_failed));
+  const mid = (round, start, key) => median(rows.filter((r) => r.round === round && r.start === start).map((r) => r[key]));
+  const c = linux.cold;
+  assert.equal(rows.filter((r) => r.round === c.round && r.start === 'new').length, c.runs);
+  near(mid(2, 'new', 'total_ms'), c.total_ms, 0.5, 'total');
+  near(mid(2, 'new', 'boot_ms'), c.boot_ms, 0.5, 'boot');
+  near(mid(2, 'new', 'test_ms'), c.test_ms, 0.5, 'test');
+  near(mid(1, 'new', 'total_ms'), c.round_1_total_ms, 0.5, 'round 1');
+  near(mid(2, 'restarted', 'total_ms'), c.restarted_total_ms, 0.5, 'restarted');
+  const l = wasm.liveness;
+  assert.equal(l.tensors.reduce((sum, t) => sum + t[2], 0), l.separate_bytes);
+  for (const p of [l, l.small_example]) near((1 - p.shared_bytes / p.separate_bytes) * 100, p.saved_pct, 0.051, 'saved');
+  const t = wasm.tests;
+  assert.equal(t.node + t.workerd + t.chrome, t.total);
+});
+
+test('page and llms.txt publish the asmie-bench numbers unchanged', () => {
+  const section = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').split('<section id="asmie">')[1].split('</section>')[0];
+  const cells = section.match(/<tr><td>.*<\/tr>/g);
+  const lines = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8').split('## ASMIE')[1].split('\n## ')[0];
+  const bullets = lines.split('\n').filter((l) => l.startsWith('- ASMIE Nano'));
+  assert.ok(lines.includes(asmie.sha256));
+  assert.equal(cells.length, asmie.entries.length); assert.equal(bullets.length, asmie.entries.length);
+  const n = (v) => v.toLocaleString('en-US');
+  asmie.entries.forEach((e, i) => {
+    const want = [n(e.bytes) + ' B', (e.bytes / 1024).toFixed(1) + ' KB', n(e.model_bytes) + ' B', n(e.sram_bytes) + ' B'];
+    if (e.cold) want.push(e.cold.total_ms + ' ms', e.cold.boot_ms + ' ms boot', e.cold.test_ms + ' ms test', (e.checks - e.checks_failed) + '/' + e.checks, 'local workerd');
+    else want.push(e.imports + ' imports', e.tests.passed + '/' + e.tests.total, e.app);
+    for (const w of want) { assert.ok(cells[i].includes(w), e.id + ' page: ' + w); assert.ok(bullets[i].includes(w), e.id + ' llms: ' + w); }
+  });
+  const { liveness: l } = asmie.entries[0], { cold: c } = asmie.entries[1];
+  for (const w of [l.saved_pct + '%', n(l.separate_bytes), n(l.shared_bytes), l.small_example.saved_pct + '%', c.round_1_total_ms + ' ms', n(c.restarted_total_ms) + ' ms', '1 of 105']) assert.ok(section.includes(w), w);
+});
