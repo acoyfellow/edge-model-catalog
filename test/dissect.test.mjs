@@ -107,6 +107,8 @@ test('verified lookup returns the receipt metrics unchanged', async () => {
   assert.deepEqual(d.health.metrics.outliers, row.outliers); assert.deepEqual(d.health.receipts, row.receipts);
   assert.equal(d.prune.savings_mib.typical, 0);
   assert.equal(d.lobe.loads_today, true); assert.equal(d.lobe.fits, true);
+  assert.equal(d.execution.one_token.strategy, 'sqlite_layer_stream'); assert.equal(d.execution.one_token.durable_objects, 1);
+  assert.equal(d.execution.reply.strategy, 'k_do_pipeline'); assert.equal(d.execution.reply.durable_objects, d.anatomy.durable_objects);
   assert.ok(Math.abs(d.lobe.cartridge_bytes - 33532) < 200); // published strict-json.lobe is 33,532 B
 });
 

@@ -1,6 +1,8 @@
 // Open Weight Dissection Bench: reads config.json + safetensors headers over HTTP Range and works out how a
 // checkpoint would sit on Durable Objects. Never downloads tensor data, so nothing here can see weight values.
 
+import { planLobeExecution } from './lobe-pager.mjs';
+
 export const REPO_RE = /^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/;
 const HF = 'https://huggingface.co';
 const MIB = 1048576;
@@ -218,7 +220,7 @@ export function anatomy(cfg, t) {
     cold_wake_s: round(MODEL.coldBaseS + MODEL.coldSPerMib * packedMib, 1),
     ms_per_token: estimateMs(hops, activeB, ternary),
     grouped,
-    head_slice_mib: round(headSlice, 1)
+    largest_layer_mib: round(maxLayer, 1), head_slice_mib: round(headSlice, 1)
   };
 }
 
@@ -321,6 +323,22 @@ export function lobeFit(repo, a) {
     max_stack: 4, head_do_ram_mib: round(used, 1), headroom_mib: round(MODEL.ramCeilingMib - used, 1),
     reason: today ? 'Published cartridges are bound to this model and load as they are.' : 'There is room, but published cartridges are bound to LFM2-1.2B. This model needs its own spine hash and newly minted cartridges.'
   };
+}
+
+/* ---------- execution plan ---------- */
+// How to run the 4-bit spine for a one-token verdict and for a 128-token reply. See src/lobe-pager.mjs.
+export function executionPlan(a) {
+  const mib = (b) => round(b / MIB, 1);
+  const plan = (outputTokens) => {
+    const p = planLobeExecution({
+      totalBytes: a.packed.mib * MIB, layers: a.num_hidden_layers, largestLayerBytes: a.largest_layer_mib * MIB,
+      hiddenSize: a.hidden_size ?? undefined, activeExpertRatio: a.active_params_per_token / a.total_params, outputTokens
+    });
+    const out = { output_tokens: outputTokens, strategy: p.strategy, durable_objects: p.strategy === 'k_do_pipeline' ? a.durable_objects : 1 };
+    if (p.strategy === 'sqlite_layer_stream') Object.assign(out, { staging: p.staging, scratchpad_mib: mib(p.scratchpadBytes), sqlite_read_ms_per_pass: p.sqliteIoMsPerPass, sqlite_read_ms_total: p.sqliteIoMsTotal });
+    return out;
+  };
+  return { basis: 'estimated', note: 'SQLite time is reads only, at 165 MB/s. Compute is extra.', one_token: plan(1), reply: plan(128) };
 }
 
 /* ---------- fetch ---------- */
@@ -496,6 +514,7 @@ export async function dissect(rawRepo, { fetcher = (...a) => fetch(...a), table 
     health: w,
     prune: p,
     lobe: l,
+    execution: executionPlan(a),
     read: { ...read, tensors: tensors.length, checkpoint_bytes: Math.round(t.bytes), exact: read.tensors_inferred === 0 && read.tensors_unresolved === 0 }
   };
 }
@@ -741,7 +760,7 @@ export function ggufAnatomy(parsed, file) {
     cold_wake_s: round(MODEL.coldBaseS + MODEL.coldSPerMib * packedMib, 1),
     ms_per_token: estimateMs(hops, activeB, false),
     grouped,
-    head_slice_mib: round(headSlice, 1),
+    largest_layer_mib: round(maxLayer, 1), head_slice_mib: round(headSlice, 1),
     measured: null
   };
 }
@@ -788,6 +807,7 @@ export async function dissectGguf(rawRepo, file, { fetcher = (...a) => fetch(...
       command: `weight-xray health ${repo} --out ./xray --mode quick`
     },
     lobe: l,
+    execution: a ? executionPlan(a) : null,
     read: { files_read: 1, files_total: 1, header_bytes: parsed.bytes_read, tensors_inferred: 0, tensors_unresolved: 0, index_total_size: null, tensors: parsed.tensor_count, checkpoint_bytes: null, exact: parsed.metadata_complete },
     drift_audit_note: 'Zero-download HTTP Range GGUF header scan. Compare general.file_type & architecture against official safetensors checkpoint for silent norm drift.',
   };

@@ -1,0 +1,852 @@
+{
+  "id": "lobe-pager-lfm2-1.2b",
+  "at": "2026-12-27T20:20:49.344Z",
+  "pass": true,
+  "checks": {
+    "parity_bit_for_bit": true,
+    "streamed_wasm_under_30_mib": true,
+    "every_bit_flip_rejected": true,
+    "restored_run_matches": true,
+    "unverified_flips_change_output": true,
+    "streamed_isolate_under_128_mib": true
+  },
+  "parity": {
+    "stream_layer": true,
+    "stream_slice_16mib": true,
+    "stream_slice_4mib": true,
+    "stream_16mib_no_hash": true,
+    "stream_16mib_no_yield": true,
+    "k_do_pipeline": true
+  },
+  "where": {
+    "runtime": "local workerd",
+    "deployed": false,
+    "workerd": "1.20261217.1",
+    "node": "v26.15.0",
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "ram_gib": 48,
+    "os": "darwin arm64"
+  },
+  "model": {
+    "name": "LFM2-1.2B Q4_K_M",
+    "spine_mib": 694.8,
+    "shards": 18,
+    "largest_layer_mib": 40.2,
+    "lobe_bytes": 33532,
+    "prompt_tokens": {
+      "classify": 37,
+      "generate": 16,
+      "generate_with_lobe": 35
+    }
+  },
+  "inputs_sha256": {
+    "LFM2-1.2B-Q4_K_M.gguf": "55175400e3f509a9616227afeffd58d87e80b9f628a5d3d54ada884d85221fed",
+    "lfm2.wasm": "d3000ae46bd55caeb913ead533b881a331f71b05641f29129efbed94de069a6f",
+    "manifest.json": "f640bd28b8f3ae8c0e37a72239829231f16db06b0036d8a471a2606934e54b58",
+    "lobe.mjs": "3e681a9c496e7177b719b6d14bd8a037a254937357ade2e13a1c16cc852b9a03",
+    "tokenizers.mjs": "32680fc4f1e5f3309b592448fe5fe1428ab17da4a4b9e11630f53c3f8b4d4d47",
+    "strict-json.lobe": "5ab3b63768348e3f6ba3c61debef571d42deafe20b149766622858bf1a75884d"
+  },
+  "source_sha256": {
+    "src/lobe-pager.mjs": "4115171e594711a13ad3820903899fd925c07c92628acbe7d96bb36d9ec9b70d",
+    "prep.mjs": "9ed84f4fe2bef0c492fd955f1980ec2c992267b61465b00bbaf29342a0633d53",
+    "spine.mjs": "7cbf47cda64f22ae188480ab00f5b6ecd460fbf438983b06578307686b5bcffc",
+    "worker.mjs": "cfc0ab8ae18fedde6db501d477d5b930b8f2fb13096fc11751c737cb2c125dd6",
+    "run.mjs": "9612ce131b321f4520a52c37aa873c2b1fa8cbdb864ccf8ee8ae268da85ff161"
+  },
+  "method": {
+    "timing": "Wall time of the HTTP request, measured by the Node runner, because workerd freezes its clock during synchronous work. Medians of the listed runs. Warm file cache.",
+    "memory": "wasm_mib is the exact Wasm memory size: scratchpad, activations and state. v8_mib is the peak JS heap plus ArrayBuffers from the inspector, which leaves out Wasm and is sampled between synchronous turns. peak_ram_mib is v8_mib.total plus the largest wasm_mib. rss_mib is the whole workerd process, sampled every 25 ms in a fresh process per mode, and includes V8, buffers awaiting GC and SQLite cache.",
+    "resident": "Reference. Weights come from the request body, not SQLite, and tokens run one at a time. It needs more than 128 MB, so it only runs where the DO memory limit is not enforced.",
+    "not_shown": "Local workerd does not enforce the 128 MB DO limit, the CPU limit or production disk speed. All pipeline DOs share one process here, so hops carry no network cost."
+  },
+  "ingest": [
+    {
+      "chunk_kib": 1024,
+      "seconds": 40.17,
+      "mb_per_s": 17.3
+    },
+    {
+      "chunk_kib": 64,
+      "seconds": 82.31,
+      "mb_per_s": 8.4
+    }
+  ],
+  "paging": [
+    {
+      "chunk_kib": 1024,
+      "verify_hash": true,
+      "runs_ms": [
+        3850.6
+      ],
+      "mb_per_s": 180.4
+    },
+    {
+      "chunk_kib": 1024,
+      "verify_hash": false,
+      "runs_ms": [
+        1999.2
+      ],
+      "mb_per_s": 347.5
+    },
+    {
+      "chunk_kib": 64,
+      "verify_hash": true,
+      "runs_ms": [
+        4458.7
+      ],
+      "mb_per_s": 155.8
+    },
+    {
+      "chunk_kib": 64,
+      "verify_hash": false,
+      "runs_ms": [
+        2203.1
+      ],
+      "mb_per_s": 315.4
+    }
+  ],
+  "runs": {
+    "resident": {
+      "v8_mib": {
+        "total": 56.2,
+        "js_heap": 1.4,
+        "buffers": 54.8,
+        "samples": 58
+      },
+      "rss_mib": {
+        "idle": 37.8,
+        "peak": 1137.4
+      },
+      "classify": {
+        "runs_ms": [
+          36256.3
+        ],
+        "median_ms": 36256.3,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "wasm_mib": 719.25
+      },
+      "generate": {
+        "runs_ms": [
+          2686
+        ],
+        "median_ms": 2686,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "wasm_mib": 719.25
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          5657.3
+        ],
+        "median_ms": 5657.3,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "wasm_mib": 719.25
+      }
+    },
+    "stream_layer": {
+      "peak_ram_mib": 93.7,
+      "v8_mib": {
+        "total": 46.1,
+        "js_heap": 1,
+        "buffers": 45.1,
+        "samples": 47
+      },
+      "rss_mib": {
+        "idle": 38.4,
+        "peak": 286
+      },
+      "classify": {
+        "runs_ms": [
+          14287.7
+        ],
+        "median_ms": 14287.7,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "wasm_mib": 47.63,
+        "weight_mib_read": 694.8
+      },
+      "generate": {
+        "runs_ms": [
+          8065.5
+        ],
+        "median_ms": 8065.5,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "wasm_mib": 47.63,
+        "weight_mib_read": 2779.1
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          13033.6
+        ],
+        "median_ms": 13033.6,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "wasm_mib": 47.63,
+        "weight_mib_read": 2779.1
+      }
+    },
+    "stream_slice_16mib": {
+      "peak_ram_mib": 88.2,
+      "v8_mib": {
+        "total": 64.8,
+        "js_heap": 1.4,
+        "buffers": 63.6,
+        "samples": 206
+      },
+      "rss_mib": {
+        "idle": 37.9,
+        "peak": 241.9
+      },
+      "classify": {
+        "runs_ms": [
+          7367.2
+        ],
+        "median_ms": 7367.2,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 694.8
+      },
+      "generate": {
+        "runs_ms": [
+          40227.5
+        ],
+        "median_ms": 40227.5,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 2779.1
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          51860.4
+        ],
+        "median_ms": 51860.4,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 2779.1
+      }
+    },
+    "stream_slice_4mib": {
+      "peak_ram_mib": 76.9,
+      "v8_mib": {
+        "total": 65.5,
+        "js_heap": 1.5,
+        "buffers": 64.3,
+        "samples": 397
+      },
+      "rss_mib": {
+        "idle": 38,
+        "peak": 236.2
+      },
+      "classify": {
+        "runs_ms": [
+          46338
+        ],
+        "median_ms": 46338,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "wasm_mib": 11.44,
+        "weight_mib_read": 694.8
+      },
+      "generate": {
+        "runs_ms": [
+          35196.7
+        ],
+        "median_ms": 35196.7,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "wasm_mib": 11.44,
+        "weight_mib_read": 2779.1
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          7838.5
+        ],
+        "median_ms": 7838.5,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "wasm_mib": 11.44,
+        "weight_mib_read": 2779.1
+      }
+    },
+    "stream_16mib_no_hash": {
+      "peak_ram_mib": 88,
+      "v8_mib": {
+        "total": 64.6,
+        "js_heap": 1.4,
+        "buffers": 63.6,
+        "samples": 175
+      },
+      "rss_mib": {
+        "idle": 38.1,
+        "peak": 254.1
+      },
+      "classify": {
+        "runs_ms": [
+          5035.5
+        ],
+        "median_ms": 5035.5,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 694.8
+      },
+      "generate": {
+        "runs_ms": [
+          7804.2
+        ],
+        "median_ms": 7804.2,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 2779.1
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          6418.1
+        ],
+        "median_ms": 6418.1,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 2779.1
+      }
+    },
+    "stream_16mib_no_yield": {
+      "peak_ram_mib": 88.4,
+      "v8_mib": {
+        "total": 65,
+        "js_heap": 1.2,
+        "buffers": 63.9,
+        "samples": 4
+      },
+      "rss_mib": {
+        "idle": 38.4,
+        "peak": 261.7
+      },
+      "classify": {
+        "runs_ms": [
+          12492.4
+        ],
+        "median_ms": 12492.4,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 694.8
+      },
+      "generate": {
+        "runs_ms": [
+          11244
+        ],
+        "median_ms": 11244,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 2779.1
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          17796.5
+        ],
+        "median_ms": 17796.5,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "wasm_mib": 23.44,
+        "weight_mib_read": 2779.1
+      }
+    },
+    "k_do_pipeline": {
+      "v8_mib": {
+        "total": 53.7,
+        "js_heap": 2.3,
+        "buffers": 52.7,
+        "samples": 96
+      },
+      "rss_mib": {
+        "idle": 38.8,
+        "peak": 859.8
+      },
+      "durable_objects": 19,
+      "wasm_mib_per_do": [
+        41.38,
+        41.38,
+        34.31,
+        37.25,
+        41.38,
+        34.31,
+        37.25,
+        41.38,
+        34.56,
+        37.25,
+        38.44,
+        37.25,
+        34.31,
+        41.38,
+        38.69,
+        41.38,
+        53.69,
+        53.69
+      ],
+      "classify": {
+        "runs_ms": [
+          8534
+        ],
+        "median_ms": 8534,
+        "text": "d",
+        "steps": [
+          {
+            "token": 577,
+            "logit": 25.963768005371094,
+            "hidden_sha256": "a92ae3761754a3867d988ab083cd1c8606498d9e29d6ace70a95fdc2f93595cc",
+            "logits_sha256": "293694f5f2d20fd115e0a29319bf24e17f9214f84fcf0d7bc34bd318580637cb"
+          }
+        ],
+        "hops": 16
+      },
+      "generate": {
+        "runs_ms": [
+          7115.3
+        ],
+        "median_ms": 7115.3,
+        "text": "The capital of France",
+        "steps": [
+          {
+            "token": 1098,
+            "logit": 21.07521629333496,
+            "hidden_sha256": "8e9032867437c335e131ab746f1ef40d9ff3a9957b64d6affe9a06ebe2d1c52e",
+            "logits_sha256": "2ee462f9a6992b5ddc38740aedea1d9fdd192dd2371b5ed3b7f8fda82653702e"
+          },
+          {
+            "token": 5706,
+            "logit": 19.66938018798828,
+            "hidden_sha256": "c67a1c91785937818b26c9a978a98b297a73138882a6f956fd0ea67150a1b55f",
+            "logits_sha256": "e7137ce5ae84d88966c542cca3cc5b7333400d72c2bfb49daca0e1ed0e6a7ab0"
+          },
+          {
+            "token": 803,
+            "logit": 19.222137451171875,
+            "hidden_sha256": "a4a10110fe2594c6679c616538bf28b64d179425be2e9e433a725cf8060849ce",
+            "logits_sha256": "fca40595af462691380da818ce74bd5a4a7207e1509c8233cff0e52f6740ce1e"
+          },
+          {
+            "token": 4481,
+            "logit": 21.482576370239258,
+            "hidden_sha256": "35ea3548acdd47d5f1554765c6ec31d0796d219760e57281e7e01d5962598bbe",
+            "logits_sha256": "b97ebac3e11aaf1036448ef3939d1644e454124416c4a068d4cc6c12e561a290"
+          }
+        ],
+        "hops": 64
+      },
+      "generate_with_lobe": {
+        "runs_ms": [
+          8242.9
+        ],
+        "median_ms": 8242.9,
+        "text": "{\"capital\":",
+        "steps": [
+          {
+            "token": 38685,
+            "logit": 18.028532028198242,
+            "hidden_sha256": "83b57403a5094f20bfcdee358a66b2b8ab0451313c21e996a4bde17914127a51",
+            "logits_sha256": "74beecbe3d84120bdfd70cbd6297f27aa05b09004c1ff98de118ec043eb18a8d"
+          },
+          {
+            "token": 13299,
+            "logit": 26.26090431213379,
+            "hidden_sha256": "7879ebfac473648de2face73d054a484ed240e425e111292b3f2b0447cde0ade",
+            "logits_sha256": "76a40eb15e13efcd672c4ee7d05be67f271cfe9ce0c598b3c0c8080f7403ed14"
+          },
+          {
+            "token": 2003,
+            "logit": 26.75922393798828,
+            "hidden_sha256": "8aa585dff38d186b6f192dadaed84df6d11a4965f7440e48e4a6a902b7a9e820",
+            "logits_sha256": "23bcde2802de8d6e4121e07520a539b909388da061b533655f18877d45e7692e"
+          },
+          {
+            "token": 6881,
+            "logit": 23.170377731323242,
+            "hidden_sha256": "9d616ef3e7c03a20191e5c3d22d4248aa72fa1d483bcc7d1bbcabfdbbfbe24bf",
+            "logits_sha256": "ac86092fb7c810def3fd4d3857ce4a114bbc6b30fb0abe36a95d34e1d1cebba6"
+          }
+        ],
+        "hops": 64
+      }
+    }
+  },
+  "corruption": {
+    "flips": [
+      {
+        "layer": 0,
+        "chunk": 3,
+        "rejected": true,
+        "error": "PageCorruptionError: layer 0 chunk 3 hash mismatch",
+        "unverified_run_changed_logits": true
+      },
+      {
+        "layer": 9,
+        "chunk": 200,
+        "rejected": true,
+        "error": "PageCorruptionError: layer 9 chunk 200 hash mismatch",
+        "unverified_run_changed_logits": true
+      },
+      {
+        "layer": 16,
+        "chunk": 500,
+        "rejected": true,
+        "error": "PageCorruptionError: layer 16 chunk 500 hash mismatch",
+        "unverified_run_changed_logits": true
+      }
+    ],
+    "restored_run_matches": true
+  },
+  "sha256": "b41b7a18e40b634b7dafdba2fe4c722be570c9ef986fb4d22f46257c18ba650a"
+}

@@ -26,3 +26,11 @@ Fifty-one open-weight models sized to fit Cloudflare Durable Objects (30 MiB per
 bun run dev   # local site and API
 bun run test  # unit tests, no network
 ```
+
+## Running a spine bigger than one Durable Object
+
+`src/lobe-pager.mjs` plans and stores a quantized spine in Durable Object SQLite. `/api/dissect` returns its plan as `execution`. `bench/lobe-pager` runs LFM2-1.2B Q4_K_M in local workerd resident, streamed and split over 19 DOs, then checks that the logits match bit for bit. It downloads about 730 MB to `~/.cache/lobe-pager`.
+
+```sh
+cd bench && npm ci && npm run lobe-pager   # writes bench/lobe-pager/receipt.json
+```

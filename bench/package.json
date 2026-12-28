@@ -1,0 +1,7 @@
+{
+  "name": "edge-model-catalog-bench",
+  "private": true,
+  "type": "module",
+  "scripts": { "lobe-pager": "node lobe-pager/run.mjs" },
+  "devDependencies": { "workerd": "1.20261217.1" }
+}
