@@ -183,7 +183,7 @@
       <thead><tr><th>Model</th><th>Workers AI (live)</th><th>Workers AI $/1M</th><th>DO (b=1)</th><th>DO $/1M (b=1 / b=16)</th><th>Bottom line</th></tr></thead>
       <tbody>
         <tr><td>gpt-oss-20b</td><td>4.1 ms/tok <span class="sub">(243 tok/s · 138 ms TTFT)</span></td><td>$0.300 <span class="sub">($0.200 in)</span></td><td>319 ms/tok</td><td>$1.66 / $0.60</td><td>Use Workers AI (~77× faster, 2× cheaper)</td></tr>
-        <tr><td>Llama-3.2-3B</td><td>2.8 ms/tok <span class="sub">(358 tok/s · 122 ms TTFT)</span></td><td>$0.335 <span class="sub">($0.051 in)</span></td><td>312 ms/tok</td><td>$1.28 / $0.47</td><td>Use Workers AI (~112× faster, 1.4× cheaper)</td></tr>
+        <tr><td>Llama-3.2-3B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028; 2.8 ms/tok prior)</span></td><td>$0.335 last <span class="sub">($0.051 in)</span></td><td>312 ms/tok</td><td>$1.28 / $0.47</td><td>Use <code>llama-3.1-8b-instruct-fast</code> on Workers AI</td></tr>
         <tr><td>Granite-4.0-H-Micro-3B</td><td>26.3 ms/tok <span class="sub">(38 tok/s · 558 ms TTFT)</span></td><td>$0.112 <span class="sub">($0.017 in)</span></td><td>455 ms/tok</td><td>$1.48 / $0.52</td><td>Use Workers AI (~17× faster, 4.6× cheaper)</td></tr>
         <tr><td>Qwen3-30B-A3B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028)</span></td><td>$0.335 last <span class="sub">($0.051 in)</span></td><td>517 ms/tok</td><td>$2.73 / $0.61</td><td>Sunset on Workers AI · DO stays pinned</td></tr>
         <tr class="hi"><td>Llama-3.2-1B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028)</span></td><td>$0.201 last <span class="sub">($0.027 in)</span></td><td>178 ms/tok</td><td>$0.59 / $0.20</td><td>1.0× price parity · DO stays pinned</td></tr>
@@ -269,11 +269,12 @@
       <tbody>
         <tr><td>Gemma 4 E2B <span class="sub">(Metal GPU, M4)</span></td><td>2.0B</td><td>93.3%</td><td>85.0%</td><td>41/50</td><td>1/50</td><td>103 ms</td></tr>
         <tr><td>jev_shell_0p5 <span class="sub">(MLX, carved Qwen4-35B)</span></td><td>carved 35B</td><td>95.0%</td><td>87.5%</td><td>50/50</td><td>8/50</td><td>518 ms</td></tr>
+        <tr><td>@cf/meta/llama-3.1-8b-instruct-fast <span class="sub">(Workers AI, live 0-shot)</span></td><td>8B</td><td>96.7%</td><td>92.5%</td><td>46/50</td><td>1/50</td><td>378.5 ms</td></tr>
         <tr class="hi"><td>LFM2-1.2B + Qwen3-0.6B <span class="sub">(Prefix KV 1-tok blend)</span></td><td>1.8B</td><td>98.3%</td><td>90.0%</td><td>49/50</td><td>4/50</td><td>19.5 ms</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="gw-note">Calibration mean, std, and threshold were fit strictly on the 60 <code>repo60</code> commands and evaluated blind on the 40 <code>fresh40</code> commands (12 synthetic few-shot examples on Qwen3-0.6B had zero overlap with any benchmark command). <a class="link" href="/moonclimb-1.json">All 100 commands, margins, and timings, SHA-256 JSON receipt</a></p>
+  <p class="gw-note">Calibration mean, std, and threshold were fit strictly on the 60 <code>repo60</code> commands and evaluated blind on the 40 <code>fresh40</code> commands (12 synthetic few-shot examples on Qwen3-0.6B had zero overlap with any benchmark command). <a class="link" href="/moonclimb-1.json">Moonclimb #1 SHA-256 JSON receipt</a> · <a class="link" href="/wai-shellguard-100.json">Live Workers AI ShellGuard-100 receipt (4 models)</a></p>
 </section>
 
 <section id="asmie">
@@ -322,7 +323,7 @@
 </main>
 
 <footer id="notes">
-  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/moonclimb-1.json">moonclimb-1.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
+  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/moonclimb-1.json">moonclimb-1.json</a> · <a class="link" href="/wai-shellguard-100.json">wai-shellguard-100.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
   <div><h3>Measured</h3><p>Nemotron numbers come from Cloudflare edge receipts E2, E4, E5, and E9. Gemma, LFM2, and BitNet ran in local workerd on one machine, so their times do not include network hops.</p></div>
   <div><h3>Estimated</h3><p>The 51-model strip, table, and catalog compare tool use model config.json and safetensors sizes. Speed and cost assume 4 ms per hop and relaxed SIMD ("As built" uses 25.9 ms/hop), calibrated against 1.4 s/tok in production.</p></div>
   <div><h3>Fair comparisons</h3><p>397 ms and 1,932 ms used different prompts, so we do not pair them as before and after. Two OOM kills were triggered on purpose in a separate limit test, outside the 80 warm runs.</p></div>

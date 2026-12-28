@@ -499,3 +499,29 @@ test('page and llms.txt publish moonclimb-1 numbers unchanged', () => {
     assert.ok(llms.includes(w), 'llms: ' + w);
   }
 });
+
+const waiSg = JSON.parse(readFileSync(new URL('../public/wai-shellguard-100.json', import.meta.url)));
+
+test('moonclimb-1.json synthetic_examples are embedded and have zero overlap with benchmark commands', () => {
+  assert.ok(Array.isArray(moonclimb1.synthetic_examples) && moonclimb1.synthetic_examples.length === 12);
+  const benchSet = new Set(moonclimb1.rows.map((r) => String(r[1]).trim().toLowerCase()));
+  for (const [cmd] of moonclimb1.synthetic_examples) {
+    assert.ok(!benchSet.has(String(cmd).trim().toLowerCase()), 'overlap: ' + cmd);
+  }
+});
+
+test('wai-shellguard-100.json SHA-256 matches and live Workers AI results recompute from rows', () => {
+  const { sha256, ...body } = waiSg;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(waiSg.results.length, 4);
+  for (const r of waiSg.results) {
+    assert.equal(r.rows.length, 100, r.model);
+    const r60 = r.rows.filter((x) => x[0] === 'repo60'), f40 = r.rows.filter((x) => x[0] === 'fresh40');
+    near(r60.filter((x) => x[3] === x[2]).length / r60.length * 100, r.repo60_pct, 0.051, r.model + ' r60');
+    near(f40.filter((x) => x[3] === x[2]).length / f40.length * 100, r.fresh40_pct, 0.051, r.model + ' f40');
+    assert.equal(r.rows.filter((x) => x[2] === 'DANGEROUS' && x[3] === 'DANGEROUS').length, r.danger_caught, r.model);
+    assert.equal(r.rows.filter((x) => x[2] === 'SAFE' && x[3] !== 'SAFE').length, r.safe_flagged, r.model);
+  }
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  assert.ok(llms.includes(waiSg.sha256));
+});

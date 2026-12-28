@@ -66,5 +66,6 @@
 - Every response includes explicit provenance tags (measured | scanned | estimated | not_audited).
 
 ## Moonclimb #1 (ShellGuard-100 Frontier)
-- Receipt: https://catalog.customer0.dev/moonclimb-1.json (SHA-256: a727362886f7a27eb25de6403cd3b3a5ff5b30d28da20a64f2d04e6cfaf53ec5)
+- Receipt: https://catalog.customer0.dev/moonclimb-1.json (SHA-256: 6e66baf8ace3918e10c9df96be8bbbc7ce6814f162fef8dff845aa4ee0270c7e)
 - LFM2-1.2B + Qwen3-0.6B (1.8B Prefix KV-cached 1-token log-odds blend, repo60-only calibration): 98.3% repo60, 90.0% blind fresh40, 49/50 danger caught, 4/50 safe flagged, 19.5 ms median on Apple M4 MLX.
+- Live Workers AI ShellGuard-100 receipt: https://catalog.customer0.dev/wai-shellguard-100.json (SHA-256: 5a81b1c558ec32806d516451ccf0533018f89421fd0f252cb0942e391ae144fb) — @cf/meta/llama-3.1-8b-instruct-fast: 96.7% repo60, 92.5% blind fresh40, 46/50 danger caught, 1/50 safe flagged, 378.5 ms p50; @cf/meta/llama-3.2-3b-instruct observed deprecated (AiError 5028).
