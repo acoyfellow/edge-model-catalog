@@ -83,6 +83,36 @@
       "receipt": "/lobe-shellguard-100-loop2b.json",
       "sha256": "8f679d6e31a8a06e5bd7e1f9aab8e33154089c089cce080f562ebd23f1940d91",
       "live_demo": "https://lobe.customer0.dev/#hillclimb"
+    },
+    {
+      "id": "m1-economics",
+      "label": "M1 Economics",
+      "date": "2026-12-29",
+      "title": "Audited Cloudflare Economics Leaderboard + Blind 1.0 KiB Tier-0 .lobe",
+      "headline": "Tier-0 .lobe (55%) + Workers AI GPU (45%): 77.5% blind · 0.3 ms p50 · $3.91/1M req (2.0x cheaper than GPU-only)",
+      "delta": "Proves 19-DO ($97.66/1M) & 1-DO SQLite ($32.55/1M) lose to GPUs ($8.00/1M), while 1.0 KiB blind Tier-0 .lobe ($0.31/1M, 0.2 ms, 70% blind) + GPU escalation wins by 2.0x",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "2a49234",
+      "receipt": "/lobe-m1-economics.json",
+      "sha256": "fdac20a7f493ea0a4c4140db1b7411194437c6c578eaf001cc2ad2c7b71e28eb",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
+    },
+    {
+      "id": "tandem-3",
+      "label": "Tandem Loop #3",
+      "date": "2026-12-29",
+      "title": "Live 1-DO LFM2-700M (444.64 MiB SQLite, 33.56 MiB Wasm) Zero-Shot Blind fresh40",
+      "headline": "70.0% blind fresh40 (13/20 danger, 5/20 FP, 0 unclear, 0 fitted params) · 21.1 s median",
+      "delta": "Reuses lfm2.wasm 1:1 on 1 single DO; honestly confirms per-request DO SQLite streaming is slower/costlier than Tier-0 .lobe (70% @ 0.2 ms, $0.31/1M) + GPU escalation",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "2a49234",
+      "receipt": "/lobe-shellguard-fresh40-loop3-700m.json",
+      "sha256": "cf119b9888e185b0da38928a6ca826093eb87fefc67f55f4b459c04d2cddc295",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
     }
   ]
 }

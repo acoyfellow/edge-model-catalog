@@ -614,3 +614,15 @@ test('lobe-shellguard-100-loop2b.json SHA-256 matches, has no host paths, is pur
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(llms.includes(lobeSg2b.sha256));
 });
+
+test('lobe-m1-economics.json and lobe-shellguard-fresh40-loop3-700m.json SHA-256 match with zero host path leaks', () => {
+  for (const name of ['lobe-m1-economics.json', 'lobe-shellguard-fresh40-loop3-700m.json']) {
+    const raw = readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
+    assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak in ' + name);
+    const doc = JSON.parse(raw);
+    const { sha256, ...body } = doc;
+    assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256, name);
+    const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+    assert.ok(llms.includes(sha256), 'llms.txt missing ' + name);
+  }
+});
