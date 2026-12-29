@@ -158,6 +158,21 @@
       "receipt": "/lobe-m4-burst-50x-live.json",
       "sha256": "4c49475d485db3c1cf16789fb03a3d933845ee9df71ddde64c6fa85eb7c0600f",
       "live_demo": "https://lobe.customer0.dev/#hillclimb"
+    },
+    {
+      "id": "m5-studio-middleware",
+      "label": "M5 Studio + Middleware",
+      "date": "2026-12-29",
+      "title": "Interactive 1 KB .lobe Edge Trainer Studio + 3-Task Duel + Drop-In /middleware.js",
+      "headline": "Train custom 1 KB .lobe on Workers in ~150 ms -> R2 -> 0 ms live inference; drop-in lobeGuard() middleware live",
+      "delta": "Completes all 5 M1-M5 deliverables: 3-task live duel (100% prompt-guard, 97.5% pii-guard, 92.5% shell-guard), live edge trainer studio, and GET /middleware.js",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "0e2334b",
+      "receipt": "/lobe-m3-multitask-blind120-live.json",
+      "sha256": "4cc3020b651f1877f40bc5da13af64bdd1aaff27f91ebf352e299cb9daa1c45d",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
     }
   ]
 }
