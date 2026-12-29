@@ -113,6 +113,21 @@
       "receipt": "/lobe-shellguard-fresh40-loop3-700m.json",
       "sha256": "cf119b9888e185b0da38928a6ca826093eb87fefc67f55f4b459c04d2cddc295",
       "live_demo": "https://lobe.customer0.dev/#hillclimb"
+    },
+    {
+      "id": "m2-tier0-ai",
+      "label": "M2 Tier-0 + WAI",
+      "date": "2026-12-29",
+      "title": "Live 1.0 KiB Blind Tier-0 .lobe + Workers AI Llama-3.1-8B-Fast Escalation",
+      "headline": "tau=1.5: 92.5% blind (1/20 FP, $6.51/1M, -22.5% GPU) · tau=0.8: 82.5% blind (10 ms e2e p50, $3.91/1M, 2.1x cheaper)",
+      "delta": "Matches full GPU accuracy (92.5% blind, 18/20 danger, 1/20 FP) while cutting 22.5% of GPU calls; at tau=0.8 settles 55% in 0.0 ms server p50 at 2.1x lower cost/correct",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "121261c",
+      "receipt": "/lobe-shellguard-fresh40-m2-tier0-ai.json",
+      "sha256": "4a6c285e39bc07aea954f5ab4e3aeddce8d485bfaa00c6d82e712efb38721a34",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
     }
   ]
 }

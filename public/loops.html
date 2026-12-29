@@ -27,9 +27,9 @@
 <main id="main" class="lp-page">
   <header class="lp-mast">
     <div>
-      <p class="lp-kicker">M1 Audited Economics · Blind fresh40</p>
-      <div class="lp-figure">$3.91<span>/1M</span></div>
-      <p class="lp-lead">A blind 1.0 KiB Tier-0 <code>.lobe</code> Int8 classifier (0.2 ms, $0.31/1M) fronting Workers AI GPU escalation hits 77.5% blind fresh40 at 0.3 ms p50 — 2.0× cheaper than GPU-only ($8.00/1M) and 8.3× cheaper than 1-DO SQLite streaming ($32.55/1M).</p>
+      <p class="lp-kicker">M2 Live Tier-0 + Workers AI · Blind fresh40</p>
+      <div class="lp-figure">92.5<span>%</span></div>
+      <p class="lp-lead">A blind 1.0 KiB Tier-0 <code>.lobe</code> Int8 classifier fronting live Workers AI <code>llama-3.1-8b-instruct-fast</code> matches full GPU accuracy (92.5% blind, 1/20 FP) while cutting 22.5% of GPU calls ($6.51/1M) — or at <code>tau=0.8</code> hits 82.5% blind in 10 ms e2e p50 for $3.91/1M (2.1× cheaper per correct call).</p>
     </div>
 
     <div class="lp-ladder" aria-label="Blind fresh40 accuracy ladder">
@@ -42,8 +42,16 @@
         <div class="lp-track"><span class="lp-fill is-ref" style="width:90%"></span></div>
       </div>
       <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span><strong>Tandem Loop #2A</strong> · lobe DO (enum + 1 bias)</span><span class="lp-num"><strong>75.0%</strong> · 3,460 ms</span></div>
-        <div class="lp-track"><span class="lp-fill is-accent" style="width:75%"></span></div>
+        <div class="lp-bar-meta"><span><strong>M2 Tier-0 + WAI</strong> · tau=1.5 ($6.51/1M)</span><span class="lp-num"><strong>92.5%</strong> · 134 ms</span></div>
+        <div class="lp-track"><span class="lp-fill is-accent" style="width:92.5%"></span></div>
+      </div>
+      <div class="lp-bar-row">
+        <div class="lp-bar-meta"><span><strong>M2 Tier-0 + WAI</strong> · tau=0.8 ($3.91/1M)</span><span class="lp-num"><strong>82.5%</strong> · 10 ms</span></div>
+        <div class="lp-track"><span class="lp-fill is-accent" style="width:82.5%"></span></div>
+      </div>
+      <div class="lp-bar-row">
+        <div class="lp-bar-meta"><span>Tandem Loop #2A · lobe DO (enum + 1 bias)</span><span class="lp-num">75.0% · 3,460 ms</span></div>
+        <div class="lp-track"><span class="lp-fill" style="width:75%"></span></div>
       </div>
       <div class="lp-bar-row">
         <div class="lp-bar-meta"><span>Tandem Loop #1 · lobe DO (raw 19-DO)</span><span class="lp-num">60.0% · 3,714 ms</span></div>
@@ -59,6 +67,19 @@
     </div>
 
     <ol class="lp-ledger" id="lp-ledger">
+      <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">M2 Tier-0 + WAI</span><span class="lp-meta">2026-12-29 · <code>121261c</code></span></div>
+        <div class="lp-col-body">
+          <h3>Live 1.0 KiB blind Tier-0 <code>.lobe</code> + Workers AI <code>llama-3.1-8b-instruct-fast</code></h3>
+          <p class="lp-stat">tau=1.5: 92.5% blind (1/20 FP, $6.51/1M, -22.5% GPU) · tau=0.8: 82.5% blind (10 ms e2e p50, $3.91/1M, 2.1× cheaper)</p>
+          <p class="lp-note">0 DOs, 0 SQLite rows, 0 regex rules; default live mode on lobe.customer0.dev/#hillclimb.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live Tier-0 + GPU demo</a>
+          <a class="link" href="/lobe-shellguard-fresh40-m2-tier0-ai.json">Receipt (4a6c285e…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (121261c)</a>
+        </div>
+      </li>
       <li class="lp-row">
         <div class="lp-col-id"><span class="lp-label">M1 Economics</span><span class="lp-meta">2026-12-29 · <code>2a49234</code></span></div>
         <div class="lp-col-body">
