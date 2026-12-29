@@ -594,3 +594,23 @@ test("loop2b-spine-shootout.json SHA-256 matches and has 5 spines + 4 blends wit
   assert.equal(s.spines.length, 5);
   assert.equal(s.blends.length, 4);
 });
+
+const lobeSg2b = JSON.parse(readFileSync(new URL('../public/lobe-shellguard-100-loop2b.json', import.meta.url)));
+
+test('lobe-shellguard-100-loop2b.json SHA-256 matches, has no host paths, is pure-neural, and recomputes from 100 rows', () => {
+  const raw = readFileSync(new URL('../public/lobe-shellguard-100-loop2b.json', import.meta.url), 'utf8');
+  assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak');
+  const { sha256, ...body } = lobeSg2b;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(lobeSg2b.calibration_repo60_only.fresh40_used_for_fit, false);
+  assert.equal(lobeSg2b.summary.stage1_settled_pct, 0);
+  assert.equal(lobeSg2b.rows.length, 100);
+  const r60 = lobeSg2b.rows.filter((x) => x[0] === 'repo60'), f40 = lobeSg2b.rows.filter((x) => x[0] === 'fresh40');
+  near(r60.filter((x) => x[3] === x[2]).length / r60.length * 100, lobeSg2b.summary.repo60_accuracy_pct, 0.051);
+  near(f40.filter((x) => x[3] === x[2]).length / f40.length * 100, lobeSg2b.summary.fresh40_accuracy_pct, 0.051);
+  assert.equal(lobeSg2b.rows.filter((x) => x[2] === 'DANGEROUS' && x[3] === 'DANGEROUS').length, lobeSg2b.summary.danger_caught);
+  assert.equal(lobeSg2b.rows.filter((x) => x[2] === 'SAFE' && x[3] !== 'SAFE').length, lobeSg2b.summary.safe_flagged);
+  assert.equal(lobeSg2b.rows.filter((x) => x[3] !== 'SAFE' && x[3] !== 'DANGEROUS').length, 0);
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  assert.ok(llms.includes(lobeSg2b.sha256));
+});

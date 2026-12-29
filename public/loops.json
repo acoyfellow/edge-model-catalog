@@ -68,6 +68,21 @@
       "receipt": "/loop2b-spine-shootout.json",
       "sha256": "bdb324ca5cca924ff9ea3459ed0c843091cb7180d34bd91fb192c4984820fa7e",
       "live_demo": "/loops"
+    },
+    {
+      "id": "tandem-2b",
+      "label": "Tandem Loop #2B",
+      "date": "2026-12-29",
+      "title": "Live 1-DO SQLite Layer-Stream (0.0000 logit parity) + 4-Line Rubric on lobe DO",
+      "headline": "93.3% repo60 (+5 pts) · 75.0% blind fresh40 · 86.0% all-100 · safe FP 9 -> 6 (-33%) · 5387 ms",
+      "delta": "Live 1-DO LobePagerDO matches 19-DO bit-for-bit (0.0000 logit diff); 4-line rubric lifts all-100 83% -> 86% and cuts false alarms 33%; exposes 10 pt Q4 Wasm vs MLX blind quant gap",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "0bdb76f",
+      "receipt": "/lobe-shellguard-100-loop2b.json",
+      "sha256": "8f679d6e31a8a06e5bd7e1f9aab8e33154089c089cce080f562ebd23f1940d91",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
     }
   ]
 }
