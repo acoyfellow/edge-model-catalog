@@ -69,7 +69,8 @@ async function bootLoops() {
         <p class="loop-delta">${esc(lp.delta)}</p>
         <div class="loop-links">
           <a class="link" href="${esc(lp.receipt)}">Receipt JSON (${esc(lp.sha256.slice(0, 12))}…)</a>
-          <a class="link" href="${esc(lp.spore_repo)}">Spore repo</a>
+          <a class="link" href="${esc(lp.live_demo)}">Live demo</a>
+          <a class="link" href="${esc(lp.spore_repo)}">Spore repo</a>${lp.lobe_spore_repo ? `<a class="link" href="${esc(lp.lobe_spore_repo)}">lobe Spore (${esc(lp.lobe_commit)})</a>` : ""}
         </div>
       </div>`).join('');
 

@@ -52,7 +52,9 @@
       "commit": "9c756f1",
       "receipt": "/lobe-shellguard-100-loop2a.json",
       "sha256": "ec44e1e0590cb209844a074777a996934b5cf729e4e5930f91f0d49808d52a0e",
-      "live_demo": "/#loops"
+      "live_demo": "https://lobe.customer0.dev/#hillclimb",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "5562a94"
     }
   ]
 }
