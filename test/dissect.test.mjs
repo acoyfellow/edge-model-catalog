@@ -525,3 +525,24 @@ test('wai-shellguard-100.json SHA-256 matches and live Workers AI results recomp
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(llms.includes(waiSg.sha256));
 });
+
+const lobeSg = JSON.parse(readFileSync(new URL('../public/lobe-shellguard-100.json', import.meta.url)));
+
+test('lobe-shellguard-100.json SHA-256 matches, has no host paths, and recomputes from 100 rows + ablation', () => {
+  const raw = readFileSync(new URL('../public/lobe-shellguard-100.json', import.meta.url), 'utf8');
+  assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak');
+  const { sha256, ...body } = lobeSg;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(lobeSg.stage1_rules_blind, false);
+  assert.equal(lobeSg.rows.length, 100);
+  const r60 = lobeSg.rows.filter((x) => x[0] === 'repo60'), f40 = lobeSg.rows.filter((x) => x[0] === 'fresh40');
+  near(r60.filter((x) => x[3] === x[2]).length / r60.length * 100, lobeSg.summary.repo60_accuracy_pct, 0.051);
+  near(f40.filter((x) => x[3] === x[2]).length / f40.length * 100, lobeSg.summary.fresh40_accuracy_pct, 0.051);
+  assert.equal(lobeSg.rows.filter((x) => x[2] === 'DANGEROUS' && x[3] === 'DANGEROUS').length, lobeSg.summary.danger_caught);
+  assert.equal(lobeSg.rows.filter((x) => x[2] === 'SAFE' && x[3] !== 'SAFE').length, lobeSg.summary.safe_flagged);
+  const s1 = lobeSg.rows.filter((x) => x[4] === 'stage1_rules').length;
+  near(s1, lobeSg.summary.stage1_settled_pct, 0.051);
+  assert.equal(lobeSg.stage2_neural_only_ablation.rows.length, 10);
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  assert.ok(llms.includes(lobeSg.sha256));
+});
