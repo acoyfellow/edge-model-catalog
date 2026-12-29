@@ -542,7 +542,8 @@ test('lobe-shellguard-100.json SHA-256 matches, has no host paths, and recompute
   assert.equal(lobeSg.rows.filter((x) => x[2] === 'SAFE' && x[3] !== 'SAFE').length, lobeSg.summary.safe_flagged);
   const s1 = lobeSg.rows.filter((x) => x[4] === 'stage1_rules').length;
   near(s1, lobeSg.summary.stage1_settled_pct, 0.051);
-  assert.equal(lobeSg.stage2_neural_only_ablation.rows.length, 10);
+  assert.equal(lobeSg.stage2_neural_only_fresh40.rows.length, 40);
+  near(lobeSg.stage2_neural_only_fresh40.rows.filter((x) => x[3] === x[2]).length / 40 * 100, lobeSg.stage2_neural_only_fresh40.fresh40_accuracy_pct, 0.051);
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(llms.includes(lobeSg.sha256));
 });
