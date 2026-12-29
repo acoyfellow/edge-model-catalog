@@ -271,12 +271,13 @@
         <tr><td>jev_shell_0p5 <span class="sub">(MLX, carved Qwen4-35B)</span></td><td>carved 35B</td><td>95.0%</td><td>87.5%</td><td>50/50</td><td>8/50</td><td>518 ms</td></tr>
         <tr><td>@cf/meta/llama-3.1-8b-instruct-fast <span class="sub">(Workers AI, live 0-shot)</span></td><td>8B</td><td>96.7%</td><td>92.5%</td><td>46/50</td><td>1/50</td><td>378.5 ms</td></tr>
         <tr><td>lobe:shell-guard Cascade <span class="sub">(lobe.customer0.dev · 97% rules + 3% DO LFM2, non-blind rules)</span></td><td>1.2B DO</td><td>98.3%</td><td>100.0%</td><td>50/50</td><td>1/50</td><td>9 ms</td></tr>
-        <tr><td>lobe:shell-guard Neural-only <span class="sub">(cascade:false · full 40/40 fresh40 on 19-DO LFM2-1.2B)</span></td><td>1.2B DO</td><td>—</td><td>60.0%</td><td>13/20</td><td>5/20 (7 unc)</td><td>3714 ms</td></tr>
+        <tr><td>lobe:shell-guard Neural-only Loop #2A <span class="sub">(cascade:false · enum mask + 1 logit bias in .lobe, 19-DO LFM2-1.2B)</span></td><td>1.2B DO</td><td>88.3%</td><td>75.0%</td><td>42/50</td><td>9/50 (0 unc)</td><td>3460 ms</td></tr>
+        <tr><td>lobe:shell-guard Neural-only Loop #1 <span class="sub">(cascade:false · raw 40/40 fresh40 baseline on 19-DO LFM2-1.2B)</span></td><td>1.2B DO</td><td>—</td><td>60.0%</td><td>13/20</td><td>5/20 (7 unc)</td><td>3714 ms</td></tr>
         <tr class="hi"><td>LFM2-1.2B + Qwen3-0.6B <span class="sub">(Prefix KV 1-tok blend)</span></td><td>1.8B</td><td>98.3%</td><td>90.0%</td><td>49/50</td><td>4/50</td><td>19.5 ms</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="gw-note">Calibration mean, std, and threshold were fit strictly on the 60 <code>repo60</code> commands and evaluated blind on the 40 <code>fresh40</code> commands (12 synthetic few-shot examples on Qwen3-0.6B had zero overlap with any benchmark command). <a class="link" href="/moonclimb-1.json">Moonclimb #1 SHA-256 JSON receipt</a> · <a class="link" href="/wai-shellguard-100.json">Live Workers AI receipt (4 models)</a> · <a class="link" href="/lobe-shellguard-100.json">Live lobe DO receipt (Cascade + neural ablation)</a></p>
+  <p class="gw-note">Calibration mean, std, and threshold were fit strictly on the 60 <code>repo60</code> commands and evaluated blind on the 40 <code>fresh40</code> commands (12 synthetic few-shot examples on Qwen3-0.6B had zero overlap with any benchmark command). <a class="link" href="/moonclimb-1.json">Moonclimb #1 SHA-256 JSON receipt</a> · <a class="link" href="/wai-shellguard-100.json">Live Workers AI receipt (4 models)</a> · <a class="link" href="/lobe-shellguard-100.json">lobe DO Loop #1 receipt</a> · <a class="link" href="/lobe-shellguard-100-loop2a.json">lobe DO Loop #2A pure-neural receipt (+15 pts)</a></p>
 </section>
 
 <section id="asmie">
@@ -325,7 +326,7 @@
 </main>
 
 <footer id="notes">
-  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/moonclimb-1.json">moonclimb-1.json</a> · <a class="link" href="/wai-shellguard-100.json">wai-shellguard-100.json</a> · <a class="link" href="/lobe-shellguard-100.json">lobe-shellguard-100.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
+  <div><h2>API &amp; Notes</h2><p>Every number on this page is backed by a public endpoint or SHA-256 receipt: <a class="link" href="/llms.txt">llms.txt</a> · <a class="link" href="/workers-ai-bench.json">workers-ai-bench.json</a> · <a class="link" href="/local-bench.json">local-bench.json</a> · <a class="link" href="/moonclimb-1.json">moonclimb-1.json</a> · <a class="link" href="/wai-shellguard-100.json">wai-shellguard-100.json</a> · <a class="link" href="/lobe-shellguard-100.json">lobe-shellguard-100.json</a> · <a class="link" href="/lobe-shellguard-100-loop2a.json">lobe-shellguard-100-loop2a.json</a> · <a class="link" href="/asmie-bench.json">asmie-bench.json</a> · <a class="link" href="/weight-xray.json">weight-xray.json</a></p></div>
   <div><h3>Measured</h3><p>Nemotron numbers come from Cloudflare edge receipts E2, E4, E5, and E9. Gemma, LFM2, and BitNet ran in local workerd on one machine, so their times do not include network hops.</p></div>
   <div><h3>Estimated</h3><p>The 51-model strip, table, and catalog compare tool use model config.json and safetensors sizes. Speed and cost assume 4 ms per hop and relaxed SIMD ("As built" uses 25.9 ms/hop), calibrated against 1.4 s/tok in production.</p></div>
   <div><h3>Fair comparisons</h3><p>397 ms and 1,932 ms used different prompts, so we do not pair them as before and after. Two OOM kills were triggered on purpose in a separate limit test, outside the 80 warm runs.</p></div>
