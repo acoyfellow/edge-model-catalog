@@ -60,6 +60,18 @@
 
     <ol class="lp-ledger" id="lp-ledger">
       <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">Loop #2B Pre-Flight</span><span class="lp-meta">2026-12-29 · MLX 5-spine</span></div>
+        <div class="lp-col-body">
+          <h3>5-spine shootout: <code>LFM2-1.2B</code> hits 85.0% blind (+10 pts) &amp; <code>LFM2-700M</code> hits 80.0%</h3>
+          <p class="lp-stat">LFM2-1.2B: 96.7%/85.0% · LFM2-700M: 86.7%/80.0% · Qwen3-0.6B: 70.0% · LFM2-350M: 67.5% · Gemma-270M: 62.5%</p>
+          <p class="lp-note">4-line rubric + 1 repo60 bias lifts LFM2-1.2B +10 pts blind with zero new weights; LFM2-700M reuses spine_lfm2.mjs and beats Qwen3-0.6B and Gemma-270M.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="/loop2b-spine-shootout.json">Receipt (d9f8ee0f…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
+        </div>
+      </li>
+      <li class="lp-row">
         <div class="lp-col-id"><span class="lp-label">Tandem Loop #2A</span><span class="lp-meta">2026-12-29 · <code>9c756f1</code></span></div>
         <div class="lp-col-body">
           <h3>Pure-neural DO enum mask + 1 scalar logit bias in 37.2 KiB <code>.lobe</code></h3>

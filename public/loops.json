@@ -55,6 +55,19 @@
       "live_demo": "https://lobe.customer0.dev/#hillclimb",
       "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
       "lobe_commit": "5562a94"
+    },
+    {
+      "id": "tandem-2b-preflight",
+      "label": "Loop #2B Pre-Flight",
+      "date": "2026-12-29",
+      "title": "5-Spine Shootout + 4-Line Rubric Unlock (LFM2-1.2B -> 85.0%, LFM2-700M -> 80.0% blind)",
+      "headline": "LFM2-1.2B: 96.7%/85.0% blind (+10 pts) · LFM2-700M: 86.7%/80.0% blind · Gemma-270M: 62.5% (skip)",
+      "delta": "4-line rubric alone lifts LFM2-1.2B +10.0 pts blind (zero new weights); LFM2-700M beats Qwen3-0.6B (70.0%) and Gemma-270M (62.5%) with zero new kernel code",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "receipt": "/loop2b-spine-shootout.json",
+      "sha256": "d9f8ee0fca723cdc11f975f417a72294c0471b824282a801588047884ff9ec62",
+      "live_demo": "/loops"
     }
   ]
 }

@@ -585,3 +585,12 @@ test("loops.json manifest entries each point to an existing receipt whose SHA-25
     assert.equal(rec.sha256, lp.sha256, lp.id + " sha256 mismatch");
   }
 });
+
+test("loop2b-spine-shootout.json SHA-256 matches and has 5 spines + 4 blends with fresh40_used_for_fit=false", () => {
+  const s = JSON.parse(readFileSync(new URL("../public/loop2b-spine-shootout.json", import.meta.url), "utf8"));
+  const { sha256, ...body } = s;
+  assert.equal(crypto.createHash("sha256").update(JSON.stringify(body)).digest("hex"), sha256);
+  assert.equal(s.calibration_repo60_only.fresh40_used_for_fit, false);
+  assert.equal(s.spines.length, 5);
+  assert.equal(s.blends.length, 4);
+});
