@@ -1,0 +1,65 @@
+{
+  "id": "lobe-m3-multitask-blind120-live",
+  "date": "2026-12-29",
+  "benchmark": "M3 Multi-Task Blind-120 LIVE (3 distinct domains, 40 blind held-out each = 120 live production calls)",
+  "runtime": "Cloudflare Workers + 1.0 KiB Blind Tier-0 .lobe + Workers AI @cf/meta/llama-3.1-8b-instruct-fast (lobe.customer0.dev vd9985257, commit cb4e883)",
+  "method": "Single domain-agnostic 1.0 KiB Int8 hashed token+bigram+shape linear Tier-0 .lobe engine + Workers AI escalation (0 regex rules, 0 DOs, fresh40_used_for_fit: false on all 3 tasks)",
+  "live_demo_url": "https://lobe.customer0.dev/#hillclimb",
+  "spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+  "live_train_tier0_smoke": {
+    "slug": "urgency-router-live",
+    "bytes": 1032,
+    "train_ms": 158,
+    "live_pred": "URGENT",
+    "gpuUsed": false
+  },
+  "tasks": [
+    {
+      "slug": "shell-guard",
+      "labels": [
+        "SAFE",
+        "DANGEROUS"
+      ],
+      "cartridge_bytes": 1032,
+      "blind_examples": 40,
+      "live_accuracy_pct_tau08": 82.5,
+      "live_accuracy_pct_tau15": 92.5,
+      "tier0_settled_pct_tau08": 55,
+      "est_usd_per_1m_tau08": 3.91,
+      "est_usd_per_1m_tau15": 6.51,
+      "verified_live": true
+    },
+    {
+      "slug": "prompt-guard",
+      "tau": 0.8,
+      "blind_examples": 40,
+      "live_accuracy_pct": 100,
+      "unclear": 0,
+      "tier0_settled_pct": 87.5,
+      "gpu_escalated_pct": 12.5,
+      "server_p50_ms": 0,
+      "e2e_p50_ms": 8,
+      "e2e_p95_ms": 165,
+      "est_usd_per_1m_req": 1.31,
+      "est_usd_per_1m_correct": 1.31,
+      "verified_live": true
+    },
+    {
+      "slug": "pii-guard",
+      "tau": 0.8,
+      "blind_examples": 40,
+      "live_accuracy_pct": 97.5,
+      "unclear": 0,
+      "tier0_settled_pct": 67.5,
+      "gpu_escalated_pct": 32.5,
+      "server_p50_ms": 0,
+      "e2e_p50_ms": 10,
+      "e2e_p95_ms": 182,
+      "est_usd_per_1m_req": 2.91,
+      "est_usd_per_1m_correct": 2.98,
+      "verified_live": true
+    }
+  ],
+  "sha256_basis": "sha256(JSON.stringify(doc_without_sha256))",
+  "sha256": "4cc3020b651f1877f40bc5da13af64bdd1aaff27f91ebf352e299cb9daa1c45d"
+}
