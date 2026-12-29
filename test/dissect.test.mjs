@@ -575,3 +575,13 @@ test('lobe-shellguard-100-loop2a.json SHA-256 matches, has no host paths, is pur
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(llms.includes(lobeSg2a.sha256));
 });
+
+test("loops.json manifest entries each point to an existing receipt whose SHA-256 matches", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../public/loops.json", import.meta.url), "utf8"));
+  assert.ok(Array.isArray(manifest.loops) && manifest.loops.length >= 4);
+  for (const lp of manifest.loops) {
+    assert.ok(lp.spore_repo.startsWith("https://spore.customer0.dev/"), lp.id);
+    const rec = JSON.parse(readFileSync(new URL("../public" + lp.receipt, import.meta.url), "utf8"));
+    assert.equal(rec.sha256, lp.sha256, lp.id + " sha256 mismatch");
+  }
+});

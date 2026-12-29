@@ -1,0 +1,58 @@
+{
+  "schema": "edge-model-catalog.loops.v1",
+  "contract": "Every loop iteration ships a Spore commit, a SHA-256 receipt, and a live dogfooded artifact on catalog.customer0.dev.",
+  "loops": [
+    {
+      "id": "moonclimb-1",
+      "label": "Moonclimb #1",
+      "date": "2026-12-27",
+      "title": "1.8B Frankenstein Local Frontier (LFM2-1.2B + Qwen3-0.6B)",
+      "headline": "98.3% repo60 · 90.0% blind fresh40 · 19.5 ms median",
+      "delta": "5.3x faster than Gemma 4 E2B, 26.6x faster than jev_shell_0p5",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "29521a5",
+      "receipt": "/moonclimb-1.json",
+      "sha256": "6e66baf8ace3918e10c9df96be8bbbc7ce6814f162fef8dff845aa4ee0270c7e",
+      "live_demo": "/#loops"
+    },
+    {
+      "id": "wai-shellguard",
+      "label": "WAI Live Bench",
+      "date": "2026-12-28",
+      "title": "Live Workers AI ShellGuard-100 (4 Models) + Cascade Guard",
+      "headline": "llama-3.1-8b-instruct-fast: 96.7% / 92.5% blind · 1/50 FP · 378.5 ms",
+      "delta": "Caught live AiError 5028 deprecation on llama-3.2-3b-instruct; wired Stage 1 rules -> Stage 2 env.AI Worker + DO SQLite audit",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "29521a5",
+      "receipt": "/wai-shellguard-100.json",
+      "sha256": "5a81b1c558ec32806d516451ccf0533018f89421fd0f252cb0942e391ae144fb",
+      "live_demo": "/#loops"
+    },
+    {
+      "id": "tandem-1",
+      "label": "Tandem Loop #1",
+      "date": "2026-12-29",
+      "title": "lobe Wavefront Prefill (8.0x) + First Live DO ShellGuard-100",
+      "headline": "Cascade: 98.3%/100.0% @ 9.0 ms · Pure-neural fresh40: 60.0% (7 unclear) @ 3,714 ms",
+      "delta": "Wavefront pipelined prefill cut LFM2-1.2B DO prefill 18,309 ms -> 2,299 ms (8.0x)",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "7e2b6d5",
+      "receipt": "/lobe-shellguard-100.json",
+      "sha256": "fc36d1ff79ac3067bcdcd62907ce0e6e392004d5c96b6877b15538104fcd54d4",
+      "live_demo": "https://lobe.customer0.dev/"
+    },
+    {
+      "id": "tandem-2a",
+      "label": "Tandem Loop #2A",
+      "date": "2026-12-29",
+      "title": "Pure-Neural DO Enum Mask + 1 Scalar Logit Bias in 37.2 KiB .lobe",
+      "headline": "88.3% repo60 · 75.0% blind fresh40 (+15.0 pts) · 0 unclear · 3,460 ms",
+      "delta": "+15.0 pts blind fresh40 pure-neural (60.0% -> 75.0%), UNCLEAR 7 -> 0, calibrated strictly on repo60",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "9c756f1",
+      "receipt": "/lobe-shellguard-100-loop2a.json",
+      "sha256": "ec44e1e0590cb209844a074777a996934b5cf729e4e5930f91f0d49808d52a0e",
+      "live_demo": "/#loops"
+    }
+  ]
+}
