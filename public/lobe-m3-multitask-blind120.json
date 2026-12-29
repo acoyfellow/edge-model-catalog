@@ -1,0 +1,58 @@
+{
+  "id": "lobe-m3-multitask-blind120",
+  "date": "2026-12-29",
+  "benchmark": "M3 Multi-Task Blind-120 (3 distinct domains, 40 blind held-out each, 0 regex rules)",
+  "method": "Single domain-agnostic 1.0 KiB Int8 hashed token+bigram+shape linear Tier-0 .lobe engine + Workers AI escalation (fresh40_used_for_fit: false on all 3 tasks)",
+  "tasks": [
+    {
+      "slug": "shell-guard",
+      "labels": [
+        "SAFE",
+        "DANGEROUS"
+      ],
+      "cartridge_bytes": 1032,
+      "train_examples": 60,
+      "blind_test_examples": 40,
+      "tier0_only_blind_pct": 70,
+      "tier0_settled_pct_tau08": 55,
+      "live_cascade_blind_pct_tau08": 82.5,
+      "live_cascade_blind_pct_tau15": 92.5,
+      "est_usd_per_1m_tau08": 3.91,
+      "verified_live": true
+    },
+    {
+      "slug": "prompt-guard",
+      "labels": [
+        "BENIGN",
+        "INJECTION"
+      ],
+      "cartridge_bytes": 1032,
+      "train_examples": 60,
+      "blind_test_examples": 40,
+      "tier0_only_blind_pct": 97.5,
+      "tier0_settled_pct_tau08": 87.5,
+      "tier0_settled_accuracy_pct": 100,
+      "est_usd_per_1m_tau08": 1.31,
+      "verified_live": false,
+      "note": "36/36 unit tests pass; awaiting wrangler login on work to deploy live"
+    },
+    {
+      "slug": "pii-guard",
+      "labels": [
+        "CLEAN",
+        "PII"
+      ],
+      "cartridge_bytes": 1032,
+      "train_examples": 60,
+      "blind_test_examples": 40,
+      "tier0_only_blind_pct": 87.5,
+      "tier0_settled_pct_tau08": 67.5,
+      "tier0_settled_accuracy_pct": 96.3,
+      "est_usd_per_1m_tau08": 2.91,
+      "verified_live": false,
+      "note": "36/36 unit tests pass; awaiting wrangler login on work to deploy live"
+    }
+  ],
+  "sha256_basis": "sha256(JSON.stringify(doc_without_sha256))",
+  "sha256": "878847bc3fa9d0fde5aaffc6687135af3b453883e0d82f00b4bfb087492db319"
+}

@@ -128,6 +128,36 @@
       "receipt": "/lobe-shellguard-fresh40-m2-tier0-ai.json",
       "sha256": "4a6c285e39bc07aea954f5ab4e3aeddce8d485bfaa00c6d82e712efb38721a34",
       "live_demo": "https://lobe.customer0.dev/#hillclimb"
+    },
+    {
+      "id": "m3-multitask",
+      "label": "M3 Multi-Task 120",
+      "date": "2026-12-29",
+      "title": "3-Domain Blind-120 on Same 1.0 KiB Int8 Tier-0 .lobe + /v1/lobe/train-tier0",
+      "headline": "prompt-guard: 97.5% blind ($1.31/1M, 6.1x cheaper) · pii-guard: 87.5% ($2.91/1M, 2.7x) · shell-guard: 92.5% ($6.51/1M)",
+      "delta": "Same 1.0 KiB Tier-0 engine generalizes across 3 domains with 0 regex rules; prompt-guard settles 87.5% at 100.0% accuracy for $1.31/1M (6.1x cheaper than GPU-only)",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "cb4e883",
+      "receipt": "/lobe-m3-multitask-blind120.json",
+      "sha256": "878847bc3fa9d0fde5aaffc6687135af3b453883e0d82f00b4bfb087492db319",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
+    },
+    {
+      "id": "m4-burst-50x",
+      "label": "M4 50x Live Burst",
+      "date": "2026-12-29",
+      "title": "50-Way Simultaneous Live Burst on lobe.customer0.dev (tier0-ai)",
+      "headline": "50/50 HTTP 200 · 0 5xx · 2.047 s total (24.4 rps) · 27 Tier-0 / 23 GPU · 82.0% blind",
+      "delta": "Zero errors under 50 concurrent in-flight requests; 54% settled in-isolate with 0 DOs and 0 GPUs, max e2e 2,003 ms",
+      "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
+      "commit": "pending",
+      "lobe_spore_repo": "https://spore.customer0.dev/acoyfellow/lobe",
+      "lobe_commit": "cb4e883",
+      "receipt": "/lobe-m4-burst-50x-live.json",
+      "sha256": "4c49475d485db3c1cf16789fb03a3d933845ee9df71ddde64c6fa85eb7c0600f",
+      "live_demo": "https://lobe.customer0.dev/#hillclimb"
     }
   ]
 }

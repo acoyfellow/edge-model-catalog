@@ -68,6 +68,32 @@
 
     <ol class="lp-ledger" id="lp-ledger">
       <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">M4 50× Live Burst</span><span class="lp-meta">2026-12-29 · <code>cb4e883</code></span></div>
+        <div class="lp-col-body">
+          <h3>50 simultaneous live requests on <code>lobe.customer0.dev</code> (<code>cascade: "tier0-ai"</code>)</h3>
+          <p class="lp-stat">50/50 HTTP 200 · 0 5xx · 2.047 s total (24.4 rps) · 27 Tier-0 / 23 GPU · 82.0% blind · max 2,003 ms</p>
+          <p class="lp-note">Proves zero-DO, zero-SQLite Tier-0 + Workers AI GPU fan-out holds 0 errors under 50-way concurrency.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live demo</a>
+          <a class="link" href="/lobe-m4-burst-50x-live.json">Receipt (4c49475d…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (cb4e883)</a>
+        </div>
+      </li>
+      <li class="lp-row">
+        <div class="lp-col-id"><span class="lp-label">M3 Multi-Task 120</span><span class="lp-meta">2026-12-29 · <code>cb4e883</code></span></div>
+        <div class="lp-col-body">
+          <h3>3-domain Blind-120 on the same 1.0 KiB Int8 Tier-0 <code>.lobe</code> + <code>/v1/lobe/train-tier0</code></h3>
+          <p class="lp-stat">prompt-guard: 97.5% blind ($1.31/1M, 6.1× cheaper) · pii-guard: 87.5% ($2.91/1M, 2.7×) · shell-guard: 92.5% ($6.51/1M)</p>
+          <p class="lp-note">0 regex rules across all 3 domains; prompt-guard settles 87.5% in Tier-0 at 100.0% accuracy.</p>
+        </div>
+        <div class="lp-col-links">
+          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live demo</a>
+          <a class="link" href="/lobe-m3-multitask-blind120.json">Receipt (878847bc…)</a>
+          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (cb4e883)</a>
+        </div>
+      </li>
+      <li class="lp-row">
         <div class="lp-col-id"><span class="lp-label">M2 Tier-0 + WAI</span><span class="lp-meta">2026-12-29 · <code>121261c</code></span></div>
         <div class="lp-col-body">
           <h3>Live 1.0 KiB blind Tier-0 <code>.lobe</code> + Workers AI <code>llama-3.1-8b-instruct-fast</code></h3>

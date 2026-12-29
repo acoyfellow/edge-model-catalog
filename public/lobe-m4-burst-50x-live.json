@@ -1,0 +1,23 @@
+{
+  "id": "lobe-m4-burst-50x-live",
+  "date": "2026-12-29",
+  "benchmark": "M4 Live 50-Way Concurrent Burst Load Test (ShellGuard fresh40)",
+  "runtime": "Cloudflare Workers + 1.0 KiB Blind Tier-0 .lobe + Workers AI @cf/meta/llama-3.1-8b-instruct-fast (lobe.customer0.dev)",
+  "concurrency": 50,
+  "total_requests": 50,
+  "http_200": 50,
+  "errors_5xx": 0,
+  "accuracy_pct": 82,
+  "tier0_settled": 27,
+  "gpu_escalated": 23,
+  "total_wall_ms": 2047,
+  "achieved_rps": 24.4,
+  "e2e_p50_ms": 1094,
+  "e2e_p95_ms": 1949,
+  "e2e_p99_ms": 2003,
+  "e2e_max_ms": 2003,
+  "durable_objects": 0,
+  "sqlite_rows": 0,
+  "sha256_basis": "sha256(JSON.stringify(doc_without_sha256))",
+  "sha256": "4c49475d485db3c1cf16789fb03a3d933845ee9df71ddde64c6fa85eb7c0600f"
+}

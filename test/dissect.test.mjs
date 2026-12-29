@@ -616,7 +616,7 @@ test('lobe-shellguard-100-loop2b.json SHA-256 matches, has no host paths, is pur
 });
 
 test('lobe-m1-economics.json and lobe-shellguard-fresh40-loop3-700m.json SHA-256 match with zero host path leaks', () => {
-  for (const name of ['lobe-m1-economics.json', 'lobe-shellguard-fresh40-loop3-700m.json', 'lobe-shellguard-fresh40-m2-tier0-ai.json']) {
+  for (const name of ['lobe-m1-economics.json', 'lobe-shellguard-fresh40-loop3-700m.json', 'lobe-shellguard-fresh40-m2-tier0-ai.json', 'lobe-m3-multitask-blind120.json', 'lobe-m4-burst-50x-live.json']) {
     const raw = readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
     assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak in ' + name);
     const doc = JSON.parse(raw);
