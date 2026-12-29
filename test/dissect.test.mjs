@@ -547,3 +547,11 @@ test('lobe-shellguard-100.json SHA-256 matches, has no host paths, and recompute
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(llms.includes(lobeSg.sha256));
 });
+
+test("custom 404.html page exists with root-relative assets and wrangler not_found_handling", () => {
+  const html404 = readFileSync(new URL("../public/404.html", import.meta.url), "utf8");
+  assert.ok(html404.includes("<title>404 — Edge Model Catalog</title>"));
+  assert.ok(html404.includes("href=\"/style.css\""));
+  const wr = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+  assert.equal(wr.assets.not_found_handling, "404-page");
+});

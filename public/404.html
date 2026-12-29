@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>404 — Edge Model Catalog</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&family=Hanken+Grotesk:wght@400..500&family=DM+Mono&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .e404-wrap{min-height:100svh;display:flex;flex-direction:column}
+  .e404-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(2.5rem,7svh,6rem) var(--pad) clamp(3rem,8svh,6rem)}
+  .e404-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:2.5rem clamp(2rem,8vw,9rem);align-items:end}
+  .e404-code{font-family:var(--serif);font-weight:300;font-variant-numeric:lining-nums;font-size:clamp(7rem,22vw,20rem);line-height:.8;letter-spacing:-.055em;margin-left:-.03em}
+  .e404-copy{max-width:42ch;margin-top:clamp(1.5rem,3vw,2.75rem);color:var(--mut)}
+  .e404-path{display:inline-block;margin-top:1rem;padding:.35rem .6rem;background:var(--stone);border:1px solid var(--line);font:400 .875rem/1.4 var(--mono);color:var(--ink);word-break:break-all}
+  .e404-actions{display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;margin-top:1.75rem}
+  .e404-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 1.25rem;background:var(--ink);color:#fff;text-decoration:none;font-weight:500}
+  .e404-btn:hover{background:#2a3038}
+  .e404-routes{border-top:1px solid var(--line)}
+  .e404-routes a{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--line);text-decoration:none}
+  .e404-routes a:hover span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}
+  .e404-routes .tag{margin-left:0}
+  @media (max-width:860px){.e404-grid{grid-template-columns:1fr;align-items:start}}
+</style>
+</head>
+<body>
+<div class="e404-wrap">
+  <nav aria-label="Primary">
+    <a href="/"><strong>Edge Model Catalog</strong></a>
+    <a href="/#dissect">Dissect</a>
+    <a href="/#where">Compare</a>
+    <a href="/#moonclimb">ShellGuard</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+
+  <main id="main" class="e404-main">
+    <div class="e404-grid">
+      <div>
+        <div class="e404-code" aria-label="404">404</div>
+        <p class="e404-copy">Nothing lives at this path in the catalog. Check the URL or jump back into the live dissection bench and receipts.</p>
+        <div id="e404-path" class="e404-path" hidden></div>
+        <div class="e404-actions">
+          <a class="e404-btn" href="/">Back to catalog</a>
+          <a class="link" href="/#dissect">Dissect a Hugging Face repo</a>
+        </div>
+      </div>
+
+      <div class="e404-routes" aria-label="Catalog endpoints">
+        <a href="/#where"><span>Workers AI vs. Durable Objects</span><span class="tag">/#where</span></a>
+        <a href="/#moonclimb"><span>ShellGuard-100 frontier</span><span class="tag">/#moonclimb</span></a>
+        <a href="/weight-xray.json"><span>Weight X-ray (49 models)</span><span class="tag">JSON</span></a>
+        <a href="/wai-shellguard-100.json"><span>Workers AI ShellGuard-100</span><span class="tag">JSON</span></a>
+        <a href="/lobe-shellguard-100.json"><span>lobe DO ShellGuard-100</span><span class="tag">JSON</span></a>
+        <a href="/llms.txt"><span>Machine-readable index</span><span class="tag">/llms.txt</span></a>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+  const el = document.getElementById('e404-path');
+  if (el && location.pathname && location.pathname !== '/404.html') {
+    el.textContent = location.pathname + location.search;
+    el.hidden = false;
+  }
+</script>
+</body>
+</html>

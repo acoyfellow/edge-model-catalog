@@ -6,9 +6,18 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/mcp"],
-    "html_handling": "auto-trailing-slash"
+    "run_worker_first": [
+      "/api/*",
+      "/mcp"
+    ],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
   },
   "workers_dev": false,
-  "routes": [{ "pattern": "catalog.customer0.dev", "custom_domain": true }]
+  "routes": [
+    {
+      "pattern": "catalog.customer0.dev",
+      "custom_domain": true
+    }
+  ]
 }
