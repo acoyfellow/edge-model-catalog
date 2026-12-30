@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "fce7357",
+    "commit": "c044dd0",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 45518,
+    "wasm_bytes": 71839,
     "wasm_imports": 0,
-    "wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3"
+    "wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,44 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "moonclimb-rung5-qwen3-30b-moe-workerd",
+      "model": "Qwen/Qwen3-30B-A3B (Rung 5 · 30.5B MoE / 3.3B active)",
+      "quant": "Q4_0 (note: down tensor in unsloth GGUF is Q4_1 20B/blk -> 2.62 MiB/exp raw or 2.53 MiB/exp repacked Q4_0)",
+      "backend": "Q4_0 MoE",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 32 exp/DO)",
+      "experts_resident_in_1_do": 32,
+      "total_experts_per_layer": 128,
+      "active_experts_per_token": 8,
+      "peak_wasm_mem_mib": 82.13,
+      "load_ms": 55,
+      "router_ms": 6,
+      "ms_per_single_expert": 0.78,
+      "compute_saved_pct": 93.8,
+      "extrapolated_48layer_active_moe_ms_parallel": 37.2,
+      "old_catalog_dos": 555,
+      "new_total_dos_estimate": 202,
+      "do_reduction_pct": 63.6,
+      "receipt_wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1",
+      "source_file": "receipts/moonclimb-rung5-qwen3-30b-moe-workerd.json"
+    },
+    {
+      "id": "moonclimb-rung6-1do-pipelined-workerd",
+      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 6 · 1-DO pipelined + k=4 burst)",
+      "quant": "TQ2_0 -> TL1 + 4 hot layers + double-buffered prefetch",
+      "backend": "TL1 pipelined",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1 DO)",
+      "dos_used": 1,
+      "hot_resident_layers": 4,
+      "peak_wasm_mem_mib": 113.44,
+      "rung6_prefill_20tok_ms": 5750,
+      "prefill_speedup_vs_rung1": 3.27,
+      "rung6_k4_amortized_burst_ms": 1457,
+      "rung6_k4_effective_tok_per_s_at_2_8_acc": 1.92,
+      "rung6_k4_effective_tok_per_s_at_4_0_acc": 2.75,
+      "receipt_wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1",
+      "source_file": "receipts/moonclimb-rung6-1do-pipelined-workerd.json"
+    },
     {
       "id": "moonclimb-rung3-olmoe-7b-workerd",
       "model": "allenai/OLMoE-1B-7B-0125-Instruct (Rung 3 · 6.9B MoE / 1.3B active)",
@@ -370,5 +408,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "43c31e888a0c732b56f9f789fd080ea3cf2e28b1042c93963313ea30fde54aa3"
+  "sha256": "d33dcf334ddaef7b5f3bf1f770879fcd4c4260e142684f77e4c062e09166c014"
 }
