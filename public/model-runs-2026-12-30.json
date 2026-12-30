@@ -1,0 +1,206 @@
+{
+  "schema": "catalog-model-runs-v1",
+  "date": "2026-12-30",
+  "what": "Each model was loaded and asked up to four short questions at temperature 0. This shows that a model runs. It is not a quality benchmark.",
+  "machine": "Cloud Linux container, AMD EPYC 9684X, 4 CPU cores, 12 GB memory, no GPU",
+  "not_durable_objects": "None of these runs used Durable Objects or Workers AI.",
+  "checks": "The sum and the capital must match exactly. The Python function was executed and compared with a known-good version for -2 to 499.",
+  "runs": [
+    {
+      "id": "lfm3-1.7b",
+      "file": "LFM3-1.7B-QAD-Q4_0.gguf",
+      "file_sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+      "runtime": "llama.cpp b13795, CPU build",
+      "status": "ran",
+      "prompt_tok_s": 115.3,
+      "generate_tok_s": 20.89,
+      "answers": [
+        {
+          "prompt": "What is 17 + 25? Answer with only the number.",
+          "answer": "42",
+          "output_tokens": 55,
+          "wall_s": 2.76,
+          "check": "passed"
+        },
+        {
+          "prompt": "What is the capital of France? Answer in one word.",
+          "answer": "Paris",
+          "output_tokens": 56,
+          "wall_s": 2.55,
+          "check": "passed"
+        },
+        {
+          "prompt": "Write one sentence explaining what a database index does.",
+          "answer": "A database index is a structured data structure that speeds up query performance by allowing the database to quickly locate rows without scanning the entire table.",
+          "output_tokens": 171,
+          "wall_s": 8.02,
+          "check": "read by the catalog agent"
+        },
+        {
+          "prompt": "Write a Python function is_prime(n) that returns True if n is prime. Only output the code.",
+          "answer": "```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n```",
+          "output_tokens": 418,
+          "wall_s": 20.98,
+          "check": "passed"
+        }
+      ]
+    },
+    {
+      "id": "bitnet-2b-llamacpp",
+      "file": "TQ2_0 GGUF converted from microsoft/bitnet-b1.58-2B-4T with the b13795 converter",
+      "file_sha256": "80bf3e9c2e165d2d1b07d7e805f0ba924e626620d3e2ef616c0826538e5cdf47",
+      "runtime": "llama.cpp b13795, CPU build",
+      "status": "ran",
+      "prompt_tok_s": 86.08,
+      "generate_tok_s": 23.54,
+      "answers": [
+        {
+          "prompt": "What is 17 + 25? Answer with only the number.",
+          "answer": "42",
+          "output_tokens": 2,
+          "wall_s": 0.39,
+          "check": "passed"
+        },
+        {
+          "prompt": "What is the capital of France? Answer in one word.",
+          "answer": "Paris",
+          "output_tokens": 2,
+          "wall_s": 0.24,
+          "check": "passed"
+        },
+        {
+          "prompt": "Write one sentence explaining what a database index does.",
+          "answer": "A database index is a data structure that improves the speed of data retrieval by allowing the database to quickly locate specific data within a table, rather than scanning the entire table.",
+          "output_tokens": 35,
+          "wall_s": 1.64,
+          "check": "read by the catalog agent"
+        },
+        {
+          "prompt": "Write a Python function is_prime(n) that returns True if n is prime. Only output the code.",
+          "answer": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```",
+          "output_tokens": 57,
+          "wall_s": 2.64,
+          "check": "passed"
+        }
+      ]
+    },
+    {
+      "id": "bonsai-2.5-27b",
+      "file": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+      "file_sha256": "84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa",
+      "runtime": "llama.cpp b13795, CPU build",
+      "status": "ran",
+      "note": "Same model in the Q2_0 format, not the PTQ1_0 file sized in the table.",
+      "prompt_tok_s": 3.46,
+      "generate_tok_s": 3.06,
+      "answers": [
+        {
+          "prompt": "What is 17 + 25? Answer with only the number.",
+          "answer": "42",
+          "output_tokens": 3,
+          "wall_s": 8.77,
+          "check": "passed"
+        },
+        {
+          "prompt": "What is the capital of France? Answer in one word.",
+          "answer": "Paris",
+          "output_tokens": 2,
+          "wall_s": 6.47,
+          "check": "passed"
+        },
+        {
+          "prompt": "Write one sentence explaining what a database index does.",
+          "answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space to maintain the index.",
+          "output_tokens": 34,
+          "wall_s": 17.17,
+          "check": "read by the catalog agent"
+        },
+        {
+          "prompt": "Write a Python function is_prime(n) that returns True if n is prime. Only output the code.",
+          "answer": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n**0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True\n```",
+          "output_tokens": 91,
+          "wall_s": 39.19,
+          "check": "passed"
+        }
+      ]
+    },
+    {
+      "id": "bonsai-2.5-27b",
+      "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "file_sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+      "runtime": "llama.cpp b13795, CPU build",
+      "status": "ran",
+      "note": "The file sized in the table. This build has no x86 vector code for PTQ1_0, so it is very slow on this CPU. Speed is from the first answer, 3 tokens. Only two prompts were run.",
+      "prompt_tok_s": null,
+      "generate_tok_s": 0.17,
+      "answers": [
+        {
+          "prompt": "What is 17 + 25? Answer with only the number.",
+          "answer": "42",
+          "output_tokens": 3,
+          "wall_s": 204.8,
+          "check": "passed"
+        },
+        {
+          "prompt": "What is the capital of France? Answer in one word.",
+          "answer": "Paris",
+          "output_tokens": 2,
+          "wall_s": 119.6,
+          "check": "passed"
+        }
+      ]
+    },
+    {
+      "id": "neutrino-2",
+      "file": "weights fetched by the tool from FermionResearch/Neutrino-2",
+      "file_sha256": null,
+      "runtime": "fermion-research 0.3.46, CPU backend",
+      "status": "ran",
+      "note": "Speed is output tokens divided by whole-request time, over all four answers. The first three ran at 2.0 to 2.6 tokens per second and the last at 0.8.",
+      "prompt_tok_s": null,
+      "generate_tok_s": 1.19,
+      "answers": [
+        {
+          "prompt": "What is 17 + 25? Answer with only the number.",
+          "answer": "42",
+          "output_tokens": 47,
+          "wall_s": 22.16,
+          "check": "passed"
+        },
+        {
+          "prompt": "What is the capital of France? Answer in one word.",
+          "answer": "Paris",
+          "output_tokens": 38,
+          "wall_s": 18.96,
+          "check": "passed"
+        },
+        {
+          "prompt": "Write one sentence explaining what a database index does.",
+          "answer": "A database index is a data structure that organizes records by one or more columns so the database can find matching rows much faster, at the cost of extra storage and maintenance.",
+          "output_tokens": 108,
+          "wall_s": 41.66,
+          "check": "read by the catalog agent"
+        },
+        {
+          "prompt": "Write a Python function is_prime(n) that returns True if n is prime. Only output the code.",
+          "answer": "def is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    import math\n    for i in range(3, math.isqrt(n) + 1, 2):\n        if n % i == 0:\n            return False\n    return True",
+          "output_tokens": 196,
+          "wall_s": 244.13,
+          "check": "passed"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-uncensored",
+      "file": null,
+      "file_sha256": null,
+      "runtime": null,
+      "status": "not run",
+      "note": "Needs more memory and disk than the test machine has.",
+      "prompt_tok_s": null,
+      "generate_tok_s": null,
+      "answers": []
+    }
+  ],
+  "sha256": "0eaa7b8a6ce99def82e3b5d52660003e07532801e0cafbe173a781db225528b8"
+}

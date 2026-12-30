@@ -695,10 +695,9 @@
         "llamacpp_metal": null
       },
       "missing": [
-        "a benchmark run: the test Mac had 7.3 to 7.9 GB free and the test needed at least 10 GB",
-        "evidence that it works on Metal"
+        "Speed run on Apple Metal"
       ],
-      "missing_short": "llama.cpp speed run (test Mac was short on disk space), Metal evidence",
+      "missing_short": "Speed run on Apple Metal",
       "check": {
         "verdict": "PASS",
         "round": 1
@@ -713,5 +712,6 @@
     "comparison_notes": 1
   },
   "verdict_note": "Fits by size means the weights pack into a small number of Durable Objects. It does not mean the model runs there: the items under missing still have to be built.",
-  "sha256": "5242ee18329ec3d0c69d57d2cc21f7fb671c1b1854d7a84e983fe02245fe0feb"
+  "runs_note": "This file only sizes models. Later test runs are in /model-runs-2026-12-30.json.",
+  "sha256": "78fee0e870678d523b0f244acfb67a9f5d88996c2778933e4bbdea96fcb00a4a"
 }
