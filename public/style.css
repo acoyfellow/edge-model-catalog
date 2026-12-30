@@ -269,4 +269,3 @@ nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:1
   .lp-sec{padding-top:2.5rem}
 }
 
-.lg-code{margin:0;padding:1.15rem 1.25rem;background:var(--stone);border:1px solid var(--line);overflow-x:auto;font:400 .875rem/1.55 var(--mono);color:var(--ink);max-width:54rem}
