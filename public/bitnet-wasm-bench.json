@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "05d39da",
+    "commit": "2390d3b",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 88960,
+    "wasm_bytes": 107337,
     "wasm_imports": 0,
-    "wasm_sha256": "3d73ffba51625fca89ec15a9c31e400b85f48787b71297211b3f7f316e8f5258"
+    "wasm_sha256": "f830060dd3c469b9d6a039ee0644c3e39ce8df1ee510a2f6f9517ec7054cbab1"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,98 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "hf-hunter-cycle3-vit-patch-merger",
+      "model": "Qwen/Qwen4-35B-A3B (HF Hunter Cycle 3 · vision tower only)",
+      "hf_repo": "Qwen/Qwen4-35B-A3B",
+      "component": "vision tower only: patch embedding, position embedding, all 27 blocks and the merger (Qwen4MoeVisionModel)",
+      "quant": "original BF16 checkpoint weights, f32 arithmetic (no requantisation)",
+      "backend": "SIMD128 (relaxed-simd), 0 imports",
+      "runtime": "Apple M4 (local workerd)",
+      "arch": "qwen4_moe",
+      "end_to_end_generation": false,
+      "built_by": "DeepSeek (@cf/deepseek-ai/deepseek-v4.1-flash-1214)",
+      "checked_by": "Neon (gemini-4-neon), independent check, verdict PASS",
+      "numbers_from": "checker run",
+      "fix_rounds": 0,
+      "source_commit": "2390d3b3c36d4cc0df466a324be420177c3b2429",
+      "source_file": "receipts/hf-hunter-c3-vit-patch-merger.json",
+      "receipt_sha256": "fcdcacb95648d949768b962c2eb8e0510bd0eb24d3c325689d9d9e5b7f698321",
+      "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
+      "receipt_wasm_sha256": "f830060dd3c469b9d6a039ee0644c3e39ce8df1ee510a2f6f9517ec7054cbab1",
+      "wasm_variants": [
+        {
+          "path": "track-b/wasm/transformer-relaxed.wasm",
+          "bytes": 107337,
+          "sha256": "f830060dd3c469b9d6a039ee0644c3e39ce8df1ee510a2f6f9517ec7054cbab1",
+          "imports": 0
+        },
+        {
+          "path": "track-b/wasm/transformer-simd.wasm",
+          "bytes": 107999,
+          "sha256": "bedffd394f74d71a373d26b0d477cedb2d8e620c52f64a17ba86b737ab6e7d6c",
+          "imports": 0
+        }
+      ],
+      "input": {
+        "image": "one real photograph (COCO val2014 000000039769), center-cropped to 128x96, no resize",
+        "num_patches": 48,
+        "merged_tokens": 12,
+        "token_dim": 2048,
+        "output_shape": [
+          12,
+          2048
+        ]
+      },
+      "weights_mib": 851.77,
+      "weights_streamed_one_block_at_a_time": true,
+      "weights_note": "blocks are streamed one at a time through one reused buffer, so the tower is never all in memory",
+      "counted_mem_mib": 71.51,
+      "wasm_memory_mib": 71.06,
+      "js_buffers_mib": 0.45,
+      "counted_mem_note": "71.51 MiB counts Wasm memory plus JS buffers only; it leaves out the manifest, stream internals and runtime overhead",
+      "process_peak_rss_mib": 170.17,
+      "process_idle_rss_mib": 31.77,
+      "load_ms": 1337,
+      "load_source": "read from the local disk service, not from Hugging Face over the network",
+      "compute_ms": 3356,
+      "timings_ms": {
+        "patch_embed": 54,
+        "pos_embed": 1,
+        "blocks_all_27": 3108,
+        "merger": 193
+      },
+      "timings_note": "the in-repo receipt records the builder run (1330 ms load, 3337 ms compute); the numbers here are the checker's independent re-run",
+      "output_sha256": "e9bf7102603cd06ef0c454eeb14ca4a09a42fa130587de27a275551c64d990bc",
+      "workerd_vs_node_bit_identical": true,
+      "parity": {
+        "vs_upstream_pytorch_transformers_f32": {
+          "patches": 48,
+          "max_abs": 9.239e-7,
+          "max_rel": 0.000002063
+        },
+        "vs_independent_float64_js_reference": {
+          "patches": 16,
+          "max_rel": 0.0000012
+        }
+      },
+      "tests": {
+        "npm_test": 7,
+        "page_tests": 6,
+        "parity": 19,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tensors_run": 333,
+      "tensors_total_in_checkpoint": 1466,
+      "tensor_inventory": "333 of 333 model.visual.* tensors run: patch_embed.proj weight and bias (2), pos_embed.weight (1), 27 blocks x 12 = 324 (norm1, norm2, attn.qkv, attn.proj, mlp.linear_fc1, mlp.linear_fc2, each weight and bias), merger norm, linear_fc1, linear_fc2 weight and bias (6). None omitted from the vision tower.",
+      "omitted_tensors": [
+        "1133 of the checkpoint's 1466 tensors were not run: the language model (40 qwen4_moe layers), the n-gram/PLE embeddings and the MTP head",
+        "the multimodal projection into the language model was also not run"
+      ],
+      "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
+      "scope_limit": "One small image only (a single 128x96 crop). Larger images were not tested and would need more memory and time. The language model was not run, so this produces image features and not text. Measured in local workerd, not in a deployed Durable Object. The 71.51 MiB is a count of Wasm memory and JS buffers, while the whole process used 170.17 MiB. The tower's 851.77 MiB of weights are streamed one block at a time through one reused buffer, so they are never all in memory at once."
+    },
     {
       "id": "hf-hunter-cycle2-ornith9b-q4k-simd-q6k-workerd",
       "model": "ornith-ai/Ornith-1.5-9B-GGUF (Ornith-1.5-9B-Q4_K_M.gguf) (HF Hunter Cycle 2 · partial layer 0)",
@@ -521,5 +613,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "8a1bccc2681330452b4623106c1832db9fa59b674450b8fa584e2a8defca0ec8"
+  "sha256": "97a0d55c66794b5382bdf9201f7fde422627a248374bff3e90437ec6149c1c31"
 }
