@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "747e675",
+    "commit": "fce7357",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 41769,
+    "wasm_bytes": 45518,
     "wasm_imports": 0,
-    "wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152"
+    "wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,40 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "moonclimb-rung3-olmoe-7b-workerd",
+      "model": "allenai/OLMoE-1B-7B-0125-Instruct (Rung 3 · 6.9B MoE / 1.3B active)",
+      "quant": "Q4_0",
+      "backend": "Q4_0 MoE",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 24 exp/DO)",
+      "experts_resident_in_1_do": 24,
+      "active_experts_per_token": 8,
+      "total_experts_per_layer": 64,
+      "peak_wasm_mem_mib": 82.13,
+      "load_ms": 47,
+      "router_ms": 5,
+      "ms_per_single_expert": 0.95,
+      "compute_saved_pct": 87.5,
+      "extrapolated_16layer_active_moe_ms_parallel": 15.2,
+      "receipt_wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3",
+      "source_file": "receipts/moonclimb-rung3-olmoe-7b-workerd.json"
+    },
+    {
+      "id": "moonclimb-rung4-speculative-batch",
+      "model": "BitNet-b1.58-2B-4T 6L Trunk (Rung 4 · k=4 speculative batch verify)",
+      "quant": "TQ2_0 -> TL1 + FP16 KV (512-ctx)",
+      "backend": "TL1 batch k=4",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (Node v22 Wasm SIMD)",
+      "batch_k": 4,
+      "peak_wasm_mem_mib": 108.75,
+      "bit_exact_parity": true,
+      "max_abs_diff_vs_sequential": 0,
+      "seq_4tok_compute_ms": 67.83,
+      "batch_4tok_compute_ms": 66.84,
+      "rpc_hops_saved_per_4tok_burst": "5 trunk DOs x 3 saved hops = 15 RPC hops eliminated (75% fewer DO round-trips)",
+      "receipt_wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3",
+      "source_file": "receipts/moonclimb-rung4-speculative-batch.json"
+    },
     {
       "id": "moonclimb-rung1-1do-bitnet2b-workerd",
       "model": "microsoft/bitnet-b1.58-2B-4T (Rung 1 · 1-DO streamed · 30L)",
@@ -336,5 +370,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "f3467ea4fa4454bed379a69fd47cce13079da1fbba85df4d003845af785013d0"
+  "sha256": "43c31e888a0c732b56f9f789fd080ea3cf2e28b1042c93963313ea30fde54aa3"
 }
