@@ -328,16 +328,18 @@
   const bnOut = document.getElementById("bn-out");
   async function runEdgeBitnet(q) {
     bnOut.textContent = "Running 1.58-bit Wasm on Cloudflare Edge…";
+    const t0 = performance.now();
     try {
       const r = await fetch("/api/bitnet?q=" + encodeURIComponent(q));
       const d = await r.json();
+      const rtt = Math.round(performance.now() - t0);
       if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
       bnOut.innerHTML = "";
       const code = document.createElement("code");
       code.textContent = d.command || "(empty)";
       code.style.fontWeight = "600";
       const meta = document.createElement("span");
-      meta.textContent = " — " + d.colo + " edge · " + d.backend + " · " + d.infer_ms + " ms (" + d.tok_per_s + " tok/s) · " + d.peak_wasm_mem_mib + " MiB Wasm RAM · " + (d.cold ? ("cold load " + d.load_ms + " ms") : "warm isolate");
+      meta.textContent = " — " + d.colo + " edge · " + d.backend + " · " + rtt + " ms round-trip · " + d.output_tokens + " tok · " + d.peak_wasm_mem_mib + " MiB Wasm RAM · " + (d.cold ? "cold isolate" : "warm isolate");
       bnOut.append(code, meta);
     } catch (e) {
       bnOut.textContent = "Edge run failed: " + (e.message || e);

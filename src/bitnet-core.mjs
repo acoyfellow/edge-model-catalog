@@ -27,7 +27,9 @@ function probeBackend(mod) {
   };
   const msT2 = time(0, wT2);
   const msTL1 = time(1, wTL1);
-  return msTL1 < msT2 ? 1 : 0;
+  // On Cloudflare Workers, performance.now() does not advance during sync CPU (Spectre mitigation).
+  // When the clock is frozen (msTL1 === msT2), default to TL1 (faster on x86_64 EPYC edge CPUs).
+  return msTL1 <= msT2 ? 1 : 0;
 }
 
 export function loadBitnetInstance(mod, binBytes) {
@@ -116,15 +118,15 @@ export function runNl2Cmd(state, query, maxTokens = 64) {
       next = e.sample_argmax();
     }
   }
-  const inferMs = Math.max(0.01, performance.now() - t0);
+  const rawMs = performance.now() - t0;
   const totalToks = ids.length + out.length;
   return {
     query: clean,
     command: out.join('').trim(),
     prompt_tokens: ids.length,
     output_tokens: out.length,
-    infer_ms: +inferMs.toFixed(2),
-    tok_per_s: +((totalToks / inferMs) * 1000).toFixed(1),
+    infer_ms: rawMs > 0 ? +rawMs.toFixed(2) : null,
+    tok_per_s: rawMs > 0 ? +((totalToks / rawMs) * 1000).toFixed(1) : null,
   };
 }
 
