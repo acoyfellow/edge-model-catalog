@@ -648,7 +648,7 @@ test('bitnet-wasm-bench.json SHA-256 matches, has zero host path leaks, and is p
   const { sha256, ...body } = doc;
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
   assert.equal(doc.source.wasm_imports, 0);
-  assert.equal(doc.track_b_transformers.length, 19);
+  assert.equal(doc.track_b_transformers.length, 21);
   const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(idx.includes('/bitnet-wasm-bench.json'));
