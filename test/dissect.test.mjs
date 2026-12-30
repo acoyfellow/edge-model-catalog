@@ -640,3 +640,17 @@ test('M3 and M4 live receipts recompute every score from their 120 and 50 per-ex
   assert.equal(m4.rows.filter((r) => r[5] === 200).length, 50);
   assert.equal(m4.rows.filter((r) => r[3] === r[2]).length, 41);
 });
+
+test('bitnet-wasm-bench.json SHA-256 matches, has zero host path leaks, and is published in index.html and llms.txt', () => {
+  const raw = readFileSync(new URL('../public/bitnet-wasm-bench.json', import.meta.url), 'utf8');
+  assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak');
+  const doc = JSON.parse(raw);
+  const { sha256, ...body } = doc;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(doc.source.wasm_imports, 0);
+  assert.equal(doc.track_b_transformers.length, 6);
+  const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  assert.ok(idx.includes('/bitnet-wasm-bench.json'));
+  assert.ok(llms.includes(sha256));
+});

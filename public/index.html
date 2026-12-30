@@ -304,6 +304,22 @@
   </div>
   <p class="gw-note">The WebAssembly file also holds ASMIE's memory planner and a checker that keeps output to valid JSON or a word list, with no malloc. On ASMIE's own Transformer layer example the planner cuts peak memory by 48.7%, from 40,064 to 20,544 bytes; on a smaller example it saves 33.3%. The 29 checks are our tests; the 121 are ASMIE's own. The Linux run used a static aarch64 build in local workerd on a busy M4 Mac, not Cloudflare's network. Its cold start is the median of 10 new Durable Objects and includes the whole test; an earlier set of 10 took 506 ms, and the first one after a workerd restart took 1,051 ms (median of 3). That Linux has no Python, so we made one test model on the Mac and copied it in. Without it, 1 of 105 checks failed. <a class="link" href="/asmie-bench.json">Every run, SHA-256 JSON receipt</a></p>
 </section>
+<section id="bitnet-wasm">
+  <div class="head"><h2>BitNet-Wasm: 1.58-bit transformers in 31 KB of WebAssembly</h2>
+    <p><strong>Takeaway:</strong> A pure-Rust, 0-import WebAssembly SIMD engine (<code>30,957 B</code>) runs <code>BitNet-b1.58-2B-4T</code> at <strong>10.2 tok/s</strong> decode on Apple M4 and <strong>5.9 tok/s</strong> on AMD EPYC (1T), and runs a 844 KB TinyBitNet model at <strong>5,961 tok/s</strong> in local <code>workerd</code> (3 MiB RAM). <span class="tag">Local Node &amp; workerd · not Cloudflare edge</span></p></div>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="bitnet-wasm verified benchmark runs">
+    <table>
+      <thead><tr><th>Model / Build</th><th>Runtime (1T)</th><th>Backend</th><th>Wasm RAM</th><th>Prefill / Cold</th><th>Decode speed</th><th>Parity</th></tr></thead>
+      <tbody>
+        <tr><td><a class="link" href="https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/">BitNet-b1.58-2B-4T</a> <span class="sub">(TQ2_0 · 30L)</span></td><td>Apple M4 (Node)</td><td>T2 / TL1</td><td>1,167.6 MiB</td><td>33.0 / 27.5 tok/s</td><td><strong>10.25 / 10.18 tok/s</strong></td><td>8/8 exact greedy</td></tr>
+        <tr><td>BitNet-b1.58-2B-4T <span class="sub">(TQ2_0 · 30L)</span></td><td>AMD EPYC 9684X (Node)</td><td>TL1</td><td>1,167.6 MiB</td><td>11.88 tok/s</td><td><strong>5.89 tok/s</strong></td><td>8/8 exact greedy</td></tr>
+        <tr><td>TinyBitNet <span class="sub">(4L · 844 KB)</span></td><td>Apple M4 (Node)</td><td>TL1</td><td>3.0 MiB</td><td>7.0 ms cold</td><td><strong>14,541.6 tok/s</strong> <span class="sub">(41.5× vs FP32)</span></td><td>71/71 PyTorch</td></tr>
+        <tr><td>TinyBitNet <span class="sub">(4L · 844 KB)</span></td><td>AMD EPYC 9684X (local <code>workerd</code>)</td><td>TL1</td><td>3.0 MiB</td><td>126 ms cold</td><td><strong>5,960.8 tok/s</strong></td><td>71/71 PyTorch</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">On 2048×2048 SIMD matvec (Track A, 1T), ternary kernels hit 165 GMAC/s (T2) / 95.8 GMAC/s (TL1) vs 44.9 GMAC/s FP32 on Apple M4 (3.7×), and 45.2 GMAC/s (TL1) vs 18 GMAC/s FP32 in local <code>workerd</code> on AMD EPYC (2.5×). Source: <a class="link" href="https://spore.customer0.dev/acoyfellow/bitnet-wasm">acoyfellow/bitnet-wasm (e7686f9)</a> · <a class="link" href="/bitnet-wasm-bench.json">SHA-256 JSON receipt</a></p>
+</section>
 
 <section id="health">
   <p class="kicker">Evidence 05 · Forensic weight health</p>

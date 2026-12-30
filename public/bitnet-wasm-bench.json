@@ -1,0 +1,188 @@
+{
+  "measured_on": "2026-12-30",
+  "scope": "bitnet-wasm (Pure-Rust 0-import WebAssembly SIMD ternary transformer engine) measured in local Node and local workerd. Nothing here was timed on Cloudflare's network.",
+  "source": {
+    "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
+    "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
+    "commit": "e7686f9",
+    "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
+    "wasm_bytes": 30957,
+    "wasm_imports": 0,
+    "wasm_sha256": "e7bd334e1118bb8c0f569519b860a720626df0094014cb73fd11f13323952860"
+  },
+  "track_a_matvec_2048": {
+    "apple_m4_node": {
+      "source_file": "track-a/receipts/apple-m4-node.json",
+      "host": {
+        "cpu": "Apple M4",
+        "arch": "arm64",
+        "platform": "darwin",
+        "cores": 10,
+        "node": "v25.2.1",
+        "v8": "14.1.146.11-node.14",
+        "loadavg": [
+          4.66162109375,
+          4.1552734375,
+          3.92724609375
+        ]
+      },
+      "fp32": {
+        "kernel": "g_f32_r4",
+        "gmac_s": 44.9
+      },
+      "t2": {
+        "kernel": "g_t2",
+        "gmac_s": 165
+      },
+      "tl1": {
+        "kernel": "g_tl1_r2",
+        "gmac_s": 95.8
+      },
+      "int4": {
+        "kernel": "g_i4",
+        "gmac_s": 166
+      },
+      "ternary_vs_fp32_x": 3.7
+    },
+    "epyc_node": {
+      "source_file": "track-a/receipts/epyc-9684x-node.json",
+      "host": {
+        "cpu": "AMD EPYC 9684X 96-Core Processor",
+        "arch": "x64",
+        "platform": "linux",
+        "cores": 4,
+        "node": "v22.23.4",
+        "v8": "12.4.254.21-node.57",
+        "loadavg": [
+          0.77,
+          0.34,
+          0.19
+        ]
+      },
+      "fp32": {
+        "kernel": "g_f32",
+        "gmac_s": 19.5
+      },
+      "t2": {
+        "kernel": "g_t2",
+        "gmac_s": 32.7
+      },
+      "tl1": {
+        "kernel": "g_tl1_r2",
+        "gmac_s": 37.3
+      },
+      "int4": {
+        "kernel": "g_i4",
+        "gmac_s": 32.2
+      },
+      "ternary_vs_fp32_x": 1.9
+    },
+    "epyc_workerd": {
+      "source_file": "track-a/receipts/epyc-9684x-workerd.json",
+      "host": {
+        "cpu": "AMD EPYC 9684X 96-Core Processor",
+        "arch": "x64",
+        "platform": "linux",
+        "runtime": "workerd 2026-12-27 (local binary, not the Cloudflare network)",
+        "v8": "16.1.169.4"
+      },
+      "fp32": {
+        "kernel": "g_f32",
+        "gmac_s": 18
+      },
+      "t2": {
+        "kernel": "g_t2",
+        "gmac_s": 33.3
+      },
+      "tl1": {
+        "kernel": "g_tl1",
+        "gmac_s": 45.2
+      },
+      "int4": {
+        "kernel": "g_i4",
+        "gmac_s": 33
+      },
+      "ternary_vs_fp32_x": 2.5
+    }
+  },
+  "track_b_transformers": [
+    {
+      "id": "bitnet-2b4t-m4-tl1",
+      "model": "microsoft/bitnet-b1.58-2B-4T",
+      "quant": "TQ2_0",
+      "backend": "TL1",
+      "runtime": "Apple M4 (Node v25.2.1, 1T)",
+      "peak_wasm_mem_mib": 1167.6,
+      "load_and_repack_ms": 1323.4,
+      "prefill_tok_per_s": 27.49,
+      "decode_tok_per_s": 10.18,
+      "generated_text": "The capital of France is Paris.<|eot_id|>",
+      "receipt_wasm_sha256": "b98a05ee1b32bb26131fe73a6014024bda0da45c387d68ce3e294edcf556af3d",
+      "source_file": "receipts/track-b-2b4t-apple-m4-node.json"
+    },
+    {
+      "id": "bitnet-2b4t-m4-t2",
+      "model": "microsoft/bitnet-b1.58-2B-4T",
+      "quant": "TQ2_0",
+      "backend": "T2",
+      "runtime": "Apple M4 (Node v25.2.1, 1T)",
+      "peak_wasm_mem_mib": 1167.6,
+      "load_and_repack_ms": 466.7,
+      "prefill_tok_per_s": 33.02,
+      "decode_tok_per_s": 10.25,
+      "generated_text": "The capital of France is Paris.<|eot_id|>",
+      "receipt_wasm_sha256": "b98a05ee1b32bb26131fe73a6014024bda0da45c387d68ce3e294edcf556af3d",
+      "source_file": "receipts/track-b-2b4t-apple-m4-t2-node.json"
+    },
+    {
+      "id": "bitnet-2b4t-epyc-tl1",
+      "model": "microsoft/bitnet-b1.58-2B-4T",
+      "quant": "TQ2_0",
+      "backend": "TL1",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (Node v22.23.4, 1T)",
+      "peak_wasm_mem_mib": 1167.6,
+      "load_and_repack_ms": 3090,
+      "prefill_tok_per_s": 11.88,
+      "decode_tok_per_s": 5.89,
+      "generated_text": "The capital of France is Paris.<|eot_id|>",
+      "receipt_wasm_sha256": "b98a05ee1b32bb26131fe73a6014024bda0da45c387d68ce3e294edcf556af3d",
+      "source_file": "receipts/track-b-2b4t-epyc-node.json"
+    },
+    {
+      "id": "tiny-bitnet-m4-node",
+      "model": "TinyBitNet (4L, d=256, 843,916 B)",
+      "backend": "TL1",
+      "runtime": "Apple M4 (Node v25.2.1, 1T)",
+      "peak_wasm_mem_mib": 3,
+      "cold_start_ms": 7.01,
+      "decode_tok_per_s": 14541.6,
+      "speedup_vs_wasm_fp32": 41.5,
+      "pytorch_token_parity": "71/71",
+      "source_file": "receipts/track-b-tiny-apple-m4-node.json"
+    },
+    {
+      "id": "tiny-bitnet-epyc-node",
+      "model": "TinyBitNet (4L, d=256, 843,916 B)",
+      "backend": "TL1",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (Node v22.23.4, 1T)",
+      "peak_wasm_mem_mib": 3,
+      "cold_start_ms": 12.44,
+      "decode_tok_per_s": 6203.1,
+      "speedup_vs_wasm_fp32": 47.3,
+      "pytorch_token_parity": "71/71",
+      "source_file": "receipts/track-b-tiny-epyc-node.json"
+    },
+    {
+      "id": "tiny-bitnet-epyc-workerd",
+      "model": "TinyBitNet (4L, d=256, 843,916 B)",
+      "backend": "TL1",
+      "runtime": "AMD EPYC 9684X (local workerd, 1T)",
+      "peak_wasm_mem_mib": 3,
+      "cold_start_ms": 126,
+      "decode_tok_per_s": 5960.8,
+      "pytorch_token_parity": "71/71",
+      "source_file": "receipts/track-b-tiny-epyc-workerd.json"
+    }
+  ],
+  "sha256": "7116683f1c56e24f6a96e0973fe5bc1c2ef82be3bf50759c65176fec8bf49c8a"
+}
