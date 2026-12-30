@@ -203,7 +203,7 @@ footer p{color:var(--mut);margin-top:.5rem;font-size:.9375rem}
 
 .lp-page{padding:clamp(2rem,5vw,4.5rem) var(--pad) clamp(4rem,8vw,7rem)}
 .lp-hero{max-width:52rem;padding-bottom:clamp(2.5rem,5vw,4rem);border-bottom:1px solid var(--line)}
-.lp-title{font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,4.5vw,3.4rem);line-height:1.12;letter-spacing:-.025em;max-width:22ch;margin:0}
+.lp-title{font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,4.2vw,3.25rem);line-height:1.12;letter-spacing:-.025em;max-width:26ch;margin:0 !important;padding:0}
 .lp-actions{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;margin-top:1.25rem}
 .lp-actions .link{min-height:44px;display:inline-flex;align-items:center}
 .lp-footnote{color:var(--mut);font-size:.9375rem;max-width:64ch;margin-top:1rem}
