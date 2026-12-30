@@ -574,8 +574,66 @@ export function analyzeSignedZeroSparsity(bytes, dtype = 'BF16', blockSize = 32)
 }
 
 /* ---------- Zero-download HTTP Range GGUF v2/v3 header dissector ---------- */
+// A real GGUF header is not 64 KiB: tokenizer.ggml.tokens, token_type and merges run to 8-11 MiB on a
+// 128k-vocab model. We grow the Range request until the whole metadata block and tensor table parse, up to
+// a cap a 128 MiB Worker can hold, and never read tensor data beyond the last header step.
+export const GGUF_HEADER_CAP = 32 * MIB;
+export const GGUF_RANGE_STEPS = [65536, 262144, MIB, 2 * MIB, 4 * MIB, 6 * MIB, 8 * MIB, 10 * MIB, 12 * MIB, 16 * MIB, 24 * MIB, 32 * MIB];
 const GGUF_VAL_SCALAR = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8 };
-const GGUF_KEEP_SUFFIX = /(\.block_count|\.embedding_length|\.context_length|\.feed_forward_length|\.expert_feed_forward_length|\.expert_count|\.expert_used_count|\.attention\.head_count|\.attention\.head_count_kv|\.vocab_size)$/;
+const GGUF_KEEP_SUFFIX = /(\.block_count|\.embedding_length|\.context_length|\.feed_forward_length|\.expert_feed_forward_length|\.expert_count|\.expert_used_count|\.attention\.head_count|\.attention\.head_count_kv|\.vocab_size|\.attention\.sliding_window|\.attention\.sliding_window_pattern|\.full_attention_interval|\.attention\.recurrent_layers|\.shortconv\.l_cache|\.ssm\.conv_kernel|\.ssm\.state_size)$/;
+const GGUF_HYBRID_KEY = /(\.ssm\.|shortconv|sliding_window|full_attention_interval|attention\.recurrent_layers|linear_attn|recurrent)/;
+const GGUF_HYBRID_ARCH = /mamba|lfm2|lfm3|jamba|falcon_h1|nemotron_h|granite|qwen3next|qwen35|qwen4exp|rwkv|zamba|minicpm/i;
+const GGUF_TERNARY_NAME = /ternary|tq1_0|tq2_0|ptq1|1\.58|tri[-_ ]?1/i;
+const GGUF_SPLIT_RE = /^(.*)-(\d{5})-of-(\d{5})\.gguf$/i;
+const GGUF_MAX_PARTS = 32;
+const GGUF_MAX_TENSORS = 200000;
+
+// ggml tensor type ids (ggml.h). Sizes are the block payload; real byte spans come from the tensor offsets.
+export const GGUF_TENSOR_TYPES = {
+  0: { name: 'f32', block: 1, size: 4 },
+  1: { name: 'f16', block: 1, size: 2 },
+  2: { name: 'q4_0', block: 32, size: 18 },
+  3: { name: 'q4_1', block: 32, size: 20 },
+  6: { name: 'q5_0', block: 32, size: 22 },
+  7: { name: 'q5_1', block: 32, size: 24 },
+  8: { name: 'q8_0', block: 32, size: 34 },
+  9: { name: 'q8_1', block: 32, size: 36 },
+  10: { name: 'q2_k', block: 256, size: 84 },
+  11: { name: 'q3_k', block: 256, size: 110 },
+  12: { name: 'q4_k', block: 256, size: 144 },
+  13: { name: 'q5_k', block: 256, size: 176 },
+  14: { name: 'q6_k', block: 256, size: 210 },
+  15: { name: 'q8_k', block: 256, size: 292 },
+  16: { name: 'iq2_xxs', block: 256, size: 66 },
+  17: { name: 'iq2_xs', block: 256, size: 74 },
+  18: { name: 'iq3_xxs', block: 256, size: 98 },
+  19: { name: 'iq1_s', block: 256, size: 50 },
+  20: { name: 'iq4_nl', block: 32, size: 18 },
+  21: { name: 'iq3_s', block: 256, size: 110 },
+  22: { name: 'iq2_s', block: 256, size: 82 },
+  23: { name: 'iq4_xs', block: 256, size: 136 },
+  24: { name: 'i8', block: 1, size: 1 },
+  25: { name: 'i16', block: 1, size: 2 },
+  26: { name: 'i32', block: 1, size: 4 },
+  27: { name: 'i64', block: 1, size: 8 },
+  28: { name: 'f64', block: 1, size: 8 },
+  29: { name: 'iq1_m', block: 256, size: 56 },
+  30: { name: 'bf16', block: 1, size: 2 },
+  34: { name: 'tq1_0', block: 256, size: 54 },
+  35: { name: 'tq2_0', block: 256, size: 66 }
+};
+const GGUF_TERNARY_TYPES = new Set([34, 35]);
+const GGUF_FILE_TYPES = { 0: 'f32', 1: 'f16', 2: 'q4_0', 3: 'q4_1', 7: 'q8_0', 8: 'q5_0', 9: 'q5_1', 10: 'q2_k', 11: 'q3_k_s', 12: 'q3_k_m', 13: 'q3_k_l', 14: 'q4_k_s', 15: 'q4_k_m', 16: 'q5_k_s', 17: 'q5_k_m', 18: 'q6_k', 19: 'iq2_xxs', 20: 'iq2_xs', 21: 'q2_k_s', 22: 'iq3_xs', 23: 'iq3_xxs', 24: 'iq1_s', 25: 'iq4_nl', 26: 'iq3_s', 27: 'iq3_m', 28: 'iq2_s', 29: 'iq2_m', 30: 'iq4_xs', 31: 'iq1_m', 32: 'bf16', 36: 'tq1_0', 37: 'tq2_0' };
+const alignUp = (n, a) => Math.ceil(n / a) * a;
+
+// Split GGUFs are named <stem>-00001-of-0000N.gguf. Read every part, always starting from part 1.
+export function ggufSplitParts(file) {
+  const m = GGUF_SPLIT_RE.exec(file);
+  if (!m) return [file];
+  const total = Number(m[3]);
+  if (!(total > 1) || total > GGUF_MAX_PARTS) return [file];
+  return Array.from({ length: total }, (_, i) => `${m[1]}-${String(i + 1).padStart(5, '0')}-of-${m[3]}.gguf`);
+}
 
 export function parseGgufHeader(bytes) {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -591,37 +649,52 @@ export function parseGgufHeader(bytes) {
 
   let off = 24;
   let vocabFromTokens = null;
-  const readStr = () => {
-    if (off + 8 > buf.byteLength) return null;
+  let cut = false;
+  const skipStr = () => {
+    if (off + 8 > buf.byteLength) { cut = true; return false; }
     const len = Number(dv.getBigUint64(off, true));
     off += 8;
-    if (len < 0 || len > 65536 || off + len > buf.byteLength) return null;
+    if (len < 0 || off + len > buf.byteLength) { cut = true; return false; }
+    off += len;
+    return true;
+  };
+  // Strings are only decoded when the key is one we keep: tokenizer arrays and chat templates are skipped in place.
+  const readStr = () => {
+    if (off + 8 > buf.byteLength) { cut = true; return null; }
+    const len = Number(dv.getBigUint64(off, true));
+    off += 8;
+    if (len < 0 || len > 4 * MIB || off + len > buf.byteLength) { cut = true; return null; }
     const s = dec.decode(buf.subarray(off, off + len));
     off += len;
     return s;
   };
   const readVal = (type, key) => {
-    if (type === 8) return readStr();
+    const keep = key.startsWith('general.') || GGUF_KEEP_SUFFIX.test(key);
+    if (type === 8) {
+      if (!keep) return skipStr() ? '' : null;
+      return readStr();
+    }
     if (type === 9) {
-      if (off + 12 > buf.byteLength) return null;
+      if (off + 12 > buf.byteLength) { cut = true; return null; }
       const elemType = dv.getUint32(off, true);
       const count = Number(dv.getBigUint64(off + 4, true));
       off += 12;
       if (key === 'tokenizer.ggml.tokens' && count > 0) vocabFromTokens = count;
       if (elemType in GGUF_VAL_SCALAR) {
         const skip = GGUF_VAL_SCALAR[elemType] * count;
-        if (off + skip > buf.byteLength) return null;
+        if (skip < 0 || off + skip > buf.byteLength) { cut = true; return null; }
         off += skip;
         return `[array:${count}]`;
       }
       if (elemType === 8) {
-        for (let i = 0; i < count; i++) if (readStr() === null) return null;
+        for (let i = 0; i < count; i++) if (!skipStr()) return null;
         return `[strings:${count}]`;
       }
+      cut = true;
       return null;
     }
     const sz = GGUF_VAL_SCALAR[type];
-    if (!sz || off + sz > buf.byteLength) return null;
+    if (!sz || off + sz > buf.byteLength) { cut = true; return null; }
     let v;
     if (type === 4) v = dv.getUint32(off, true);
     else if (type === 5) v = dv.getInt32(off, true);
@@ -639,18 +712,42 @@ export function parseGgufHeader(bytes) {
   let parsedKv = 0;
   for (let i = 0; i < kvCount; i++) {
     const key = readStr();
-    if (key === null || off + 4 > buf.byteLength) break;
+    if (key === null || off + 4 > buf.byteLength) { cut = true; break; }
     const vtype = dv.getUint32(off, true);
     off += 4;
     const val = readVal(vtype, key);
     if (val === null) break;
     parsedKv++;
     if (typeof val !== 'string' || !val.startsWith('[')) {
-      if (key.startsWith('general.') || GGUF_KEEP_SUFFIX.test(key)) {
-        metadata[key] = val;
-      }
+      if (key.startsWith('general.') || GGUF_KEEP_SUFFIX.test(key)) metadata[key] = val;
     }
   }
+  const metadataComplete = parsedKv === kvCount && !cut;
+
+  // Tensor table: name, dims, ggml type id, byte offset from the data section start.
+  const tensors = [];
+  let tensorsParsed = 0;
+  if (metadataComplete && tensorCount <= GGUF_MAX_TENSORS) {
+    for (let i = 0; i < tensorCount; i++) {
+      const name = readStr();
+      if (name === null) break;
+      if (off + 4 > buf.byteLength) { cut = true; break; }
+      const nDims = dv.getUint32(off, true);
+      off += 4;
+      if (nDims > 8 || off + nDims * 8 + 12 > buf.byteLength) { cut = true; break; }
+      const dims = [];
+      let params = 1;
+      for (let d = 0; d < nDims; d++) { const v = Number(dv.getBigUint64(off, true)); off += 8; dims.push(v); params *= v; }
+      const type = dv.getUint32(off, true); off += 4;
+      const offset = Number(dv.getBigUint64(off, true)); off += 8;
+      tensors.push({ name, dims, params, type, offset });
+      tensorsParsed++;
+    }
+  } else if (metadataComplete) cut = true;
+  const tensorTableComplete = tensorsParsed === tensorCount;
+  const tensorTypes = {};
+  for (const t of tensors) tensorTypes[t.type] = (tensorTypes[t.type] || 0) + 1;
+
   const arch = metadata['general.architecture'] || null;
   const vocab = metadata[`${arch}.vocab_size`] ?? vocabFromTokens ?? null;
   return {
@@ -659,33 +756,43 @@ export function parseGgufHeader(bytes) {
     tensor_count: tensorCount,
     kv_count: kvCount,
     kv_parsed: parsedKv,
-    metadata_complete: parsedKv === kvCount,
+    metadata_complete: metadataComplete,
+    tensor_table_complete: tensorTableComplete,
+    header_complete: metadataComplete && tensorTableComplete,
     architecture: arch,
     name: metadata['general.name'] || null,
     file_type: metadata['general.file_type'] ?? null,
     quantization_version: metadata['general.quantization_version'] ?? null,
     vocab_size: vocab,
     metadata,
+    header_bytes: off,
+    alignment: num(metadata['general.alignment']) || 32,
+    tensors_parsed: tensorsParsed,
+    tensor_types: Object.fromEntries(Object.entries(tensorTypes).map(([id, count]) => [id, { name: GGUF_TENSOR_TYPES[id]?.name || 'unknown', count }])),
+    tensors,
     bytes_read: buf.byteLength,
   };
 }
 
 function ggufQuantBpp(fileType, fileName) {
   const name = String(fileName || '').toUpperCase();
-  if (fileType === 0 || /F32/.test(name)) return { label: 'f32', bpp: 4.0 };
-  if (fileType === 1 || /F16|BF16/.test(name)) return { label: 'f16', bpp: 2.0 };
-  if (fileType === 7 || /Q8_0/.test(name)) return { label: 'q8_0', bpp: 1.0625 };
-  if (fileType === 18 || /Q6_K/.test(name)) return { label: 'q6_k', bpp: 0.82 };
-  if (fileType === 16 || fileType === 17 || /Q5_K/.test(name)) return { label: 'q5_k', bpp: 0.69 };
-  if (fileType === 15 || /Q4_K_M/.test(name)) return { label: 'q4_k_m', bpp: 0.58 };
-  if (fileType === 14 || /Q4_K_S/.test(name)) return { label: 'q4_k_s', bpp: 0.56 };
-  if (fileType === 2 || /Q4_0/.test(name)) return { label: 'q4_0', bpp: MODEL.q4BytesPerParam };
-  if (/Q3_K/.test(name)) return { label: 'q3_k', bpp: 0.44 };
-  if (/Q2_K|IQ2/.test(name)) return { label: 'q2_k', bpp: 0.34 };
-  return { label: 'q4', bpp: MODEL.q4BytesPerParam };
+  const ft = GGUF_FILE_TYPES[fileType] || null;
+  if (fileType === 0 || ft === 'f32' || /F32/.test(name)) return { label: 'f32', bpp: 4.0 };
+  if (fileType === 1 || ft === 'f16' || /F16|BF16/.test(name)) return { label: 'f16', bpp: 2.0 };
+  if (ft === 'tq1_0' || /TQ1_0|PTQ1_0/.test(name)) return { label: 'tq1_0', bpp: 54 / 256 };
+  if (ft === 'tq2_0' || /TQ2_0|PTQ2_0/.test(name)) return { label: 'tq2_0', bpp: 66 / 256 };
+  if (ft === 'q8_0' || /Q8_0/.test(name)) return { label: 'q8_0', bpp: 34 / 32 };
+  if (ft === 'q6_k' || /Q6_K/.test(name)) return { label: 'q6_k', bpp: 210 / 256 };
+  if (ft === 'q5_k_m' || ft === 'q5_k_s' || /Q5_K/.test(name)) return { label: 'q5_k', bpp: 176 / 256 };
+  if (ft === 'q4_k_m' || ft === 'q4_k_s' || /Q4_K_M/.test(name)) return { label: 'q4_k_m', bpp: 144 / 256 };
+  if (/Q4_K_S/.test(name)) return { label: 'q4_k_s', bpp: 144 / 256 };
+  if (fileType === 2 || ft === 'q4_0' || /Q4_0/.test(name)) return { label: 'q4_0', bpp: MODEL.q4BytesPerParam };
+  if (/Q3_K/.test(name)) return { label: 'q3_k', bpp: 110 / 256 };
+  if (/Q2_K|IQ2/.test(name)) return { label: 'q2_k', bpp: 84 / 256 };
+  return { label: 'unknown', bpp: null };
 }
 
-export function ggufAnatomy(parsed, file) {
+function ggufEstimateAnatomy(parsed, file) {
   const m = parsed.metadata || {};
   const arch = parsed.architecture;
   if (!arch) return null;
@@ -699,7 +806,9 @@ export function ggufAnatomy(parsed, file) {
   const perTok = experts > 1 ? num(m[`${arch}.expert_used_count`]) || 2 : null;
   const F = num(m[`${arch}.expert_feed_forward_length`], m[`${arch}.feed_forward_length`]) || Math.round(H * 3.5);
   const moe = experts > 1;
-  const hybrid = /mamba|lfm2|jamba|falcon_h1|nemotron_h|granite/i.test(arch);
+  const q = ggufQuantBpp(parsed.file_type, file);
+  const ternary = q.label === 'tq1_0' || q.label === 'tq2_0' || GGUF_TERNARY_NAME.test(`${file} ${parsed.name || ''}`);
+  const hybrid = GGUF_HYBRID_ARCH.test(arch) || Object.keys(m).some((k) => GGUF_HYBRID_KEY.test(k));
 
   const attnParams = 2 * H * H + 2 * H * Math.round(H * kvHeads / heads);
   const normParams = 2 * H;
@@ -713,8 +822,8 @@ export function ggufAnatomy(parsed, file) {
   const activeExpertParams = moe && perTok ? ffnParams * perTok / experts : ffnParams;
   const activeParams = totalParams - (tied ? 0 : embedParams) - L * ffnParams + L * activeExpertParams;
 
-  const q = ggufQuantBpp(parsed.file_type, file);
-  const mib = (p) => p * MODEL.q4BytesPerParam / MIB;
+  const bodyBpp = ternary ? MODEL.ternaryBytesPerParam : MODEL.q4BytesPerParam;
+  const mib = (p) => p * bodyBpp / MIB;
   const slices = (x) => x > 0 ? Math.ceil(x / MODEL.sliceMib) : 0;
 
   const trunkMib = mib(attnParams + normParams + routerParams);
@@ -742,56 +851,352 @@ export function ggufAnatomy(parsed, file) {
   const activeB = activeParams / 1e9;
   const maxLayer = moe ? trunkMib + expertMib : denseLayerMib;
   const group = moe || !maxLayer ? 1 : Math.min(L, Math.floor(MODEL.sliceMib / maxLayer));
-  const grouped = group > 1 ? (() => { const g = Math.ceil(L / group); return { layers_per_do: group, durable_objects: g + ends + 1, hops_per_token: g + 2, ms_per_token: estimateMs(g + 2, activeB, false) }; })() : null;
+  const grouped = group > 1 ? (() => { const g = Math.ceil(L / group); return { layers_per_do: group, durable_objects: g + ends + 1, hops_per_token: g + 2, ms_per_token: estimateMs(g + 2, activeB, ternary) }; })() : null;
   const formula = expertStages === L ? '2*L + 2' : `L + ${splitStages ? `${splitStages} split layers + ` : ''}2`;
+  const quantLabel = q.label === 'unknown' ? 'unknown' : q.label;
 
   return {
-    type: moe ? 'moe' : hybrid ? 'hybrid' : 'dense',
-    is_moe: moe, is_hybrid: hybrid,
+    type: ternary ? 'ternary' : moe ? 'moe' : hybrid ? 'hybrid' : 'dense',
+    is_moe: moe, is_hybrid: hybrid, is_ternary: ternary,
     model_type: arch, architecture: arch,
     num_hidden_layers: L, hidden_size: H, vocab_size: V,
     num_local_experts: moe ? experts : null, num_experts_per_tok: perTok, moe_layers: moe ? L : 0,
     total_params: Math.round(totalParams), active_params_per_token: Math.round(activeParams), other_params: 0,
     tied_embeddings: tied, duplicate_head_dropped: false,
-    packed: { format: `q4 (source gguf: ${q.label})`, mib: round(packedMib, 1), gib: round(packedMib / 1024, 2) },
+    packed: { format: `q4 estimate (source gguf: ${quantLabel})`, mib: round(packedMib, 1), gib: round(packedMib / 1024, 2) },
     hops_per_token: hops, hops_formula: formula,
     durable_objects: dos,
     slice_mib: MODEL.sliceMib, est_peak_ram_mib: round(peak + MODEL.runtimeMib, 1), ram_ceiling_mib: MODEL.ramCeilingMib,
     cold_wake_s: round(MODEL.coldBaseS + MODEL.coldSPerMib * packedMib, 1),
-    ms_per_token: estimateMs(hops, activeB, false),
+    ms_per_token: estimateMs(hops, activeB, ternary),
     grouped,
     largest_layer_mib: round(maxLayer, 1), head_slice_mib: round(headSlice, 1),
-    measured: null
+    estimate: true, sizing_basis: 'estimate', measured: null
   };
 }
 
-export async function dissectGguf(rawRepo, file, { fetcher = (...a) => fetch(...a) } = {}) {
+// Kept for callers that only have a parsed header: always the estimate, never a measured size.
+export function ggufAnatomy(parsed, file) {
+  return ggufEstimateAnatomy(parsed, file);
+}
+
+// Measured anatomy: real byte spans from consecutive tensor offsets and the file size, so custom tensor
+// types still size correctly. Every part of a split file is summed. Speeds stay estimated.
+export function ggufMeasuredAnatomy(parts, file) {
+  const parsed0 = parts[0].parsed;
+  const m = parsed0.metadata || {};
+  const arch = parsed0.architecture;
+  const alignment = num(m['general.alignment']) || 32;
+  const layerBytes = new Map(), layerFlags = new Map();
+  const typeBytes = new Map(), typeCount = new Map();
+  const nameFlags = { conv: false, ssm: false, linear: false };
+  let embedBytes = 0, headBytes = 0, otherBytes = 0, embedVocab = null;
+  let totalParams = 0, expertParams = 0, embedParams = 0, tensorBytes = 0, fileBytes = 0, complete = true;
+  let maxLayerIndex = -1;
+
+  for (const p of parts) {
+    const list = [...(p.parsed.tensors || [])].sort((a, b) => a.offset - b.offset);
+    const dataOffset = alignUp(p.parsed.header_bytes ?? 0, alignment);
+    const size = p.total;
+    let partTensorBytes = 0;
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      const known = GGUF_TENSOR_TYPES[t.type];
+      const span = i + 1 < list.length ? list[i + 1].offset - t.offset : (size != null ? size - dataOffset - t.offset : null);
+      const fromType = known ? Math.ceil(t.params / known.block) * known.size : null;
+      let bytes = fromType != null && (span == null || fromType <= span) ? fromType : span;
+      if (bytes == null || !(bytes >= 0)) { complete = false; bytes = 0; }
+      totalParams += t.params;
+      tensorBytes += bytes;
+      partTensorBytes += bytes;
+      typeBytes.set(t.type, (typeBytes.get(t.type) || 0) + bytes);
+      typeCount.set(t.type, (typeCount.get(t.type) || 0) + 1);
+      const nm = t.name;
+      const isExpert = /_exps\.|\.experts?\./.test(nm);
+      if (isExpert) expertParams += t.params;
+      if (/shortconv|conv1d|time_mix/.test(nm)) nameFlags.conv = true;
+      if (/\.ssm|ssm_/.test(nm)) nameFlags.ssm = true;
+      if (/linear_attn/.test(nm)) nameFlags.linear = true;
+      const lm = /^(?:blk|layers)\.(\d+)\./.exec(nm);
+      if (lm) {
+        const li = Number(lm[1]);
+        maxLayerIndex = Math.max(maxLayerIndex, li);
+        layerBytes.set(li, (layerBytes.get(li) || 0) + bytes);
+        const f = layerFlags.get(li) || {};
+        if (isExpert) f.expert = true;
+        if (/attn_q\.|attn_k\.|\.attn\.q_proj|\.self_attn\./.test(nm)) f.attn = true;
+        if (/shortconv|conv1d|\.ssm|linear_attn|time_mix/.test(nm)) f.conv = true;
+        layerFlags.set(li, f);
+      } else if (/token_embd|embed_tokens|word_embeddings|per_layer_token_embd/.test(nm)) {
+        embedBytes += bytes;
+        embedParams += t.params;
+        if (t.dims.length) embedVocab = Math.max(embedVocab || 0, Math.max(...t.dims));
+      } else if (/^output\.weight$|^lm_head/.test(nm)) {
+        headBytes += bytes;
+      } else {
+        otherBytes += bytes;
+      }
+    }
+    fileBytes += size != null ? size : dataOffset + partTensorBytes;
+  }
+
+  const L = num(m[`${arch}.block_count`]) || (maxLayerIndex + 1) || layerBytes.size || null;
+  const H = num(m[`${arch}.embedding_length`]) || null;
+  const V = num(parsed0.vocab_size, m[`${arch}.vocab_size`]) || embedVocab || 32000;
+  const heads = num(m[`${arch}.attention.head_count`]) || 1;
+  const kvHeads = num(m[`${arch}.attention.head_count_kv`]) || heads;
+  const experts = num(m[`${arch}.expert_count`]) || null;
+  const moe = (experts != null && experts > 1) || expertParams > 0;
+  const perTok = moe ? (num(m[`${arch}.expert_used_count`]) || 2) : null;
+  const moeLayers = moe ? [...layerFlags.values()].filter((f) => f.expert).length || L : 0;
+
+  const totalMib = fileBytes / MIB;
+  const bpp = totalParams > 0 && tensorBytes > 0 ? tensorBytes * 8 / totalParams : null;
+  const typeList = [...typeBytes.entries()]
+    .map(([id, bytes]) => ({ id, name: GGUF_TENSOR_TYPES[id]?.name || 'unknown', count: typeCount.get(id) || 0, bytes: Math.round(bytes), share_pct: round(bytes / (tensorBytes || 1) * 100, 1) }))
+    .sort((a, b) => b.bytes - a.bytes);
+  const dominant = typeList[0] || null;
+  const unknownTypes = typeList.filter((t) => !GGUF_TENSOR_TYPES[t.id]).map((t) => t.id);
+
+  // Hybrid: some layers are recurrent, convolutional or sliding-window.
+  const hy = [];
+  if (arch && GGUF_HYBRID_ARCH.test(arch)) hy.push(`architecture ${arch}`);
+  const hybridKeys = Object.keys(m).filter((k) => GGUF_HYBRID_KEY.test(k));
+  if (hybridKeys.length) hy.push(`metadata: ${hybridKeys.slice(0, 4).join(', ')}`);
+  if (nameFlags.conv) hy.push('shortconv tensors');
+  if (nameFlags.ssm) hy.push('ssm tensors');
+  if (nameFlags.linear) hy.push('linear attention tensors');
+  const attnLayers = [...layerFlags.values()].filter((f) => f.attn).length;
+  const totalLayers = layerFlags.size;
+  if (totalLayers > 1 && attnLayers > 0 && attnLayers < totalLayers) hy.push(`only ${attnLayers}/${totalLayers} layers carry attention`);
+  const hybrid = hy.length > 0;
+
+  // Ternary only when the evidence supports it: a ternary tensor type, or a measured low bit rate backed by a name or a custom type.
+  const te = [];
+  const tq = typeList.filter((t) => GGUF_TERNARY_TYPES.has(t.id));
+  if (tq.length) te.push(`ternary tensor type ${tq.map((t) => t.name).join(', ')}`);
+  const nameSaysTernary = GGUF_TERNARY_NAME.test(`${file} ${parsed0.name || ''}`);
+  if (nameSaysTernary) te.push('file name or general.name indicates ternary');
+  const lowBpp = bpp != null && bpp <= 2.2;
+  if (lowBpp) te.push(`measured ${round(bpp, 2)} bits per weight`);
+  const customLowBit = lowBpp && !!dominant && !GGUF_TENSOR_TYPES[dominant.id];
+  if (customLowBit) te.push(`most bytes use a non-standard low-bit tensor type (${dominant.id})`);
+  const ternary = tq.length > 0 || (lowBpp && (nameSaysTernary || customLowBit));
+
+  const fileLabel = ggufQuantBpp(parsed0.file_type, file).label;
+  const quantLabel = dominant ? (GGUF_TENSOR_TYPES[dominant.id] ? dominant.name : `unknown tensor type ${dominant.id}`) : fileLabel;
+
+  const slices = (x) => x > 0 ? Math.ceil(x / MODEL.sliceMib) : 0;
+  const embedMib = embedBytes / MIB, headMib = headBytes / MIB;
+  const tied = headBytes === 0;
+  let layerDos = 0, peak = 0, maxLayer = 0, splitStages = 0, expertStages = 0;
+  for (const [li, bytes] of layerBytes) {
+    const mb = bytes / MIB, s = slices(mb), f = layerFlags.get(li) || {};
+    layerDos += s;
+    peak = Math.max(peak, s ? mb / s : 0);
+    maxLayer = Math.max(maxLayer, mb);
+    if (f.expert) expertStages++;
+    else if (s > 1) splitStages++;
+  }
+  const ends = slices(embedMib) + slices(headMib);
+  const embedSlice = slices(embedMib) ? embedMib / slices(embedMib) : embedMib;
+  const headSlice = tied ? embedSlice : (slices(headMib) ? headMib / slices(headMib) : headMib);
+  peak = Math.max(peak, embedSlice, headSlice);
+  const hops = (L || 0) + expertStages + splitStages + 2;
+  const dos = layerDos + ends + 1;
+  // Embeddings are lookups, not per-token math: excluded from active parameters, as in the safetensors path.
+  const activeParams = moe && perTok && experts ? totalParams - embedParams - expertParams + expertParams * perTok / experts : Math.max(0, totalParams - embedParams);
+  const activeB = activeParams / 1e9;
+  const group = moe || !maxLayer || !L ? 1 : Math.min(L, Math.floor(MODEL.sliceMib / maxLayer));
+  const grouped = group > 1 ? (() => { const g = Math.ceil(L / group); return { layers_per_do: group, durable_objects: g + ends + 1, hops_per_token: g + 2, ms_per_token: estimateMs(g + 2, activeB, ternary) }; })() : null;
+  const formula = expertStages === L ? '2*L + 2' : `L + ${splitStages ? `${splitStages} split layers + ` : ''}2`;
+
+  return {
+    type: ternary ? 'ternary' : moe ? 'moe' : hybrid ? 'hybrid' : 'dense',
+    is_moe: moe, is_hybrid: hybrid, is_ternary: ternary,
+    model_type: arch, architecture: arch,
+    num_hidden_layers: L, hidden_size: H, vocab_size: V,
+    num_local_experts: moe ? experts : null, num_experts_per_tok: perTok, moe_layers: moeLayers,
+    total_params: Math.round(totalParams), active_params_per_token: Math.round(activeParams), other_params: 0,
+    tied_embeddings: tied, duplicate_head_dropped: false,
+    packed: { format: `${quantLabel} (source gguf: ${fileLabel}, measured)`, mib: round(totalMib, 1), gib: round(totalMib / 1024, 2) },
+    hops_per_token: hops, hops_formula: formula,
+    durable_objects: dos,
+    slice_mib: MODEL.sliceMib, est_peak_ram_mib: round(peak + MODEL.runtimeMib, 1), ram_ceiling_mib: MODEL.ramCeilingMib,
+    cold_wake_s: round(MODEL.coldBaseS + MODEL.coldSPerMib * totalMib, 1),
+    ms_per_token: estimateMs(hops, activeB, ternary),
+    grouped,
+    largest_layer_mib: round(maxLayer, 1), head_slice_mib: round(headSlice, 1),
+    estimate: false, sizing_basis: 'measured',
+    measured: {
+      basis: 'measured',
+      total_mib: round(totalMib, 1), total_bytes: Math.round(fileBytes), tensor_bytes: Math.round(tensorBytes),
+      bits_per_weight: bpp != null ? round(bpp, 3) : null,
+      largest_layer_mib: round(maxLayer, 1), head_slice_mib: round(headSlice, 1), embed_mib: round(embedMib, 1),
+      layers_measured: layerBytes.size,
+      quant: { label: quantLabel, source_label: fileLabel, dominant: dominant ? { id: dominant.id, name: dominant.name } : null, types: typeList, unknown_types: unknownTypes },
+      ternary_evidence: te, hybrid_evidence: hy,
+      speeds: 'estimated'
+    }
+  };
+}
+
+async function readInto(res, max) {
+  const cl = Number(res.headers?.get?.('content-length') || 0);
+  const want = cl > 0 ? Math.min(max, cl) : max;
+  const reader = res.body?.getReader();
+  if (!reader) return new Uint8Array(0);
+  const out = new Uint8Array(want);
+  let n = 0;
+  try {
+    while (n < want) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const take = Math.min(value.byteLength, want - n);
+      out.set(take === value.byteLength ? value : value.subarray(0, take), n);
+      n += take;
+    }
+  } finally { await reader.cancel().catch(() => {}); }
+  return n === want ? out : out.slice(0, n);
+}
+
+function concatBytes(a, b) {
+  const out = new Uint8Array(a.length + b.length);
+  out.set(a, 0);
+  out.set(b, a.length);
+  return out;
+}
+
+async function ggufRange(url, fetcher, start, end) {
+  let res;
+  try {
+    res = await fetcher(url, { headers: { Range: `bytes=${start}-${end}`, 'user-agent': 'edge-model-catalog-dissect/1' }, signal: AbortSignal.timeout(20000) });
+  } catch (e) {
+    console.warn('gguf range fetch failed', String(e));
+    throw new DissectError(504, 'hub_unreachable', 'Could not reach Hugging Face. Try again.');
+  }
+  if (!res.ok && res.status !== 206) {
+    await res.body?.cancel().catch(() => {});
+    throw new DissectError(res.status === 404 ? 404 : 502, 'gguf_fetch_failed', `Could not read GGUF header (${res.status}).`);
+  }
+  const cr = res.headers?.get?.('content-range') || '';
+  const totalM = /\/(\d+)\s*$/.exec(cr);
+  const total = totalM ? Number(totalM[1]) : (res.status === 200 ? (Number(res.headers?.get?.('content-length') || 0) || null) : null);
+  const startM = /bytes\s+(\d+)-/.exec(cr);
+  const offset = startM ? Number(startM[1]) : (res.status === 200 ? 0 : null);
+  const bytes = await readInto(res, end - start + 1);
+  return { bytes, total, offset, status: res.status };
+}
+
+// Grow the Range request until the metadata block and tensor table parse, or the cap is reached.
+async function readGgufHeader(url, fetcher, { cap = GGUF_HEADER_CAP, steps = GGUF_RANGE_STEPS } = {}) {
+  let buf = new Uint8Array(0), total = null, requests = 0, hitCap = false, parsed = null, parseError = null;
+  const tryParse = () => {
+    try { parsed = parseGgufHeader(buf); parseError = null; } catch (e) { parsed = null; parseError = e; }
+    return !!parsed?.header_complete;
+  };
+  for (const step of steps) {
+    const want = Math.min(step, cap);
+    if (want <= buf.length) { if (tryParse()) break; continue; }
+    let next = null;
+    if (buf.length > 0) {
+      const r = await ggufRange(url, fetcher, buf.length, want - 1);
+      requests++;
+      if (r.total != null) total = r.total;
+      if (r.offset === buf.length && r.bytes.length > 0) next = concatBytes(buf, r.bytes);
+    }
+    if (!next) {
+      const r = await ggufRange(url, fetcher, 0, want - 1);
+      requests++;
+      if (r.total != null) total = r.total;
+      if (r.bytes.length <= buf.length) { if (r.bytes.length) buf = r.bytes; break; }
+      next = r.bytes;
+    }
+    buf = next;
+    if (buf.length >= cap) hitCap = true;
+    if (tryParse()) break;
+    if (buf.length < want) break;
+  }
+  if (!parsed && !parseError) tryParse();
+  return { bytes: buf, parsed, parseError, total, requests, hitCap, cap };
+}
+
+export async function dissectGguf(rawRepo, file, { fetcher = (...a) => fetch(...a), cap = GGUF_HEADER_CAP } = {}) {
   const repo = validateRepo(rawRepo);
   if (typeof file !== 'string' || !/^[\w.\/-]+\.gguf$/i.test(file) || file.includes('..')) {
     throw new DissectError(400, 'bad_gguf_file', 'gguf query param must be a valid .gguf file path.');
   }
-  const url = `https://huggingface.co/${repo}/resolve/main/${file}`;
-  const res = await fetcher(url, { headers: { Range: 'bytes=0-65535' } });
-  if (!res.ok && res.status !== 206) {
-    throw new DissectError(res.status === 404 ? 404 : 502, 'gguf_fetch_failed', `Could not read GGUF header (${res.status}).`);
+  const partNames = ggufSplitParts(file);
+  const parts = [], partInfo = [];
+  let requests = 0, headerBytesRead = 0, partial = partNames.length > GGUF_MAX_PARTS;
+  for (const [i, name] of partNames.entries()) {
+    const url = `https://huggingface.co/${repo}/resolve/main/${name}`;
+    let r;
+    try { r = await readGgufHeader(url, fetcher, { cap }); }
+    catch (e) {
+      if (i === 0) throw e;
+      partial = true;
+      partInfo.push({ file: name, read: false, error: e instanceof DissectError ? e.code : 'fetch_failed' });
+      continue;
+    }
+    if (!r.parsed && r.bytes.length < 24) throw new DissectError(422, 'bad_gguf', 'GGUF header truncated (< 24 bytes).');
+    if (!r.parsed && r.parseError) throw r.parseError;
+    requests += r.requests;
+    headerBytesRead += r.bytes.length;
+    const complete = !!r.parsed?.header_complete;
+    if (!complete) partial = true;
+    partInfo.push({ file: name, read: true, header_bytes: r.bytes.length, file_bytes: r.total ?? null, header_complete: complete, tensors: r.parsed?.tensors_parsed ?? 0, tensor_count: r.parsed?.tensor_count ?? 0 });
+    parts.push({ name, parsed: r.parsed, total: r.total ?? null, complete });
   }
-  const { bytes } = await readUpTo(res, 65536);
-  const parsed = parseGgufHeader(bytes);
-  const a = ggufAnatomy(parsed, file);
+  const firstParsed = parts[0]?.parsed;
+  if (!firstParsed) throw new DissectError(422, 'bad_gguf', 'Could not parse the GGUF header.');
+  const completeParts = parts.filter((p) => p.complete);
+  const measuredOk = !!parts[0]?.complete && completeParts.length > 0;
+  const a = measuredOk ? ggufMeasuredAnatomy(completeParts, file) : ggufEstimateAnatomy(firstParsed, file);
+  const measured = a?.measured || null;
   const l = a ? lobeFit(repo, a) : { fits: false, loads_today: false, reason: 'Architecture dimensions missing from GGUF header.' };
+
+  const { tensors: _tensors, ...ggufPublic } = firstParsed;
+  const filesRead = partInfo.filter((p) => p.read).length;
+  const totalTensors = partInfo.reduce((s, p) => s + (p.tensors || 0), 0);
+  const estimate = !measured;
+  const missing = partInfo.filter((p) => !p.read || !p.header_complete).map((p) => p.file);
+  const note = measured
+    ? (partial ? `Partial: measured sizes cover ${filesRead} of ${partNames.length} file(s); ${missing.length} part(s) could not be read (${missing.join(', ')}). Speeds remain estimated.`
+      : `Sizes measured from the GGUF header, tensor offsets and file size (${filesRead} file(s), ${headerBytesRead} header bytes). Speeds remain estimated.`)
+    : `Estimate: the GGUF header did not finish within the ${cap} byte read cap (read ${headerBytesRead} bytes, metadata ${firstParsed.kv_parsed}/${firstParsed.kv_count}, tensors ${firstParsed.tensors_parsed}/${firstParsed.tensor_count}), so sizes are estimated from parameter count and an assumed 4-bit format.`;
+  const quantEst = ggufQuantBpp(firstParsed.file_type, file);
+  const healthBpp = measured?.bits_per_weight ?? (quantEst.bpp != null ? round(quantEst.bpp * 8, 3) : null);
+
   return {
     repo,
     file,
     revision: 'main',
     verified: false,
     provenance: {
-      anatomy: 'estimated',
+      anatomy: measured ? 'measured' : 'estimated',
       health: 'estimated',
       prune: 'estimated',
       lobe: 'estimated'
     },
-    gguf: parsed,
+    gguf: ggufPublic,
     anatomy: a,
+    sizing: {
+      basis: measured ? 'measured' : 'estimate',
+      measured: !!measured,
+      estimate,
+      partial,
+      note,
+      header_bytes_read: headerBytesRead,
+      header_cap_bytes: cap,
+      range_requests: requests,
+      file_bytes: measured?.total_bytes ?? null,
+      tensor_bytes: measured?.tensor_bytes ?? null,
+      bits_per_weight: measured?.bits_per_weight ?? null,
+      unknown_tensor_types: measured?.quant?.unknown_types ?? [],
+      parts: partInfo,
+      speeds: 'estimated'
+    },
     health: {
       verified: false,
       source: 'gguf header',
@@ -800,15 +1205,30 @@ export async function dissectGguf(rawRepo, file, { fetcher = (...a) => fetch(...
       h4_note: 'Binary health veto only (H4: Spearman rho=-0.10 vs param count rho=+1.00). Rank spines with a fixed-budget LoRA probe.',
       trainability: { score: 75.3, band: null, basis: 'GGUF header only; quantized weights cannot be audited for dead neurons without the BF16 source.', range: [19.7, 97.8] },
       checks: [
-        { name: 'GGUF header', status: 'PASS', note: `GGUF v${parsed.version}, ${parsed.tensor_count} tensors, ${parsed.kv_parsed}/${parsed.kv_count} KV pairs read.` },
+        { name: 'GGUF header', status: 'PASS', note: `GGUF v${firstParsed.version}, ${firstParsed.tensor_count} tensors, ${firstParsed.kv_parsed}/${firstParsed.kv_count} KV pairs read, ${headerBytesRead} header bytes over ${requests} Range request(s), ${filesRead}/${partNames.length} file(s).${measured ? '' : ' Sizes are estimated.'}` },
         { name: 'Quantized checkpoint', status: 'WARN', note: 'GGUF files are pre-quantized. Train LoRA adapters from the BF16 safetensors checkpoint.' }
       ],
-      header: { dtypes: { GGUF: 100 }, bits_per_param: ggufQuantBpp(parsed.file_type, file).bpp * 8, norm_tensors: 0, router_tensors: 0, low_bit_norm_or_router_tensors: 0, quantization: { method: 'gguf', file_type: parsed.file_type } },
+      header: {
+        dtypes: { GGUF: 100 },
+        bits_per_param: healthBpp,
+        norm_tensors: 0, router_tensors: 0, low_bit_norm_or_router_tensors: 0,
+        quantization: { method: 'gguf', file_type: firstParsed.file_type, basis: measured ? 'measured' : 'estimated', tensor_types: ggufPublic.tensor_types }
+      },
       command: `weight-xray health ${repo} --out ./xray --mode quick`
     },
     lobe: l,
     execution: a ? executionPlan(a) : null,
-    read: { files_read: 1, files_total: 1, header_bytes: parsed.bytes_read, tensors_inferred: 0, tensors_unresolved: 0, index_total_size: null, tensors: parsed.tensor_count, checkpoint_bytes: null, exact: parsed.metadata_complete },
-    drift_audit_note: 'Zero-download HTTP Range GGUF header scan. Compare general.file_type & architecture against official safetensors checkpoint for silent norm drift.',
+    read: {
+      files_read: filesRead,
+      files_total: partNames.length,
+      header_bytes: headerBytesRead,
+      tensors_inferred: 0,
+      tensors_unresolved: Math.max(0, (firstParsed.tensor_count || 0) - (firstParsed.tensors_parsed || 0)),
+      index_total_size: null,
+      tensors: totalTensors,
+      checkpoint_bytes: measured?.total_bytes ?? null,
+      exact: !!measured && !partial
+    },
+    drift_audit_note: 'Zero-download HTTP Range GGUF header scan. Compare general.file_type & architecture against official safetensors checkpoint for silent norm drift.'
   };
 }

@@ -695,3 +695,350 @@ test('bitnet-wasm rows all link somewhere real and no page links to a POST-only 
   assert.ok(rows.length >= 20);
   for (const r of rows) assert.match(r, /<td><a class="link" href="https:\/\/(huggingface\.co|spore\.customer0\.dev)\//);
 });
+
+/* ---------- GGUF sizing: complete header + tensor table, real byte spans, split files ---------- */
+import { GGUF_TENSOR_TYPES, GGUF_HEADER_CAP, ggufSplitParts } from '../src/dissect.mjs';
+
+const ggufProduct = (dims) => dims.reduce((a, b) => a * b, 1);
+const ggufTypeBytes = (type, dims) => {
+  const t = GGUF_TENSOR_TYPES[type];
+  return t ? Math.ceil(ggufProduct(dims) / t.block) * t.size : null;
+};
+
+// Builds a synthetic GGUF v3: header + KV pairs + tensor table, padded to `alignment`, plus a data section of
+// the exact byte spans the tensor table implies. Nothing here is a real model; only the layout is real.
+function buildGguf({ kv = [], tensors = [], alignment = 32, dataBytes = null, fileBytes = null } = {}) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const u32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); chunks.push(b); };
+  const u64 = (v) => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(v), true); chunks.push(b); };
+  const str = (s) => { const b = enc.encode(s); u64(b.length); chunks.push(b); };
+  chunks.push(enc.encode('GGUF'));
+  u32(3);
+  u64(tensors.length);
+  u64(kv.length);
+  for (const [key, kind, value] of kv) {
+    str(key);
+    if (kind === 'str') { u32(8); str(value); }
+    else if (kind === 'u32') { u32(4); u32(value); }
+    else if (kind === 'strs') { u32(9); u32(8); u64(value.count); for (let i = 0; i < value.count; i++) str(value.sample ?? ''); }
+    else if (kind === 'u32s') { u32(9); u32(4); u64(value.count); for (let i = 0; i < value.count; i++) u32(value.fill ?? 0); }
+    else throw new Error(`unsupported kv kind ${kind}`);
+  }
+  const rows = tensors.map((t) => ({ ...t, bytes: t.bytes ?? ggufTypeBytes(t.type, t.dims) }));
+  let off = 0;
+  for (const t of rows) {
+    if (t.offset == null) t.offset = off;
+    str(t.name);
+    u32(t.dims.length);
+    for (const d of t.dims) u64(d);
+    u32(t.type);
+    u64(t.offset);
+    off = t.offset + t.bytes;
+  }
+  const headerBytes = chunks.reduce((s, c) => s + c.length, 0);
+  const dataOffset = Math.ceil(headerBytes / alignment) * alignment;
+  const implied = rows.reduce((m, t) => Math.max(m, t.offset + t.bytes), 0);
+  const total = fileBytes ?? dataOffset + (dataBytes ?? implied);
+  const bytes = new Uint8Array(total);
+  let o = 0;
+  for (const c of chunks) { bytes.set(c, o); o += c.length; }
+  return { bytes, headerBytes, dataOffset, total, tensors: rows };
+}
+
+// Serves one file with real Range semantics (206 + content-range), like Hugging Face does.
+function serveGguf(file) {
+  return async (url, init = {}) => {
+    const range = init.headers?.Range || init.headers?.range || '';
+    const m = /bytes=(\d+)-(\d+)/.exec(range);
+    const bytes = file.bytes;
+    if (!m) return new Response(bytes, { status: 200, headers: { 'content-length': String(bytes.length) } });
+    const start = Number(m[1]);
+    const end = Math.min(Number(m[2]), bytes.length - 1);
+    if (start > bytes.length - 1) return new Response('', { status: 416, headers: { 'content-range': `bytes */${bytes.length}` } });
+    const slice = bytes.slice(start, end + 1);
+    return new Response(slice, { status: 206, headers: { 'content-range': `bytes ${start}-${end}/${bytes.length}`, 'content-length': String(slice.length) } });
+  };
+}
+
+function ggufRouter(map) {
+  return async (url, init) => {
+    for (const [name, handler] of Object.entries(map)) {
+      if (url.endsWith(name)) return typeof handler === 'function' ? handler(url, init) : serveGguf(handler)(url, init);
+    }
+    return new Response('not found', { status: 404 });
+  };
+}
+
+const llamaKv = (extra = []) => [
+  ['general.architecture', 'str', 'llama'],
+  ['general.name', 'str', 'TinyLlama-Synthetic'],
+  ['general.file_type', 'u32', 2],
+  ['llama.block_count', 'u32', 2],
+  ['llama.embedding_length', 'u32', 256],
+  ['llama.feed_forward_length', 'u32', 512],
+  ['llama.attention.head_count', 'u32', 4],
+  ['llama.attention.head_count_kv', 'u32', 4],
+  ['llama.vocab_size', 'u32', 32000],
+  ...extra
+];
+
+const llamaTensors = () => [
+  { name: 'token_embd.weight', dims: [256, 32000], type: 2 },
+  { name: 'blk.0.attn_q.weight', dims: [256, 256], type: 2 },
+  { name: 'blk.0.attn_k.weight', dims: [256, 256], type: 2 },
+  { name: 'blk.0.ffn_gate.weight', dims: [256, 512], type: 2 },
+  { name: 'blk.1.attn_q.weight', dims: [256, 256], type: 2 },
+  { name: 'blk.1.attn_k.weight', dims: [256, 256], type: 2 },
+  { name: 'blk.1.ffn_gate.weight', dims: [256, 512], type: 2 },
+  { name: 'output_norm.weight', dims: [256], type: 0 },
+  { name: 'output.weight', dims: [256, 32000], type: 2 }
+];
+
+test('GGUF normal file: full header, tensor table and file size give measured sizes, not a 4-bit guess', async () => {
+  const fixture = buildGguf({ kv: llamaKv(), tensors: llamaTensors() });
+  const out = await dissectGguf('Synthetic/TinyLlama-GGUF', 'tinyllama-q4_0.gguf', { fetcher: serveGguf(fixture) });
+  const a = out.anatomy;
+  assert.equal(out.gguf.metadata_complete, true);
+  assert.equal(out.gguf.tensor_table_complete, true);
+  assert.equal(out.gguf.tensors_parsed, 9);
+  assert.equal(out.gguf.header_complete, true);
+  assert.equal(out.provenance.anatomy, 'measured');
+  assert.equal(out.sizing.basis, 'measured');
+  assert.equal(out.sizing.estimate, false);
+  assert.equal(out.sizing.partial, false);
+  assert.equal(out.sizing.range_requests, 1);
+  assert.equal(out.sizing.header_bytes_read, 65536);
+  assert.ok(out.sizing.header_bytes_read < fixture.total, 'header reads stop long before the tensor payload');
+  assert.equal(out.read.exact, true);
+  assert.equal(out.read.checkpoint_bytes, fixture.total);
+  assert.equal(out.read.tensors, 9);
+  assert.equal(a.estimate, false);
+  assert.equal(a.sizing_basis, 'measured');
+  assert.equal(a.type, 'dense');
+  assert.equal(a.measured.total_bytes, fixture.total);
+  assert.equal(a.packed.mib, Math.round(fixture.total / 1048576 * 10) / 10);
+  assert.equal(a.packed.gib, Math.round(fixture.total / 1048576 / 1024 * 100) / 100);
+  assert.match(a.packed.format, /^q4_0 \(source gguf: q4_0, measured\)$/);
+  assert.equal(a.measured.quant.label, 'q4_0');
+  const dataBytes = fixture.total - fixture.dataOffset;
+  const params = fixture.tensors.reduce((s, t) => s + ggufProduct(t.dims), 0);
+  const bpp = dataBytes * 8 / params;
+  assert.ok(Math.abs(a.measured.bits_per_weight - bpp) < 0.01, `${a.measured.bits_per_weight} vs ${bpp}`);
+  assert.ok(Math.abs(out.health.header.bits_per_param - bpp) < 0.01);
+  assert.equal(out.health.header.quantization.basis, 'measured');
+  assert.equal(a.largest_layer_mib, Math.round(147456 / 1048576 * 10) / 10);
+  assert.equal(a.durable_objects, 5);
+  assert.equal(a.head_slice_mib, Math.round(4608000 / 1048576 * 10) / 10);
+  assert.equal(a.num_hidden_layers, 2);
+  assert.equal(a.vocab_size, 32000);
+  assert.equal(a.measured.ternary_evidence.length, 0);
+  assert.equal(a.measured.hybrid_evidence.length, 0);
+});
+
+test('GGUF unknown tensor type: reported as unknown with measured bits per weight, never q4', async () => {
+  // Type id 143 is not in ggml; the real span between offsets is the only honest size.
+  const kv = [
+    ['general.architecture', 'str', 'mystery'],
+    ['general.name', 'str', 'Custom-Mystery-1B-CQ8Z'],
+    ['general.file_type', 'u32', 143],
+    ['mystery.block_count', 'u32', 2],
+    ['mystery.embedding_length', 'u32', 128],
+    ['mystery.attention.head_count', 'u32', 4],
+    ['mystery.vocab_size', 'u32', 1024]
+  ];
+  const tensors = [
+    { name: 'token_embd.weight', dims: [128, 1024], type: 143, bytes: 32768 },
+    { name: 'blk.0.attn_q.weight', dims: [128, 128], type: 143, bytes: 32768 },
+    { name: 'blk.0.ffn_gate.weight', dims: [128, 256], type: 143, bytes: 65536 },
+    { name: 'blk.1.attn_q.weight', dims: [128, 128], type: 143, bytes: 32768 },
+    { name: 'blk.1.ffn_gate.weight', dims: [128, 256], type: 143, bytes: 65536 },
+    { name: 'output_norm.weight', dims: [128], type: 0 }
+  ];
+  const fixture = buildGguf({ kv, tensors });
+  const out = await dissectGguf('Synthetic/Custom-Mystery-GGUF', 'Custom-Mystery-1B-CQ8Z.gguf', { fetcher: serveGguf(fixture) });
+  const a = out.anatomy;
+  assert.equal(out.sizing.basis, 'measured');
+  assert.deepEqual(out.sizing.unknown_tensor_types, [143]);
+  assert.equal(a.measured.quant.label, 'unknown tensor type 143');
+  assert.deepEqual(a.measured.quant.unknown_types, [143]);
+  assert.ok(!/^q4/.test(a.packed.format), a.packed.format);
+  assert.match(a.packed.format, /unknown tensor type 143/);
+  assert.match(a.packed.format, /measured/);
+  assert.equal(a.measured.total_bytes, fixture.total);
+  assert.equal(a.packed.mib, Math.round(fixture.total / 1048576 * 10) / 10);
+  const dataBytes = fixture.total - fixture.dataOffset;
+  const params = fixture.tensors.reduce((s, t) => s + ggufProduct(t.dims), 0);
+  assert.ok(Math.abs(a.measured.bits_per_weight - dataBytes * 8 / params) < 0.01);
+  assert.ok(a.measured.bits_per_weight > 2.2, 'this fixture is not low-bit, so it must not be called ternary');
+  assert.equal(a.type, 'dense');
+  assert.equal(a.is_ternary, false);
+});
+
+test('GGUF ternary is claimed only with evidence: custom low-bit type plus a ternary name', async () => {
+  const kv = [
+    ['general.architecture', 'str', 'qwen35'],
+    ['general.name', 'str', 'Ternary-Bonsai-2.5-27B'],
+    ['general.file_type', 'u32', 143],
+    ['qwen35.block_count', 'u32', 2],
+    ['qwen35.embedding_length', 'u32', 128],
+    ['qwen35.attention.head_count', 'u32', 4],
+    ['qwen35.vocab_size', 'u32', 1024]
+  ];
+  const tensors = [
+    { name: 'token_embd.weight', dims: [128, 1024], type: 143, bytes: 24576 },
+    { name: 'blk.0.attn_q.weight', dims: [128, 128], type: 143, bytes: 4096 },
+    { name: 'blk.0.ffn_gate.weight', dims: [128, 256], type: 143, bytes: 6144 },
+    { name: 'blk.1.attn_q.weight', dims: [128, 128], type: 143, bytes: 4096 },
+    { name: 'blk.1.ffn_gate.weight', dims: [128, 256], type: 143, bytes: 6144 },
+    { name: 'output_norm.weight', dims: [128], type: 0 }
+  ];
+  const fixture = buildGguf({ kv, tensors });
+  const out = await dissectGguf('Synthetic/Ternary-Bonsai-GGUF', 'Ternary-Bonsai-2.5-27B-PTQ1_0.gguf', { fetcher: serveGguf(fixture) });
+  const a = out.anatomy;
+  assert.equal(a.type, 'ternary');
+  assert.equal(a.is_ternary, true);
+  assert.ok(a.measured.bits_per_weight <= 2.2);
+  assert.deepEqual(a.measured.quant.unknown_types, [143]);
+  assert.ok(a.measured.ternary_evidence.length >= 2, JSON.stringify(a.measured.ternary_evidence));
+  assert.match(a.packed.format, /unknown tensor type 143/);
+  assert.ok(!/q4/.test(a.packed.format), a.packed.format);
+});
+
+test('GGUF split file: every part is read and summed, and a missing part is reported as partial', async () => {
+  const part1 = buildGguf({
+    kv: llamaKv([['split.no', 'u32', 0], ['split.count', 'u32', 2]]),
+    tensors: [
+      { name: 'token_embd.weight', dims: [256, 32000], type: 2 },
+      { name: 'blk.0.attn_q.weight', dims: [256, 256], type: 2 },
+      { name: 'blk.0.attn_k.weight', dims: [256, 256], type: 2 }
+    ]
+  });
+  const part2 = buildGguf({
+    kv: [['split.no', 'u32', 1], ['split.count', 'u32', 2], ['split.tensors.count', 'u32', 1]],
+    tensors: [{ name: 'output.weight', dims: [256, 32000], type: 2 }]
+  });
+  const names = ['tinyllama-q4_0-00001-of-00002.gguf', 'tinyllama-q4_0-00002-of-00002.gguf'];
+  assert.deepEqual(ggufSplitParts(names[0]), names);
+  assert.deepEqual(ggufSplitParts('tinyllama-q4_0.gguf'), ['tinyllama-q4_0.gguf']);
+
+  const full = await dissectGguf('Synthetic/TinyLlama-Split-GGUF', names[0], {
+    fetcher: ggufRouter({ [names[0]]: part1, [names[1]]: part2 })
+  });
+  assert.equal(full.read.files_read, 2);
+  assert.equal(full.read.files_total, 2);
+  assert.equal(full.sizing.partial, false);
+  assert.equal(full.sizing.parts.length, 2);
+  assert.equal(full.sizing.parts.every((p) => p.read && p.header_complete), true);
+  assert.equal(full.anatomy.measured.total_bytes, part1.total + part2.total);
+  assert.equal(full.anatomy.packed.mib, Math.round((part1.total + part2.total) / 1048576 * 10) / 10);
+  assert.equal(full.read.tensors, 4);
+  assert.equal(full.read.exact, true);
+  assert.equal(full.provenance.anatomy, 'measured');
+
+  // Part 2 cannot be read: sizes cover part 1 only and the response says it is partial.
+  const partial = await dissectGguf('Synthetic/TinyLlama-Split-GGUF', names[0], {
+    fetcher: ggufRouter({ [names[0]]: part1 })
+  });
+  assert.equal(partial.read.files_read, 1);
+  assert.equal(partial.read.files_total, 2);
+  assert.equal(partial.sizing.partial, true);
+  assert.equal(partial.sizing.parts[1].read, false);
+  assert.match(partial.sizing.note, /Partial/);
+  assert.equal(partial.anatomy.measured.total_bytes, part1.total);
+  assert.equal(partial.read.exact, false);
+});
+
+test('GGUF header larger than 64 KiB: Range grows until the tensor table parses, never reads the whole file', async () => {
+  const tokens = { count: 20000, sample: '' }; // 20000 empty tokenizer strings: ~160 KiB of header
+  const kv = [
+    ...llamaKv().filter(([k]) => k !== 'llama.vocab_size'),
+    ['tokenizer.ggml.tokens', 'strs', tokens]
+  ];
+  const fixture = buildGguf({ kv, tensors: llamaTensors(), dataBytes: 2 * 1048576 });
+  assert.ok(fixture.headerBytes > 65536, `header ${fixture.headerBytes}`);
+  assert.ok(fixture.headerBytes <= 262144, `header ${fixture.headerBytes}`);
+  const requests = [];
+  const base = serveGguf(fixture);
+  const fetcher = async (url, init) => {
+    requests.push(init?.headers?.Range);
+    return base(url, init);
+  };
+  const out = await dissectGguf('Synthetic/TinyLlama-BigHeader-GGUF', 'tinyllama-bigheader-q4_0.gguf', { fetcher });
+  const a = out.anatomy;
+  assert.ok(out.sizing.range_requests >= 2, `requests ${out.sizing.range_requests}`);
+  assert.equal(out.sizing.range_requests, requests.length);
+  assert.ok(out.sizing.header_bytes_read > 65536, `read ${out.sizing.header_bytes_read}`);
+  assert.equal(out.sizing.header_bytes_read, 262144);
+  assert.ok(out.sizing.header_bytes_read < fixture.total, 'must not read the whole file');
+  assert.equal(out.gguf.metadata_complete, true);
+  assert.equal(out.gguf.tensor_table_complete, true);
+  assert.equal(out.gguf.tensors_parsed, 9);
+  assert.equal(out.gguf.vocab_size, 20000);
+  assert.equal(out.sizing.basis, 'measured');
+  assert.equal(a.measured.total_bytes, fixture.total);
+  assert.equal(a.packed.mib, Math.round(fixture.total / 1048576 * 10) / 10);
+  assert.equal(a.type, 'dense');
+});
+
+test('GGUF hybrid: recurrent or convolutional layers are detected from metadata and tensors', async () => {
+  const kv = [
+    ['general.architecture', 'str', 'lfm3'],
+    ['general.name', 'str', 'LFM3 Synthetic'],
+    ['general.file_type', 'u32', 2],
+    ['lfm3.block_count', 'u32', 2],
+    ['lfm3.embedding_length', 'u32', 128],
+    ['lfm3.feed_forward_length', 'u32', 256],
+    ['lfm3.attention.head_count', 'u32', 4],
+    ['lfm3.attention.sliding_window', 'u32', 256],
+    ['lfm3.shortconv.l_cache', 'u32', 7],
+    ['lfm3.vocab_size', 'u32', 1024]
+  ];
+  const tensors = [
+    { name: 'token_embd.weight', dims: [128, 1024], type: 2 },
+    { name: 'blk.0.attn_q.weight', dims: [128, 128], type: 2 },
+    { name: 'blk.0.attn_k.weight', dims: [128, 128], type: 2 },
+    { name: 'blk.0.shortconv.in_proj.weight', dims: [128, 384], type: 2 },
+    { name: 'blk.1.shortconv.in_proj.weight', dims: [128, 384], type: 2 },
+    { name: 'output_norm.weight', dims: [128], type: 0 }
+  ];
+  const fixture = buildGguf({ kv, tensors });
+  const out = await dissectGguf('Synthetic/LFM3-GGUF', 'lfm3-synthetic-q4_0.gguf', { fetcher: serveGguf(fixture) });
+  const a = out.anatomy;
+  assert.equal(a.type, 'hybrid');
+  assert.equal(a.is_hybrid, true);
+  assert.equal(a.is_ternary, false);
+  assert.ok(a.measured.hybrid_evidence.length >= 2, JSON.stringify(a.measured.hybrid_evidence));
+  assert.ok(a.measured.hybrid_evidence.some((e) => /sliding_window|shortconv/.test(e)));
+  assert.ok(a.measured.hybrid_evidence.some((e) => /layers carry attention/.test(e)));
+  assert.equal(a.measured.total_bytes, fixture.total);
+});
+
+test('GGUF header over the cap: falls back to the old estimate and says clearly that it is an estimate', async () => {
+  const kv = [...llamaKv(), ['tokenizer.ggml.tokens', 'strs', { count: 20000, sample: '' }]];
+  const fixture = buildGguf({ kv, tensors: llamaTensors() });
+  assert.ok(fixture.headerBytes > 65536, `header ${fixture.headerBytes}`);
+  const out = await dissectGguf('Synthetic/TinyLlama-OverCap-GGUF', 'tinyllama-overcap-q4_0.gguf', { fetcher: serveGguf(fixture), cap: 65536 });
+  const a = out.anatomy;
+  assert.equal(out.sizing.basis, 'estimate');
+  assert.equal(out.sizing.estimate, true);
+  assert.equal(out.sizing.measured, false);
+  assert.equal(out.sizing.header_cap_bytes, 65536);
+  assert.equal(out.sizing.header_bytes_read, 65536);
+  assert.match(out.sizing.note, /^Estimate:/);
+  assert.equal(out.gguf.metadata_complete, false);
+  assert.equal(out.gguf.tensor_table_complete, false);
+  assert.equal(out.provenance.anatomy, 'estimated');
+  assert.equal(out.read.exact, false);
+  assert.equal(out.read.checkpoint_bytes, null);
+  assert.equal(a.estimate, true);
+  assert.equal(a.sizing_basis, 'estimate');
+  assert.equal(a.measured, null);
+  assert.match(a.packed.format, /estimate/);
+  assert.equal(a.num_hidden_layers, 2);
+  assert.equal(a.hidden_size, 256);
+  assert.equal(a.type, 'dense');
+  assert.ok(a.packed.mib > 0);
+  assert.equal(out.health.header.quantization.basis, 'estimated');
+  assert.ok(GGUF_HEADER_CAP >= 16 * 1048576, 'cap must be able to hold an 11 MiB real header');
+});
