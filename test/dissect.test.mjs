@@ -648,7 +648,7 @@ test('bitnet-wasm-bench.json SHA-256 matches, has zero host path leaks, and is p
   const { sha256, ...body } = doc;
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
   assert.equal(doc.source.wasm_imports, 0);
-  assert.equal(doc.track_b_transformers.length, 12);
+  assert.equal(doc.track_b_transformers.length, 13);
   const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(idx.includes('/bitnet-wasm-bench.json'));
@@ -664,5 +664,20 @@ test('catalog-swarm-resizer.json SHA-256 matches, has zero host leaks, and cover
   assert.equal(doc.configs_fetched, 48);
   assert.equal(doc.ternary_ready_now.length, 7);
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  assert.ok(llms.includes(sha256));
+});
+
+test('edge-vs-wai-2026.json SHA-256 matches, has zero host leaks, and records live 9-DO edge parity', () => {
+  const raw = readFileSync(new URL('../public/edge-vs-wai-2026.json', import.meta.url), 'utf8');
+  assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak');
+  const doc = JSON.parse(raw);
+  const { sha256, ...body } = doc;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(doc.live_cloudflare_edge_do.do_count, 9);
+  assert.equal(doc.live_cloudflare_edge_do.golden_parity, '8/8');
+  assert.equal(doc.workerd_e75efec_breakthroughs.wasm_imports, 0);
+  const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  assert.ok(idx.includes('/edge-vs-wai-2026.json'));
   assert.ok(llms.includes(sha256));
 });

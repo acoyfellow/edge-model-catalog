@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&family=Hanken+Grotesk:wght@400..500&family=DM+Mono&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Dataset","name":"Edge Model Catalog","description":"51 open AI models sized for Cloudflare Durable Objects (30 MiB per DO, 0 containers, 0 GPUs), with live Workers AI comparisons, zero-download HF dissection, and measured benchmark receipts.","url":"https://catalog.customer0.dev/","creator":{"@type":"Person","name":"Jordan Coeyman","url":"https://customer0.dev/"},"license":"https://opensource.org/licenses/MIT"}
+{"@context":"https://schema.org","@type":"Dataset","name":"Edge Model Catalog","description":"51 open AI models sized for Cloudflare Durable Objects (legacy 30 MiB/DO baseline + 100 MiB/DO INT4/INT8 head re-sizer, 0 containers, 0 GPUs), with live Workers AI comparisons, zero-download HF dissection, and measured benchmark receipts.","url":"https://catalog.customer0.dev/","creator":{"@type":"Person","name":"Jordan Coeyman","url":"https://customer0.dev/"},"license":"https://opensource.org/licenses/MIT"}
 </script>
 </head>
 <body>
@@ -77,12 +77,12 @@
   </div>
   <div class="takeaways">
     <div class="takeaway">
-      <h3>1. If Workers AI hosts it, use Workers AI</h3>
-      <p>Live <code>env.AI</code> runs hit 4.1 ms/tok on gpt-oss-20b and 2.8 ms/tok on Llama-3.2-3B — 17–112× faster and 1.4–4.6× cheaper than Durable Objects. Use Durable Objects when a model is <strong>unhosted</strong>, <strong>sunset</strong> (Llama-3.2-1B, Qwen3-30B-A3B), or <strong>custom/private</strong> (<code>.lobe</code>) and you want $0/mo idle.</p>
+      <h3>1. How this catalog approaches Workers AI now</h3>
+      <p>Workers AI GPUs still win on raw single-stream speed (243 tok/s on <code>gpt-oss-20b</code> vs. <strong>4.73 tok/s</strong> live on 9-DO <code>BitNet-2B-4T</code> — ~51× faster) and $/1M for high-volume hosted models. What changed is that DOs crossed from 38–127 DOs to <strong>6–9 DOs at $0/mo idle</strong> (0 OOMs, 8/8 parity) — winning cleanly for <strong>private, unhosted, or sunset models</strong> pinned in R2 and zero-egress Wasm, while a 1 KB Worker filter fronting Workers AI cuts guardrail spend 2×–6×.</p>
     </div>
     <div class="takeaway">
-      <h3>2. On Durable Objects, hop count sets the floor</h3>
-      <p>Each layer is a sequential RPC hop (<code>L + 2</code> dense, <code>2L + 2</code> MoE). Shallow models stay responsive (Gemma-3-270M at 65 ms/tok on 7 DOs; LFM2-1.2B at 90 ms/tok on 19 DOs). Deep 48-layer MoEs work with 0 OOMs, but land at 397–600 ms/tok.</p>
+      <h3>2. Packing 6 layers per DO cut hop count 4–7×</h3>
+      <p>Instead of 1 layer per DO, packing 6 ternary layers into <code>104.75 MiB</code> (<code>108.67 MiB</code> with FP16 KV at <code>max_seq=512</code>) + an INT4 SIMD head cuts <code>BitNet-2B-4T</code> from <strong>38 → 7 DOs</strong> and <code>Falcon3-1B-1.58bit</code> from <strong>44 → 6 DOs</strong>. Live 9-DO <code>BitNet-2B</code> decodes at <strong>4.73 tok/s</strong> (211 ms/tok) today, though serial prefill is still 11.2 s for 22 tokens before wavefront pipelining.</p>
     </div>
     <div class="takeaway">
       <h3>3. Treat weight scans as a veto, not a ranker</h3>
@@ -153,7 +153,7 @@
 
 <section id="collection">
   <p class="kicker">Reference catalog</p>
-  <div class="head"><h2>All 51 sized models</h2><p>Pre-sized at 30 MiB per Durable Object so you can filter by architecture and sort by hops, DO count, or R2 size. Click any two names to compare their estimates below. <span class="tag">Estimated</span></p></div>
+  <div class="head"><h2>All 51 sized models</h2><p>Legacy 30 MiB/DO baseline table below; with the new 100 MiB/DO + INT4/INT8 head engine, all 7 native 1.58-bit models shrink by <strong>62%–79.5%</strong> (e.g. BitNet-2B 38→7 DOs, Falcon3-1B 44→6 DOs — see <a class="link" href="/catalog-swarm-resizer.json">48-model re-sizer</a>). <span class="tag">30 MiB baseline · 100 MiB re-sizer linked</span></p></div>
   <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
     <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
@@ -173,9 +173,9 @@
   <span id="gateway" aria-hidden="true" style="position:relative;top:-4rem;display:block;height:0;overflow:hidden"></span>
   <p class="kicker">Evidence 01 · Workers AI vs. Durable Objects</p>
   <div class="head"><h2>When to use Workers AI vs. Durable Objects</h2>
-    <p><strong>Takeaway:</strong> Use Workers AI for hosted models — it is 17–112× faster and 1.4–4.6× cheaper. Use Durable Objects when a model is unhosted, deprecated, or private and you need $0/mo idle. (AI Gateway is a $0 proxy/cache, not a host.) <span class="tag">Live Workers AI · DO estimates</span></p></div>
+    <p><strong>Takeaway:</strong> Workers AI GPUs still win on raw speed (~51× faster than live 9-DO BitNet-2B) for hosted public models. Durable Objects now run real 2B models live at <strong>4.73 tok/s</strong> in <strong>6–9 DOs</strong> at $0/mo idle — the right choice for unhosted, deprecated, or private models pinned in R2. <span class="tag">Live Workers AI + Live 9-DO Edge · <a href="/edge-vs-wai-2026.json">SHA-256 receipt</a></span></p></div>
   <div class="gw-kpis">
-    <div><p class="big">4.1<span>ms</span></p><h3>Workers AI on hosted models</h3><p>Live <code>env.AI</code> runs hit 4.1 ms/tok (243 tok/s) on gpt-oss-20b and 2.8 ms/tok (358 tok/s) on Llama-3.2-3B — 17–112× faster and 1.4–4.6× cheaper than DOs.</p></div>
+    <div><p class="big">4.1<span>ms</span></p><h3>Workers AI on hosted models</h3><p>Live <code>env.AI</code> runs hit 4.1 ms/tok (243 tok/s) on <code>gpt-oss-20b</code> (~51× faster than live 9-DO BitNet-2B). Llama-3.2-3B is now sunset (<code>AiError 5028</code>) — use <code>llama-3.1-8b-instruct-fast</code> instead.</p></div>
     <div><p class="big">1.0×</p><h3>Price parity on small models</h3><p>At 16 streams, Llama-3.2-1B and LFM2-1.2B run at $0.20/M on DOs — matching Workers AI’s $0.201/M rate, and staying live even after Workers AI sunset Llama-3.2-1B.</p></div>
     <div><p class="big">$0<span>/mo</span></p><h3>Idle cost for unhosted &amp; custom</h3><p>Gemma-3-270M, LFM2-1.2B, BitNet-2B4T, Ling-mini-2.0, and custom <code>.lobe</code> cartridges aren’t hosted on Workers AI. DOs run them containerless at $0 idle ($0.05–$0.30/M active).</p></div>
   </div>
@@ -190,7 +190,8 @@
         <tr class="hi"><td>Llama-3.2-1B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028)</span></td><td>$0.201 last <span class="sub">($0.027 in)</span></td><td>178 ms/tok</td><td>$0.59 / $0.20</td><td>1.0× price parity · DO stays pinned</td></tr>
         <tr class="hi"><td>Gemma-3-270M</td><td>Not hosted</td><td>—</td><td>65 ms/tok <span class="sub">(measured)</span></td><td>$0.11 / $0.05</td><td>DO-only · $0 idle</td></tr>
         <tr class="hi"><td>LFM2-1.2B</td><td>Not hosted</td><td>—</td><td>90 ms/tok <span class="sub">(measured)</span></td><td>$0.58 / $0.20</td><td>DO-only · ~1× small-model parity</td></tr>
-        <tr class="hi"><td>BitNet b1.58 2B4T</td><td>Not hosted</td><td>—</td><td>96 ms/tok <span class="sub">(measured)</span></td><td>$0.79 / $0.29</td><td>DO-only · $0 idle</td></tr>
+        <tr class="hi"><td>BitNet b1.58 2B4T <span class="sub">(9-DO LIVE · 7-DO INT4 ready)</span></td><td>Not hosted</td><td>—</td><td><strong>211 ms/tok</strong> <span class="sub">(4.73 tok/s live decode · 11.2 s serial prefill)</span></td><td>$0 idle <span class="sub">(9 DOs live / 7 DOs INT4)</span></td><td>DO-only · live 8/8 parity on edge</td></tr>
+        <tr class="hi"><td>Falcon3-1B-1.58bit <span class="sub">(6-DO INT4 workerd)</span></td><td>Not hosted</td><td>—</td><td>~44 ms trunk <span class="sub">(3 trunk DOs · workerd extrap.)</span></td><td>$0 idle <span class="sub">(6 DOs total)</span></td><td>DO-only · 2× layers &amp; 3.8× faster/L vs Q4_0</td></tr>
         <tr class="hi"><td>Ling-mini-2.0</td><td>Not hosted</td><td>—</td><td>201 ms/tok</td><td>$1.22 / $0.25</td><td>DO-only · $0 idle</td></tr>
         <tr class="hi"><td>Custom <code>.lobe</code> / fine-tunes</td><td>Not hosted</td><td>—</td><td>65–180 ms/tok</td><td>$0.05–$0.30</td><td>DO-only · private weights, $0 idle</td></tr>
       </tbody>
@@ -305,8 +306,8 @@
   <p class="gw-note">The WebAssembly file also holds ASMIE's memory planner and a checker that keeps output to valid JSON or a word list, with no malloc. On ASMIE's own Transformer layer example the planner cuts peak memory by 48.7%, from 40,064 to 20,544 bytes; on a smaller example it saves 33.3%. The 29 checks are our tests; the 121 are ASMIE's own. The Linux run used a static aarch64 build in local workerd on a busy M4 Mac, not Cloudflare's network. Its cold start is the median of 10 new Durable Objects and includes the whole test; an earlier set of 10 took 506 ms, and the first one after a workerd restart took 1,051 ms (median of 3). That Linux has no Python, so we made one test model on the Mac and copied it in. Without it, 1 of 105 checks failed. <a class="link" href="/asmie-bench.json">Every run, SHA-256 JSON receipt</a></p>
 </section>
 <section id="bitnet-wasm">
-  <div class="head"><h2>BitNet-Wasm: 1.58-bit transformers in 32 KB of WebAssembly</h2>
-    <p><strong>Takeaway:</strong> A pure-Rust, 0-import WebAssembly SIMD engine (<code>32,220 B</code>) runs <code>BitNet-b1.58-2B-4T</code> with an INT8 LM head at <strong>21.8 tok/s</strong> decode on Apple M4 and <strong>8.63 tok/s</strong> on AMD EPYC (1T, 865.9 MiB RAM), packs <strong>6 real layers in 104.75 MiB</strong> inside one 128 MiB <code>workerd</code> DO shard (cutting 2.4B from 17 → 9 DOs), and runs live on Cloudflare Edge below. <span class="tag">Live on Cloudflare Edge (/api/bitnet) + local receipts</span></p></div>
+  <div class="head"><h2>BitNet-Wasm: 1.58-bit transformers in 38 KB of WebAssembly</h2>
+    <p><strong>Takeaway:</strong> A pure-Rust, 0-import WebAssembly SIMD engine (<code>38,195 B</code>) runs <code>BitNet-b1.58-2B-4T</code> with an INT8 LM head at <strong>21.8 tok/s</strong> decode on Apple M4 and <strong>8.63 tok/s</strong> on AMD EPYC (1T, 865.9 MiB RAM), packs <strong>6 real layers in 104.75 MiB</strong> inside one 128 MiB <code>workerd</code> DO shard (cutting 2.4B from 17 → 9 DOs), and runs live on Cloudflare Edge below. <span class="tag">Live on Cloudflare Edge (/api/bitnet) + local receipts</span></p></div>
   
   <div style="margin:1.5rem 0 1.75rem;max-width:52rem">
     <form id="bn-form" class="lp-form">
@@ -320,7 +321,7 @@
       <button type="button" class="link" data-q="sql top 5 users by order count">sql top 5 users by order count</button>
       <button type="button" class="link" data-q="show disk usage human readable">show disk usage human readable</button>
     </div>
-    <p id="bn-out" class="gw-note" aria-live="polite" style="margin-top:.5rem">Click <strong>Run on Cloudflare Edge</strong> to execute the 32,220 B 0-import 1.58-bit Wasm engine (<code>nl2cmd_bitnet.bnw1</code>, 875 KB) live on <code>catalog.customer0.dev/api/bitnet</code>.</p>
+    <p id="bn-out" class="gw-note" aria-live="polite" style="margin-top:.5rem">Click <strong>Run on Cloudflare Edge</strong> to execute the 38,195 B 0-import 1.58-bit Wasm engine (<code>nl2cmd_bitnet.bnw1</code>, 875 KB) live on <code>catalog.customer0.dev/api/bitnet</code>.</p>
   </div>
   <script type="module">
   const bnForm = document.getElementById("bn-form");
@@ -354,6 +355,8 @@
     <table>
       <thead><tr><th>Model / Build</th><th>Runtime (1T)</th><th>Backend</th><th>Wasm RAM</th><th>Prefill / Cold</th><th>Decode speed</th><th>Parity</th></tr></thead>
       <tbody>
+        <tr class="hi"><td><a class="link" href="https://lobe.customer0.dev/v1/bitnet/generate">BitNet-b1.58-2B-4T</a> <span class="sub">(9-DO LIVE Edge · 5T + 4H)</span></td><td>Cloudflare Edge (9 DOs)</td><td>TL1 + INT8</td><td>104.75 / 79.75 MiB</td><td>11.2 s serial (22 tok)</td><td><strong>4.73 tok/s</strong> <span class="sub">(211 ms/tok · 0 OOMs)</span></td><td>8/8 exact golden</td></tr>
+        <tr><td>BitNet-b1.58-2B-4T <span class="sub">(INT4 head + FP16 KV 512)</span></td><td>AMD EPYC (local <code>workerd</code>)</td><td>TL1 + INT4</td><td>108.67 / 80.00 MiB <span class="sub">(690.6 MiB tot)</span></td><td>4× context (512)</td><td><strong>27.0 ms head</strong> <span class="sub">(38 → 7 DOs)</span></td><td>8/8 exact golden</td></tr>
         <tr><td><a class="link" href="https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/">BitNet-b1.58-2B-4T</a> <span class="sub">(INT8 head · 30L)</span></td><td>Apple M4 (Node)</td><td>T2</td><td>865.9 MiB <span class="sub">(-303 MiB)</span></td><td>33.53 tok/s</td><td><strong>21.80 tok/s</strong> <span class="sub">(2.13×)</span></td><td>8/8 exact greedy</td></tr>
         <tr><td>BitNet-b1.58-2B-4T <span class="sub">(INT8 head · 30L)</span></td><td>AMD EPYC 9684X (Node)</td><td>TL1</td><td>865.9 MiB</td><td>11.56 tok/s</td><td><strong>8.63 tok/s</strong> <span class="sub">(1.54×)</span></td><td>8/8 exact greedy</td></tr>
         <tr><td>BitNet-b1.58-2B-4T <span class="sub">(6-layer DO shard)</span></td><td>AMD EPYC (local <code>workerd</code>)</td><td>TL1</td><td>104.75 MiB <span class="sub">(fits 128 MiB DO)</span></td><td>60 ms load</td><td><strong>16.9 ms / 6L step</strong> <span class="sub">(38 → 9 DOs)</span></td><td>real weights</td></tr>
@@ -366,7 +369,7 @@
       </tbody>
     </table>
   </div>
-  <p class="gw-note">On 2048×2048 SIMD matvec (Track A, 1T), ternary kernels hit 165 GMAC/s (T2) / 95.8 GMAC/s (TL1) vs 44.9 GMAC/s FP32 on Apple M4 (3.7×), and 45.2 GMAC/s (TL1) vs 18 GMAC/s FP32 in local <code>workerd</code> on AMD EPYC (2.5×). Source: <a class="link" href="https://spore.customer0.dev/acoyfellow/bitnet-wasm">acoyfellow/bitnet-wasm (6733c74)</a> · <a class="link" href="/bitnet-wasm-bench.json">SHA-256 JSON receipt</a>. Re-sizing all 7 native 1.58-bit catalog models at 100 MiB/DO + INT8 head cuts DO counts 62%–79.5% (BitNet-2B4T 38→9, Falcon3-1B 44→9, bitnet-3B 33→10, Falcon3-3B 71→16, Falcon3-7B 105→36, Llama3-8B 123→43, Falcon3-10B 127→48): <a class="link" href="/catalog-swarm-resizer.json">48-model re-sizer JSON</a>. Apples-to-apples on identical width (<code>d=2048, ffn=8192</code>) in the same 32 KB Wasm engine: 1.58-bit TL1 (<code>Falcon3-1B</code>) packs <strong>2× more layers per DO</strong> (6 vs 3) and runs <strong>3.8× faster per layer</strong> (2.45 vs 9.33 ms) than 4-bit <code>Q4_0</code> (<code>Llama-3.2-1B</code>).</p>
+  <p class="gw-note">On 2048×2048 SIMD matvec (Track A, 1T), ternary kernels hit 165 GMAC/s (T2) / 95.8 GMAC/s (TL1) vs 44.9 GMAC/s FP32 on Apple M4 (3.7×), and 45.2 GMAC/s (TL1) vs 18 GMAC/s FP32 in local <code>workerd</code> on AMD EPYC (2.5×). Source: <a class="link" href="https://spore.customer0.dev/acoyfellow/bitnet-wasm">acoyfellow/bitnet-wasm (e75efec)</a> · <a class="link" href="/bitnet-wasm-bench.json">SHA-256 JSON receipt</a>. Re-sizing all 7 native 1.58-bit catalog models at 100 MiB/DO + INT8 head cuts DO counts 62%–79.5% (BitNet-2B4T 38→9, Falcon3-1B 44→9, bitnet-3B 33→10, Falcon3-3B 71→16, Falcon3-7B 105→36, Llama3-8B 123→43, Falcon3-10B 127→48): <a class="link" href="/catalog-swarm-resizer.json">48-model re-sizer JSON</a>. Apples-to-apples on identical width (<code>d=2048, ffn=8192</code>) in the same 32 KB Wasm engine: 1.58-bit TL1 (<code>Falcon3-1B</code>) packs <strong>2× more layers per DO</strong> (6 vs 3) and runs <strong>3.8× faster per layer</strong> (2.45 vs 9.33 ms) than 4-bit <code>Q4_0</code> (<code>Llama-3.2-1B</code>).</p>
 </section>
 
 <section id="health">

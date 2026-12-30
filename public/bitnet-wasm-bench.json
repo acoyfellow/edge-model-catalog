@@ -1,14 +1,14 @@
 {
   "measured_on": "2026-12-30",
-  "scope": "bitnet-wasm (Pure-Rust 0-import WebAssembly SIMD ternary transformer engine) measured in local Node and local workerd. Nothing here was timed on Cloudflare's network.",
+  "scope": "bitnet-wasm (Pure-Rust 0-import 38,195 B WebAssembly SIMD ternary+Q4_0 engine): includes live Cloudflare Edge production 9-DO BitNet-2B-4T (lobe.customer0.dev/v1/bitnet/generate) + live /api/bitnet + local Node and workerd receipts.",
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "6733c74",
+    "commit": "e75efec",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 32220,
+    "wasm_bytes": 38195,
     "wasm_imports": 0,
-    "wasm_sha256": "62b63e4b7c665348484c2f75e50a2d07e7b703552d387cfb01560ad6fd7b36ce"
+    "wasm_sha256": "30d2721ff17145ee66dd38f9019aed8177b4c2f908f5375e5a7e98a9a346cb4c"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,24 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "bitnet-2b4t-live-9do-cloudflare-edge",
+      "model": "microsoft/bitnet-b1.58-2B-4T (9-DO LIVE Cloudflare Edge)",
+      "quant": "TQ2_0 -> TL1 trunk + INT8 SIMD head",
+      "backend": "TL1 + INT8",
+      "runtime": "Cloudflare Durable Objects (9 DOs, live production edge)",
+      "do_count": 9,
+      "prefill_ms_serial": 11194,
+      "decode_ms": 1479,
+      "decode_tokens": 8,
+      "decode_tok_per_s": 4.73,
+      "avg_trunk_ms": 174.9,
+      "avg_head_ms": 36.4,
+      "generated_text": "The capital of France is Paris.<|eot_id|>",
+      "golden_parity": "8/8",
+      "endpoint": "https://lobe.customer0.dev/v1/bitnet/generate",
+      "receipt_wasm_sha256": "30d2721ff17145ee66dd38f9019aed8177b4c2f908f5375e5a7e98a9a346cb4c"
+    },
     {
       "id": "falcon3-3b-1.58bit-do-shard-3l-workerd",
       "model": "tiiuae/Falcon3-3B-Instruct-1.58bit (3-layer DO shard)",
@@ -281,5 +299,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "a7c181ab907e82321c9e07b620eab585e2e332f248ce0eb69d3eba161d8baf3f"
+  "sha256": "cb00fe1ae756153ee2a817bb357a877b704cf4d22c779f9bcf2c610e25b7df58"
 }

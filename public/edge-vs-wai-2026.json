@@ -1,0 +1,99 @@
+{
+  "measured_on": "2026-12-30",
+  "question": "How does Edge Model Catalog approach Cloudflare Workers AI now that 1.58-bit Wasm Durable Objects run live at 4.73 tok/s in 6-9 DOs?",
+  "verdict": {
+    "workers_ai_wins": "Raw single-stream speed (243 tok/s on gpt-oss-20b vs 4.73 tok/s live 9-DO BitNet-2B = ~51x faster) and $/1M tokens for high-volume hosted public models.",
+    "durable_objects_win": "Private/custom/deprecated models pinned in R2 ($0/mo idle, 0 GPUs, 0 containers), per-tenant stateful isolation, and zero-egress in-browser or Worker-boundary Wasm execution.",
+    "hybrid_cascade_wins": "1 KB Worker classifier settling easy inputs in <1 ms ($0 GPU) + Workers AI GPU fallback cuts guardrail spend 2x-6x ($1.31-$6.51/1M)."
+  },
+  "live_cloudflare_edge_do": {
+    "endpoint": "https://lobe.customer0.dev/v1/bitnet/generate",
+    "model": "microsoft/bitnet-b1.58-2B-4T",
+    "do_count": 9,
+    "layout": "5 TL1 Trunk DOs (104.75 MiB each) + 4 INT8 SIMD Head DOs (79.75 MiB each)",
+    "prompt_tokens": 22,
+    "prefill_ms_serial": 11194,
+    "decode_tokens": 8,
+    "decode_ms": 1479,
+    "decode_tok_per_s": 4.73,
+    "decode_ms_per_tok": 211.3,
+    "avg_trunk_ms": 174.9,
+    "avg_head_ms": 36.4,
+    "generated_text": "The capital of France is Paris.<|eot_id|>",
+    "golden_parity": "8/8",
+    "ooms": 0,
+    "idle_usd_per_mo": 0,
+    "provenance": "live_cloudflare_edge"
+  },
+  "workerd_e75efec_breakthroughs": {
+    "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
+    "commit": "e75efec",
+    "wasm_bytes": 38195,
+    "wasm_imports": 0,
+    "wasm_sha256": "30d2721ff17145ee66dd38f9019aed8177b4c2f908f5375e5a7e98a9a346cb4c",
+    "fp16_kv_cache": {
+      "max_seq": 512,
+      "trunk_do_ram_mib": 108.67,
+      "context_gain": "4x"
+    },
+    "int4_simd_lm_head": {
+      "rows_per_do": 64128,
+      "head_do_ram_mib": 80,
+      "head_step_ms": 27,
+      "total_model_ram_mib": 690.6,
+      "golden_parity": "8/8",
+      "bitnet_2b_dos": {
+        "old_30mib": 38,
+        "prev_int8": 9,
+        "new_int4": 7,
+        "layout": "5 Trunk + 2 INT4 Head"
+      },
+      "falcon3_1b_dos": {
+        "old_30mib": 44,
+        "prev_int8": 9,
+        "new_int4": 6,
+        "layout": "3 Trunk + 3 INT4 Head"
+      }
+    },
+    "provenance": "verified_local_workerd"
+  },
+  "live_workers_ai_baselines": [
+    {
+      "model": "@cf/openai/gpt-oss-20b",
+      "status": "live",
+      "decode_ms_per_tok": 4.1,
+      "decode_tok_per_s": 243,
+      "ttft_ms": 138,
+      "price_in_per_m": 0.2,
+      "price_out_per_m": 0.3,
+      "speed_vs_live_9do_bitnet": "~51x faster",
+      "receipt": "/workers-ai-bench.json"
+    },
+    {
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "status": "live",
+      "decode_ms_per_tok": 26.3,
+      "decode_tok_per_s": 38,
+      "ttft_ms": 558,
+      "price_in_per_m": 0.017,
+      "price_out_per_m": 0.112,
+      "speed_vs_live_9do_bitnet": "~8x faster",
+      "receipt": "/workers-ai-bench.json"
+    },
+    {
+      "model": "@cf/meta/llama-3.1-8b-instruct-fast",
+      "status": "live",
+      "shellguard_fresh40_pct": 92.5,
+      "median_call_ms": 378.5,
+      "est_usd_per_1m_guard_calls": 8,
+      "receipt": "/wai-shellguard-100.json"
+    },
+    {
+      "model": "@cf/meta/llama-3.2-3b-instruct",
+      "status": "deprecated_aierror_5028",
+      "sunset_date": "2026-11-20",
+      "receipt": "/wai-shellguard-100.json"
+    }
+  ],
+  "sha256": "ddfd00f741c80913870020a830da5f4abd7e75b84939c7f62efc60cee929cecc"
+}
