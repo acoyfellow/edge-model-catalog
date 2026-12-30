@@ -7,7 +7,7 @@ const VOCAB = [
   'r','s','t','u','v','w','x','y','z','{','|','}','~',
 ];
 const CHAR_TO_ID = new Map(VOCAB.map((ch, i) => [ch, i]));
-export const WASM_BYTES = 35132;
+export const WASM_BYTES = 32220;
 
 let cached = null;
 
