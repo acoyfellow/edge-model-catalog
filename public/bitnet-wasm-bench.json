@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "e75efec",
+    "commit": "747e675",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 38195,
+    "wasm_bytes": 41769,
     "wasm_imports": 0,
-    "wasm_sha256": "30d2721ff17145ee66dd38f9019aed8177b4c2f908f5375e5a7e98a9a346cb4c"
+    "wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,42 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "moonclimb-rung1-1do-bitnet2b-workerd",
+      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 1 · 1-DO streamed · 30L)",
+      "quant": "TQ2_0 -> TL1 + INT4 streamed head + FP16 KV",
+      "backend": "TL1 + INT4",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1 DO)",
+      "dos_used": 1,
+      "peak_wasm_mem_mib": 30.31,
+      "headroom_mib": 97.69,
+      "decode_tok_per_s": 0.9,
+      "prefill_ms": 18781,
+      "total_fetch_ms": 22930,
+      "total_compute_ms": 2706,
+      "content_parity": "7/7 exact content tokens ('The capital of France is Paris.'); 89% I/O bound vs 4.95 tok/s resident 7-DO",
+      "receipt_wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152",
+      "source_file": "receipts/moonclimb-rung1-1do-bitnet2b-workerd.json"
+    },
+    {
+      "id": "moonclimb-rung2-falcon3-7b-workerd",
+      "model": "tiiuae/Falcon3-7B-Instruct-1.58bit (Rung 2 · 7.5B DO shard · 512-ctx)",
+      "quant": "I2_S -> TL1",
+      "backend": "TL1",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
+      "shard_layers": 1,
+      "total_model_layers": 28,
+      "max_seq": 512,
+      "peak_wasm_mem_mib": 60.94,
+      "load_ms": 37,
+      "ms_per_layer": 8.9,
+      "extrapolated_28layer_trunk_ms": 249.2,
+      "old_catalog_dos": 105,
+      "new_total_dos_with_int4_head": 18,
+      "do_reduction_pct": 82.9,
+      "receipt_wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152",
+      "source_file": "receipts/moonclimb-rung2-falcon3-7b-workerd.json"
+    },
     {
       "id": "bitnet-2b4t-live-7do-cloudflare-edge",
       "model": "microsoft/bitnet-b1.58-2B-4T (7-DO LIVE Cloudflare Edge · 512-ctx · INT4 head)",
@@ -300,5 +336,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "3b3a1d521e4c6d9adbafc18b87775a6197f08515bd8d5dfa4ab1b549a34f4c39"
+  "sha256": "f3467ea4fa4454bed379a69fd47cce13079da1fbba85df4d003845af785013d0"
 }
