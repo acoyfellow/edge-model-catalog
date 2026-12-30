@@ -1,14 +1,14 @@
 {
   "measured_on": "2026-12-30",
-  "scope": "bitnet-wasm (Pure-Rust 0-import 38,195 B WebAssembly SIMD ternary+Q4_0 engine): includes live Cloudflare Edge production 9-DO BitNet-2B-4T (lobe.customer0.dev/v1/bitnet/generate) + live /api/bitnet + local Node and workerd receipts.",
+  "scope": "bitnet-wasm (pure-Rust, 0-import WebAssembly SIMD engine): live Cloudflare Edge BitNet-2B-4T runs, the live /api/bitnet demo (an older 38,195 B build), and local Node and workerd receipts. source.wasm_bytes is the newest build, not the one /api/bitnet runs.",
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "ce71d58",
+    "commit": "05d39da",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 81106,
+    "wasm_bytes": 88960,
     "wasm_imports": 0,
-    "wasm_sha256": "41af64bfc96b926a16d4f4ac0b5066e9ebab5381e10d22352ca0ed84b5a369a9"
+    "wasm_sha256": "3d73ffba51625fca89ec15a9c31e400b85f48787b71297211b3f7f316e8f5258"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -107,6 +107,36 @@
   },
   "track_b_transformers": [
     {
+      "id": "hf-hunter-cycle2-ornith9b-q4k-simd-q6k-workerd",
+      "model": "ornith-ai/Ornith-1.5-9B-GGUF (Ornith-1.5-9B-Q4_K_M.gguf) (HF Hunter Cycle 2 · partial layer 0)",
+      "quant": "Q4_K (ggml type 12) + Q6_K (ggml type 14)",
+      "backend": "SIMD128 (relaxed-simd)",
+      "runtime": "Apple M4 (local workerd, 1T)",
+      "arch": "qwen35",
+      "peak_wasm_mem_mib": 102.06,
+      "fits_128mib_do": true,
+      "weights_mib": 98.52,
+      "q4k_tensors_ms_simd128": 14,
+      "q4k_tensors_ms_scalar_same_host": 50,
+      "q4k_speedup_same_host": 3.57,
+      "q6k_attn_qkv_ms": 4.38,
+      "q4k_parity_max_diff": 0.0000065,
+      "q6k_parity_max_diff": 0.00000465,
+      "recurrent_state_mib": 2.125,
+      "recurrent_ms_per_step_at_32": 0.226,
+      "recurrent_ms_per_step_at_128": 0.188,
+      "scope_limit": "Covers the 6 Q4_K tensors of layer 0 only. Not a full layer: ffn_down.weight (Q6_K, 39.38 MiB) is excluded. Adding it would bring this shard to about 141 MiB, over the 128 MiB limit, so a full layer needs a split or a smaller quant.",
+      "recurrent_scope": "DeltaNet and conv1d kernels were timed with synthetic inputs and fixed gates, not as part of a running model. The model also uses full attention every 4th layer, which still needs a growing KV cache.",
+      "end_to_end_generation": false,
+      "built_by": "DeepSeek v4.1 Flash",
+      "checked_by": "Gemini 4 Neon (fresh clone, identical Wasm rebuild, re-ran parity and workerd bench; same Apple M4 host)",
+      "numbers_from": "checker run",
+      "fix_rounds": 0,
+      "receipt_sha256": "026cdc5ba19242ef641a987de12129d15719b997735da2b8d498fd4e2f0e070c",
+      "receipt_wasm_sha256": "3d73ffba51625fca89ec15a9c31e400b85f48787b71297211b3f7f316e8f5258",
+      "source_file": "receipts/hf-hunter-c2-q4k-simd-q6k-deltanet.json"
+    },
+    {
       "id": "hf-hunter-cycle1-ornith9b-q4k-workerd",
       "model": "ornith-ai/Ornith-1.5-9B-GGUF (Ornith-1.5-9B-Q4_K_M.gguf) (HF Hunter Cycle 1 · Q4_K Layer 0 · qwen35 9B)",
       "quant": "Q4_K (ggml type 12, 256w/144B = 4.50 bpw, backend=4, llama.cpp parity maxDiff=7.78e-4)",
@@ -130,7 +160,8 @@
         "unknown": 2
       },
       "receipt_wasm_sha256": "41af64bfc96b926a16d4f4ac0b5066e9ebab5381e10d22352ca0ed84b5a369a9",
-      "source_file": "receipts/hf-hunter-cycle1-ornith9b-q4k-workerd.json"
+      "source_file": "receipts/hf-hunter-cycle1-ornith9b-q4k-workerd.json",
+      "scope_limit": "Covers the 6 Q4_K tensors of layer 0 only. Not a full layer: ffn_down.weight (Q6_K, 39.38 MiB) is excluded. attn_qkv.weight (Q6_K) is also excluded."
     },
     {
       "id": "moonclimb-rung7-int8-kv-context-workerd",
@@ -490,5 +521,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "5df06a8d9663f51aefe97264b0c75c98cf8b1927fd4b19975bc03efe71f59ed7"
+  "sha256": "8a1bccc2681330452b4623106c1832db9fa59b674450b8fa584e2a8defca0ec8"
 }
