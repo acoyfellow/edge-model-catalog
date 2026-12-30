@@ -648,7 +648,9 @@ test('bitnet-wasm-bench.json SHA-256 matches, has zero host path leaks, and is p
   const { sha256, ...body } = doc;
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
   assert.equal(doc.source.wasm_imports, 0);
-  assert.equal(doc.track_b_transformers.length, 23);
+  assert.ok(doc.track_b_transformers.length >= 23);
+  assert.equal(new Set(doc.track_b_transformers.map((r) => r.id)).size, doc.track_b_transformers.length, 'duplicate receipt id');
+  for (const r of doc.track_b_transformers.filter((r) => /^hf-hunter-cycle/.test(r.id))) assert.ok(r.scope_limit, r.id + ' must say what it does not cover');
   const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(idx.includes('/bitnet-wasm-bench.json'));
