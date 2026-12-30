@@ -445,14 +445,20 @@ async function listGgufFiles(repo, fetcher) {
   }
 }
 
+// Files that sit beside a model but are not the model: vision projectors, LoRA adapters, importance matrices, draft heads.
+const GGUF_SIDE_FILE = /(^|[\/._-])(mmproj|lora|imatrix|mtp|draft)([\/._-]|$)/i;
+
 export function pickDefaultGguf(files) {
   if (!files.length) return null;
-  const prefs = [/q4_k_m\.gguf$/i, /q4_k_s\.gguf$/i, /q4_0\.gguf$/i, /q8_0\.gguf$/i, /q4/i];
+  const main = files.filter((f) => !GGUF_SIDE_FILE.test(f));
+  const pool = main.length ? main : files;
+  const end = (q) => new RegExp(`${q}(-00001-of-\\d{5})?\\.gguf$`, 'i');
+  const prefs = [end('q4_k_m'), end('q4_k_s'), end('q4_0'), end('p?tq1_0'), end('q8_0'), /q4/i];
   for (const re of prefs) {
-    const hit = files.find((f) => re.test(f));
+    const hit = pool.find((f) => re.test(f));
     if (hit) return hit;
   }
-  return files[0];
+  return pool[0];
 }
 
 export async function dissect(rawRepo, { fetcher = (...a) => fetch(...a), table }) {

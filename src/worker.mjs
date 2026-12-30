@@ -16,7 +16,7 @@ export async function handleDissect(request, ctx, deps = {}) {
     const repo = validateRepo(sp.get('repo'));
     const gguf = sp.get('gguf');
     const cache = deps.cache ?? globalThis.caches?.default;
-    const key = new Request(`${new URL(request.url).origin}/api/dissect?v=5&repo=${encodeURIComponent(repo)}${gguf ? `&gguf=${encodeURIComponent(gguf)}` : ''}`);
+    const key = new Request(`${new URL(request.url).origin}/api/dissect?v=6&repo=${encodeURIComponent(repo)}${gguf ? `&gguf=${encodeURIComponent(gguf)}` : ''}`);
     const hit = await cache?.match(key);
     if (hit) return hit;
     const payload = gguf
