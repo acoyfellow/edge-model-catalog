@@ -306,7 +306,48 @@
 </section>
 <section id="bitnet-wasm">
   <div class="head"><h2>BitNet-Wasm: 1.58-bit transformers in 31 KB of WebAssembly</h2>
-    <p><strong>Takeaway:</strong> A pure-Rust, 0-import WebAssembly SIMD engine (<code>30,957 B</code>) runs <code>BitNet-b1.58-2B-4T</code> at <strong>10.2 tok/s</strong> decode on Apple M4 and <strong>5.9 tok/s</strong> on AMD EPYC (1T), and runs a 844 KB TinyBitNet model at <strong>5,961 tok/s</strong> in local <code>workerd</code> (3 MiB RAM). <span class="tag">Local Node &amp; workerd · not Cloudflare edge</span></p></div>
+    <p><strong>Takeaway:</strong> A pure-Rust, 0-import WebAssembly SIMD engine (<code>30,957 B</code>) runs <code>BitNet-b1.58-2B-4T</code> at <strong>10.2 tok/s</strong> decode on Apple M4 and <strong>5.9 tok/s</strong> on AMD EPYC (1T), and runs a 844 KB TinyBitNet model at <strong>5,961 tok/s</strong> in local <code>workerd</code> (3 MiB RAM). <span class="tag">Live on Cloudflare Edge (/api/bitnet) + local receipts</span></p></div>
+  
+  <div style="margin:1.5rem 0 1.75rem;max-width:52rem">
+    <form id="bn-form" class="lp-form">
+      <label class="vh" for="bn-input">Describe a shell or SQL command</label>
+      <input id="bn-input" type="text" value="undo last git commit keep changes" autocomplete="off" spellcheck="false">
+      <button type="submit" class="lp-submit">Run on Cloudflare Edge</button>
+    </form>
+    <div class="lp-presets" id="bn-presets" aria-label="Example prompts">
+      <button type="button" class="link" data-q="undo last git commit keep changes">undo last git commit keep changes</button>
+      <button type="button" class="link" data-q="find files larger than 100mb">find files larger than 100mb</button>
+      <button type="button" class="link" data-q="sql top 5 users by order count">sql top 5 users by order count</button>
+      <button type="button" class="link" data-q="show disk usage human readable">show disk usage human readable</button>
+    </div>
+    <p id="bn-out" class="gw-note" aria-live="polite" style="margin-top:.5rem">Click <strong>Run on Cloudflare Edge</strong> to execute the 30,957 B 0-import 1.58-bit Wasm engine (<code>nl2cmd_bitnet.bnw1</code>, 875 KB) live on <code>catalog.customer0.dev/api/bitnet</code>.</p>
+  </div>
+  <script type="module">
+  const bnForm = document.getElementById("bn-form");
+  const bnInput = document.getElementById("bn-input");
+  const bnOut = document.getElementById("bn-out");
+  async function runEdgeBitnet(q) {
+    bnOut.textContent = "Running 1.58-bit Wasm on Cloudflare Edge…";
+    try {
+      const r = await fetch("/api/bitnet?q=" + encodeURIComponent(q));
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+      bnOut.innerHTML = "";
+      const code = document.createElement("code");
+      code.textContent = d.command || "(empty)";
+      code.style.fontWeight = "600";
+      const meta = document.createElement("span");
+      meta.textContent = " — " + d.colo + " edge · " + d.backend + " · " + d.infer_ms + " ms (" + d.tok_per_s + " tok/s) · " + d.peak_wasm_mem_mib + " MiB Wasm RAM · " + (d.cold ? ("cold load " + d.load_ms + " ms") : "warm isolate");
+      bnOut.append(code, meta);
+    } catch (e) {
+      bnOut.textContent = "Edge run failed: " + (e.message || e);
+    }
+  }
+  bnForm?.addEventListener("submit", (e) => { e.preventDefault(); runEdgeBitnet(bnInput.value); });
+  document.querySelectorAll("#bn-presets button").forEach((b) => {
+    b.addEventListener("click", () => { bnInput.value = b.dataset.q; runEdgeBitnet(b.dataset.q); });
+  });
+  </script>
   <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="bitnet-wasm verified benchmark runs">
     <table>
       <thead><tr><th>Model / Build</th><th>Runtime (1T)</th><th>Backend</th><th>Wasm RAM</th><th>Prefill / Cold</th><th>Decode speed</th><th>Parity</th></tr></thead>
