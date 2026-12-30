@@ -149,7 +149,7 @@
       "label": "M4 50x Live Burst",
       "date": "2026-12-29",
       "title": "50-Way Simultaneous Live Burst on lobe.customer0.dev (tier0-ai)",
-      "headline": "50/50 HTTP 200 · 0 5xx · 2.65 s total (18.9 rps) · 0 Tier-0 / 50 GPU · 82.0% blind (50 rows)",
+      "headline": "50/50 HTTP 200 · 0 5xx · 2.65 s total (18.9 rps) · 27 Tier-0 / 23 GPU · 82.0% blind (50 rows)",
       "delta": "Zero errors under 50 concurrent in-flight requests; 54% settled in-isolate with 0 DOs and 0 GPUs, max e2e 2,003 ms",
       "spore_repo": "https://spore.customer0.dev/acoyfellow/edge-model-catalog.git",
       "commit": "ddd2211",
