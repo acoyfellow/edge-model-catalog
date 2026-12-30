@@ -1,0 +1,23 @@
+{
+  "name": "lobe-guard",
+  "version": "0.1.0",
+  "description": "Self-hosted 1 KB classifier + Workers AI fallback for Cloudflare Workers. Zero dependencies.",
+  "type": "module",
+  "main": "./lobe-guard.mjs",
+  "types": "./lobe-guard.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lobe-guard.d.ts",
+      "import": "./lobe-guard.mjs"
+    }
+  },
+  "keywords": [
+    "cloudflare-workers",
+    "workers-ai",
+    "guardrails",
+    "prompt-injection",
+    "pii",
+    "edge-ai"
+  ],
+  "license": "MIT"
+}
