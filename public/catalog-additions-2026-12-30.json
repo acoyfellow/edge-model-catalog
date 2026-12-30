@@ -240,7 +240,7 @@
       "durable_objects": 11,
       "hops_per_token": 12,
       "hops_note": "1 embedding + 8 layer groups + 3 embedding shards read again as the tied output head",
-      "verdict": "popular but large",
+      "verdict": "fits by size",
       "license": "LFM Open License v1.0",
       "license_note": "No commercial license for entities with USD 10 million or more in annual revenue.",
       "downloads_last_30_days": 521631,
@@ -712,5 +712,6 @@
     "not_sized": 1,
     "comparison_notes": 1
   },
-  "sha256": "87b842d2c5122af674403bd94c04e2f3b3b4fe29d4294084cf819629ad444d57"
+  "verdict_note": "Fits by size means the weights pack into a small number of Durable Objects. It does not mean the model runs there: the items under missing still have to be built.",
+  "sha256": "5242ee18329ec3d0c69d57d2cc21f7fb671c1b1854d7a84e983fe02245fe0feb"
 }
