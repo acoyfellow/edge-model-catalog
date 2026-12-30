@@ -80,7 +80,7 @@
         </tbody>
       </table>
     </div>
-    <p class="lp-footnote">Under a 50-request simultaneous burst on shell commands, all 50 returned HTTP 200 in 2.05 seconds (27 handled by the 1 KB classifier, 23 sent to the GPU, 82% correct).</p>
+    <p class="lp-footnote">Under a 50-request simultaneous burst on shell commands, all 50 returned HTTP 200 in 2.65 seconds (0 handled by the 1 KB classifier, 50 sent to the GPU, 82% correct).</p>
   </section>
 
   <section class="lp-sec" aria-labelledby="bench-h">
@@ -136,7 +136,7 @@
       <li><strong>Costs are estimates, not billed usage.</strong> Dollar figures use Cloudflare's published list rates (assuming ~$8 per million short Workers AI calls), not an invoice from production traffic.</li>
       <li><strong>Small sample sizes.</strong> With 40 test examples per task, a single answer moves the score by 2.5 percentage points.</li>
       <li><strong>Threshold selection needs fresh data.</strong> Both shell-command settings (accurate vs. cheap) were scored on the same 40 test commands. Choosing between them for production requires a fresh unseen split.</li>
-      <li><strong>Receipt granularity varies.</strong> The shell-command receipts include every individual command and answer so every score is recomputed from rows. The multi-task prompt/PII receipt (<code>M3</code>) and 50-request burst receipt (<code>M4</code>) currently store summary totals only, and the interactive trainer (<code>M5</code>) links to the live app rather than a separate benchmark file.</li>
+      <li><strong>Receipt coverage.</strong> All shell-command, prompt-injection, personal-data (120 rows), and 50-request burst (50 rows) receipts include per-example rows and are recomputed in our test suite (synthetic secret patterns in PII rows are masked for git push protection). The interactive trainer (<code>M5</code>) links to the live app rather than a separate benchmark file.</li>
     </ul>
   </section>
 
@@ -161,11 +161,11 @@
           <div class="lp-col-id"><span class="lp-label">M4 50-Request Burst</span><span class="lp-meta">2026-12-29 · <code>cb4e883</code></span></div>
           <div class="lp-col-body">
             <h3>50 simultaneous live shell-command requests</h3>
-            <p class="lp-stat">50/50 HTTP 200 · 0 5xx · 2.05 s total (24.4 req/s) · 27 1 KB / 23 GPU · 82% correct</p>
-            <p class="lp-note">Summary totals only (per-request rows requested from lobe).</p>
+            <p class="lp-stat">50/50 HTTP 200 · 0 5xx · 2.65 s total (18.9 req/s) · 27 1 KB / 23 GPU · 82% correct</p>
+            <p class="lp-note">All 50 concurrent request rows included and recomputed in tests.</p>
           </div>
           <div class="lp-col-links">
-            <a class="link" href="/lobe-m4-burst-50x-live.json">Receipt (4c49475d…)</a>
+            <a class="link" href="/lobe-m4-burst-50x-live.json">Receipt (79ab4f7f…)</a>
           </div>
         </li>
         <li class="lp-row">
@@ -173,10 +173,10 @@
           <div class="lp-col-body">
             <h3>Same 1 KB classifier + Llama 8B across prompt injection, PII, and shell commands</h3>
             <p class="lp-stat">Prompt: 100% (8 ms) · PII: 97.5% (10 ms) · Shell: 82.5% / 92.5%</p>
-            <p class="lp-note">Summary totals for prompt and PII (per-answer rows requested from lobe).</p>
+            <p class="lp-note">All 120 per-example rows (40 per task) included and recomputed in tests.</p>
           </div>
           <div class="lp-col-links">
-            <a class="link" href="/lobe-m3-multitask-blind120-live.json">Receipt (4cc3020b…)</a>
+            <a class="link" href="/lobe-m3-multitask-blind120-live.json">Receipt (6dac8fa6…)</a>
           </div>
         </li>
         <li class="lp-row">

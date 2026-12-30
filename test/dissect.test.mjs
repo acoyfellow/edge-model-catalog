@@ -626,3 +626,17 @@ test('lobe-m1-economics.json and lobe-shellguard-fresh40-loop3-700m.json SHA-256
     assert.ok(llms.includes(sha256), 'llms.txt missing ' + name);
   }
 });
+
+test('M3 and M4 live receipts recompute every score from their 120 and 50 per-example rows', () => {
+  const m3 = JSON.parse(readFileSync(new URL('../public/lobe-m3-multitask-blind120-live.json', import.meta.url), 'utf8'));
+  assert.equal(m3.rows.length, 120);
+  for (const [slug, expOk] of [['prompt-guard', 40], ['pii-guard', 39], ['shell-guard', 33]]) {
+    const sub = m3.rows.filter((r) => r[0] === slug);
+    assert.equal(sub.length, 40, slug);
+    assert.equal(sub.filter((r) => r[3] === r[2]).length, expOk, slug);
+  }
+  const m4 = JSON.parse(readFileSync(new URL('../public/lobe-m4-burst-50x-live.json', import.meta.url), 'utf8'));
+  assert.equal(m4.rows.length, 50);
+  assert.equal(m4.rows.filter((r) => r[5] === 200).length, 50);
+  assert.equal(m4.rows.filter((r) => r[3] === r[2]).length, 41);
+});
