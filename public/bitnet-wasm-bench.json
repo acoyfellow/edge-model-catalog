@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "2390d3b",
+    "commit": "30b5487",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 107337,
+    "wasm_bytes": 124178,
     "wasm_imports": 0,
-    "wasm_sha256": "f830060dd3c469b9d6a039ee0644c3e39ce8df1ee510a2f6f9517ec7054cbab1"
+    "wasm_sha256": "094773b6b51c31d99213987a2fabe13a5e9e3f34dfd1f32fc4aa178c6c839cdf"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,132 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "hf-hunter-cycle4-tinyasr-mel-encoder",
+      "model": "TelegramMessenger/TinyASR (HF Hunter Cycle 4 · audio log-mel frontend + encoder_embed only)",
+      "hf_repo": "TelegramMessenger/TinyASR",
+      "hf_revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+      "component": "kaldi log-mel fbank frontend plus encoder_embed (Conv2dSubsampling): 3 convs + ConvNeXt + out Linear + out_norm BiasNorm",
+      "quant": "original F32 checkpoint weights, f32 arithmetic (no requantisation)",
+      "backend": "SIMD128 (relaxed-simd), 0 imports",
+      "runtime": "Apple M4 (local workerd)",
+      "arch": "zipformer",
+      "end_to_end_generation": false,
+      "built_by": "DeepSeek (@cf/deepseek-ai/deepseek-v4.1-flash-1214)",
+      "checked_by": "Neon (gemini-4-neon), independent check, verdict PASS",
+      "numbers_from": "checker run",
+      "fix_rounds": 0,
+      "source_commit": "30b548731651fda8b9cb61e55f482b7ba0e6bafc",
+      "source_file": "receipts/hf-hunter-c4-tinyasr-mel-encoder.json",
+      "receipt_sha256": "9485ea8ac903217b04dff13fe16fc3cac985266d4bfae9fa9dca693fe681ba59",
+      "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
+      "receipt_wasm_sha256": "094773b6b51c31d99213987a2fabe13a5e9e3f34dfd1f32fc4aa178c6c839cdf",
+      "wasm_variants": [
+        {
+          "path": "track-b/wasm/transformer-relaxed.wasm",
+          "bytes": 124178,
+          "sha256": "094773b6b51c31d99213987a2fabe13a5e9e3f34dfd1f32fc4aa178c6c839cdf",
+          "imports": 0,
+          "exports": 61
+        },
+        {
+          "path": "track-b/wasm/transformer-simd.wasm",
+          "bytes": 126429,
+          "sha256": "e061d0d7f0d9e9dc576b11f649074496e26b0ef4fc4a71438c8be3e8d580a289",
+          "imports": 0,
+          "exports": 61
+        }
+      ],
+      "input": {
+        "audio": "jfk.wav (whisper.cpp sample, 16 kHz mono 16-bit PCM, 11.0 s of real speech)",
+        "samples": 176000,
+        "seconds": 11,
+        "fbank_frames": 1100,
+        "feature_shape": [
+          1100,
+          80
+        ],
+        "output_shape": [
+          546,
+          192
+        ]
+      },
+      "weights_mib": 2.334,
+      "weights_fetched": "16 encoder_embed tensors of checkpoints/float32/en-es-it-pt/model.safetensors fetched by HTTP Range only (18 range requests, 2.44 MiB of the 263.82 MiB checkpoint, 97% never fetched)",
+      "counted_mem_mib": 55.384,
+      "wasm_memory_mib": 54.313,
+      "js_buffers_mib": 1.071,
+      "counted_mem_note": "55.384 MiB counts Wasm memory plus JS buffers only; it leaves out the manifest, stream internals and runtime overhead",
+      "fits_128mib_do": true,
+      "load_ms": 9,
+      "compute_ms": 705,
+      "timings_ms": {
+        "fbank": 30,
+        "conv0": 51,
+        "conv4": 46,
+        "conv7": 125,
+        "convnext": 414,
+        "out_linear": 38,
+        "out_norm": 1
+      },
+      "node_cross_check_ms": 684.32,
+      "timings_note": "the in-repo receipt records the builder run (12 ms load, 807 ms compute); the numbers here are the checker's independent re-run in workerd 2026-12-27 / V8 16.1.169.4. workerd's performance.now() looks quantised to 1 ms in this build, so the node cross-check of the same binary (684.32 ms, sub-millisecond clock) is included as the finer measurement",
+      "output_sha256": "658bc5b35b17998a202dc959f23228c004e53226fc7edb21689f395ccef18b95",
+      "workerd_vs_node_bit_identical": true,
+      "parity": {
+        "vs_independent_float64_js_reference": {
+          "fbank": {
+            "max_abs": 0,
+            "max_rel": 0
+          },
+          "conv0": {
+            "max_abs": 6.406e-7,
+            "max_rel": 1.45e-7
+          },
+          "conv4": {
+            "max_abs": 0.000002244,
+            "max_rel": 6.505e-7
+          },
+          "conv7": {
+            "max_abs": 0.000009245,
+            "max_rel": 3.646e-7
+          },
+          "convnext": {
+            "max_abs": 0.00001226,
+            "max_rel": 4.089e-7
+          },
+          "out_linear": {
+            "max_abs": 0.000009932,
+            "max_rel": 2.623e-7
+          },
+          "end_to_end": {
+            "max_abs": 4.936e-7,
+            "max_rel": 3.336e-7,
+            "shape": [
+              546,
+              192
+            ]
+          }
+        },
+        "reference_note": "track-b/do-shard/tinyasr_ref.mjs, float64 JavaScript with no code shared with the Rust kernels; the log-mel reference uses a direct DFT rather than an FFT"
+      },
+      "tests": {
+        "npm_test": 7,
+        "page_tests": 6,
+        "parity": 5,
+        "fail": 0,
+        "skipped": 0
+      },
+      "tensors_run": 16,
+      "tensors_total_in_checkpoint": 790,
+      "tensor_inventory": "16 of 790 checkpoint tensors run, all of encoder_embed: conv.{0,4,7}.{weight,bias} (6), convnext.depthwise_conv.{weight,bias} (2), convnext.pointwise_conv1.{weight,bias} (2), convnext.pointwise_conv2.{weight,bias} (2), out.{weight,bias} (2), out_norm.{bias,log_scale} (2) — 611,953 params, 2.334 MiB F32, and all 16 ran. None of the component was left out.",
+      "omitted_tensors": [
+        "774 of the checkpoint's 790 tensors were not run (65,317,509 params, 249.167 MiB): the 6 Zipformer/Zapformer encoder stacks (760 tensors), encoder.downsample_output.bias, decoder.embedding.weight, decoder.conv.weight, joiner.*, lang_embed.weight, simple_am_proj.* and simple_lm_proj.*",
+        "the 774 omitted tensors were never fetched, allocated or run; only the 2.44 MiB of encoder_embed weights was requested over HTTP Range"
+      ],
+      "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
+      "scope_limit": "Runs the kaldi log-mel frontend and the encoder_embed input stage only, for one 11.0 s recording, producing 546 x 192 frames. This is NOT a transcription: the 6 Zipformer/Zapformer encoder stacks, the output downsampling, the decoder, the joiner, the language embedding and the TDT search were not run, so it is NOT the full encoder and NOT the full model. Measured in local workerd, not in a deployed Durable Object. The 55.384 MiB is a count of Wasm memory plus JS buffers."
+    },
     {
       "id": "hf-hunter-cycle3-vit-patch-merger",
       "model": "Qwen/Qwen4-35B-A3B (HF Hunter Cycle 3 · vision tower only)",
@@ -613,5 +739,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "97a0d55c66794b5382bdf9201f7fde422627a248374bff3e90437ec6149c1c31"
+  "sha256": "6a738478ac54c0f09efcc6181dea90205f0fb8fa27b2fc90c8a40357f64f9ba9"
 }
