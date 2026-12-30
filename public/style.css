@@ -202,6 +202,15 @@ footer p{color:var(--mut);margin-top:.5rem;font-size:.9375rem}
 }
 
 .lp-page{padding:clamp(2rem,5vw,4.5rem) var(--pad) clamp(4rem,8vw,7rem)}
+.lp-hero{max-width:52rem;padding-bottom:clamp(2.5rem,5vw,4rem);border-bottom:1px solid var(--line)}
+.lp-title{font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,4.5vw,3.4rem);line-height:1.12;letter-spacing:-.025em;max-width:22ch;margin:0}
+.lp-actions{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;margin-top:1.25rem}
+.lp-actions .link{min-height:44px;display:inline-flex;align-items:center}
+.lp-footnote{color:var(--mut);font-size:.9375rem;max-width:64ch;margin-top:1rem}
+.lp-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:54rem}
+.lp-list li{padding:1.1rem 0;border-bottom:1px solid var(--line);color:var(--mut);line-height:1.55}
+.lp-list strong{color:var(--ink);font-weight:500}
+.lp-list code{font:400 .875em/1.4 var(--mono);color:var(--ink)}
 .lp-mast{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:2.5rem clamp(2rem,6vw,7rem);align-items:end;padding-bottom:clamp(3rem,6vw,5rem);border-bottom:1px solid var(--line)}
 .lp-kicker{font:400 .8125rem/1.2 var(--mono);color:var(--mut);letter-spacing:.02em;margin-bottom:.75rem}
 .lp-figure{font-family:var(--serif);font-weight:300;font-variant-numeric:lining-nums;font-size:clamp(5.2rem,14vw,12rem);line-height:.84;letter-spacing:-.05em;margin-left:-.03em}

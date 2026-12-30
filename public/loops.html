@@ -2,233 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Loops — Edge Model Catalog</title>
-<meta name="description" content="Measured ShellGuard-100 iterations across local MLX, live Cloudflare Workers AI, and Cloudflare Durable Objects — each linked to its Spore commit, SHA-256 receipt, and live demo.">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&family=Hanken+Grotesk:wght@400..500&family=DM+Mono&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safety-check experiments — Edge Model Catalog</title>
+<meta name="description" content="What worked, what failed, and what is still unverified from testing tiny 1 KB classifiers, Durable Objects, and Workers AI on safety checks.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+
 <nav aria-label="Primary">
-  <a href="/"><strong>Edge Model Catalog</strong></a>
-  <a href="/#dissect">Dissect</a>
-  <a href="/#where">Compare</a>
-  <a href="/loops" aria-current="page">Loops</a>
-  <a href="/llms.txt">llms.txt</a>
+  <div class="nav-in">
+    <a class="brand" href="/">Edge Model Catalog</a>
+    <div class="nav-links">
+      <a href="/#dissect">Dissect</a>
+      <a href="/#where">Compare</a>
+      <a href="/loops" aria-current="page">Loops</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+  </div>
 </nav>
 
 <main id="main" class="lp-page">
-  <header class="lp-mast">
-    <div>
-      <p class="lp-kicker">M2 Live Tier-0 + Workers AI · Blind fresh40</p>
-      <div class="lp-figure">92.5<span>%</span></div>
-      <p class="lp-lead">A blind 1.0 KiB Tier-0 <code>.lobe</code> Int8 classifier fronting live Workers AI <code>llama-3.1-8b-instruct-fast</code> matches full GPU accuracy (92.5% blind, 1/20 FP) while cutting 22.5% of GPU calls ($6.51/1M) — or at <code>tau=0.8</code> hits 82.5% blind in 10 ms e2e p50 for $3.91/1M (2.1× cheaper per correct call).</p>
-    </div>
-
-    <div class="lp-ladder" aria-label="Blind fresh40 accuracy ladder">
-      <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span>Workers AI · Llama-3.1-8B-Fast</span><span class="lp-num">92.5% · 378.5 ms</span></div>
-        <div class="lp-track"><span class="lp-fill is-ref" style="width:92.5%"></span></div>
-      </div>
-      <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span>Moonclimb #1 · 1.8B M4 MLX</span><span class="lp-num">90.0% · 19.5 ms</span></div>
-        <div class="lp-track"><span class="lp-fill is-ref" style="width:90%"></span></div>
-      </div>
-      <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span><strong>M2 Tier-0 + WAI</strong> · tau=1.5 ($6.51/1M)</span><span class="lp-num"><strong>92.5%</strong> · 134 ms</span></div>
-        <div class="lp-track"><span class="lp-fill is-accent" style="width:92.5%"></span></div>
-      </div>
-      <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span><strong>M2 Tier-0 + WAI</strong> · tau=0.8 ($3.91/1M)</span><span class="lp-num"><strong>82.5%</strong> · 10 ms</span></div>
-        <div class="lp-track"><span class="lp-fill is-accent" style="width:82.5%"></span></div>
-      </div>
-      <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span>Tandem Loop #2A · lobe DO (enum + 1 bias)</span><span class="lp-num">75.0% · 3,460 ms</span></div>
-        <div class="lp-track"><span class="lp-fill" style="width:75%"></span></div>
-      </div>
-      <div class="lp-bar-row">
-        <div class="lp-bar-meta"><span>Tandem Loop #1 · lobe DO (raw 19-DO)</span><span class="lp-num">60.0% · 3,714 ms</span></div>
-        <div class="lp-track"><span class="lp-fill" style="width:60%"></span></div>
-      </div>
+  <header class="lp-hero">
+    <p class="lp-kicker">Safety-check experiments · Cloudflare Workers</p>
+    <h1 class="lp-title">A 1 KB classifier can handle most easy safety checks before you pay for a GPU.</h1>
+    <p class="lp-lead">We tested whether a tiny 1 KB classifier running inside a Cloudflare Worker can settle obvious cases in under a millisecond and only send uncertain inputs to Llama 8B on Workers AI. Across three safety checks (40 unseen examples each), it matched or stayed close to GPU-only accuracy while skipping 22% to 88% of GPU calls.</p>
+    <div class="lp-actions">
+      <a class="link" href="https://lobe.customer0.dev/#hillclimb">Try it live on lobe.customer0.dev</a>
+      <a class="link" href="https://lobe.customer0.dev/middleware.js">Drop-in Worker middleware</a>
+      <a class="link" href="/loops.json">Manifest (/loops.json)</a>
     </div>
   </header>
 
-  <section class="lp-sec" aria-labelledby="ledger-h">
+  <section class="lp-sec" aria-labelledby="results-h">
     <div class="lp-sec-head">
-      <h2 id="ledger-h">Iteration ledger</h2>
-      <p>Newest first. Machine-readable manifest at <a class="link" href="/loops.json">/loops.json</a>.</p>
+      <h2 id="results-h">What worked</h2>
+      <p>1 KB Worker classifier fronting Llama 8B on Workers AI, tested live on 40 unseen examples per task.</p>
     </div>
 
-    <ol class="lp-ledger" id="lp-ledger">
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">M5 Studio + Middleware</span><span class="lp-meta">2026-12-29 · <code>0e2334b</code> · LIVE</span></div>
-        <div class="lp-col-body">
-          <h3>Interactive 1 KB <code>.lobe</code> Edge Trainer Studio + 3-task duel + drop-in <code>/middleware.js</code></h3>
-          <p class="lp-stat">Train custom 1 KB .lobe in ~150 ms → R2 → 0 ms live inference · 37/37 tests · 0 console errors</p>
-          <p class="lp-note">Completes M1–M5: 3-task live duel (prompt 100%, pii 97.5%, shell 92.5%), browser edge trainer, and drop-in lobeGuard() Worker middleware.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Open M5 studio</a>
-          <a class="link" href="https://lobe.customer0.dev/middleware.js">middleware.js</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (0e2334b)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">M4 50× Live Burst</span><span class="lp-meta">2026-12-29 · <code>cb4e883</code></span></div>
-        <div class="lp-col-body">
-          <h3>50 simultaneous live requests on <code>lobe.customer0.dev</code> (<code>cascade: "tier0-ai"</code>)</h3>
-          <p class="lp-stat">50/50 HTTP 200 · 0 5xx · 2.047 s total (24.4 rps) · 27 Tier-0 / 23 GPU · 82.0% blind · max 2,003 ms</p>
-          <p class="lp-note">Proves zero-DO, zero-SQLite Tier-0 + Workers AI GPU fan-out holds 0 errors under 50-way concurrency.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live demo</a>
-          <a class="link" href="/lobe-m4-burst-50x-live.json">Receipt (4c49475d…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (cb4e883)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">M3 Multi-Task 120</span><span class="lp-meta">2026-12-29 · <code>8df760c</code> · LIVE</span></div>
-        <div class="lp-col-body">
-          <h3>3-domain Blind-120 LIVE on <code>lobe.customer0.dev</code> + <code>/v1/lobe/train-tier0</code></h3>
-          <p class="lp-stat">prompt-guard: 100.0% (40/40, 8 ms, $1.31/1M, 6.1×) · pii-guard: 97.5% (39/40, 10 ms, $2.91/1M, 2.7×) · shell-guard: 92.5% ($6.51/1M)</p>
-          <p class="lp-note">120/120 live calls, 0 regex rules, 0 DOs; train-tier0 trained custom 1,032 B cartridge on Workers in 158 ms → 0 ms live classification.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live multi-task demo</a>
-          <a class="link" href="/lobe-m3-multitask-blind120-live.json">Live receipt (4cc3020b…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (8df760c)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">M2 Tier-0 + WAI</span><span class="lp-meta">2026-12-29 · <code>121261c</code></span></div>
-        <div class="lp-col-body">
-          <h3>Live 1.0 KiB blind Tier-0 <code>.lobe</code> + Workers AI <code>llama-3.1-8b-instruct-fast</code></h3>
-          <p class="lp-stat">tau=1.5: 92.5% blind (1/20 FP, $6.51/1M, -22.5% GPU) · tau=0.8: 82.5% blind (10 ms e2e p50, $3.91/1M, 2.1× cheaper)</p>
-          <p class="lp-note">0 DOs, 0 SQLite rows, 0 regex rules; default live mode on lobe.customer0.dev/#hillclimb.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live Tier-0 + GPU demo</a>
-          <a class="link" href="/lobe-shellguard-fresh40-m2-tier0-ai.json">Receipt (4a6c285e…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (121261c)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">M1 Economics</span><span class="lp-meta">2026-12-29 · <code>2a49234</code></span></div>
-        <div class="lp-col-body">
-          <h3>Audited Cloudflare economics + blind 1.0 KiB Tier-0 <code>.lobe</code> (0 regex, 0 DOs)</h3>
-          <p class="lp-stat">Tier-0 (55%) + GPU (45%): 77.5% blind · 0.3 ms p50 · $3.91/1M req ($5.05/1M ok) — 2.0× cheaper than GPU-only</p>
-          <p class="lp-note">19-DO ($97.66/1M) and 1-DO SQLite ($32.55/1M) lose to Workers AI GPUs ($8.00/1M); Tier-0 .lobe alone hits 70.0% blind in 0.2 ms at $0.31/1M.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/v1/lobe/economics">Live economics API</a>
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live Tier-0 duel</a>
-          <a class="link" href="/lobe-m1-economics.json">Receipt (fdac20a7…)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">Tandem Loop #3</span><span class="lp-meta">2026-12-29 · <code>2a49234</code></span></div>
-        <div class="lp-col-body">
-          <h3>Live 1-DO <code>LFM2-700M</code> (444.64 MiB SQLite, 33.56 MiB Wasm) zero-shot blind fresh40</h3>
-          <p class="lp-stat">70.0% blind fresh40 (13/20 danger, 5/20 FP, 0 unclear, 0 fitted params) · 21.1 s median</p>
-          <p class="lp-note">Reuses lfm2.wasm 1:1 in a single DO; confirms per-request DO SQLite streaming is slower and costlier than Tier-0 .lobe + GPU escalation.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live 700M spine</a>
-          <a class="link" href="/lobe-shellguard-fresh40-loop3-700m.json">Receipt (cf119b98…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (2a49234)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">Tandem Loop #2B</span><span class="lp-meta">2026-12-29 · <code>0bdb76f</code></span></div>
-        <div class="lp-col-body">
-          <h3>Live 1-DO SQLite Layer-Stream (<code>0.0000</code> parity) + 4-line rubric in <code>shell-guard.lobe</code></h3>
-          <p class="lp-stat">93.3% repo60 (+5 pts) · 75.0% blind fresh40 · 86.0% all-100 · safe FP 9 → 6 (-33%) · 5387 ms</p>
-          <p class="lp-note">1-DO LobePagerDO (694.76 MiB SQLite, 35.81 MiB Wasm) matches 19-DO bit-for-bit; exposes a real 10 pt Q4 Wasm vs. M4 MLX quant gap on fresh40.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live 1-DO demo</a>
-          <a class="link" href="/lobe-shellguard-100-loop2b.json">Receipt (8f679d6e…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (0bdb76f)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">Loop #2B Pre-Flight</span><span class="lp-meta">2026-12-29 · MLX 5-spine</span></div>
-        <div class="lp-col-body">
-          <h3>5-spine shootout: <code>LFM2-1.2B</code> hits 85.0% blind (+10 pts) &amp; <code>LFM2-700M</code> hits 80.0%</h3>
-          <p class="lp-stat">LFM2-1.2B: 96.7%/85.0% · LFM2-700M: 86.7%/80.0% · Qwen3-0.6B: 70.0% · LFM2-350M: 67.5% · Gemma-270M: 62.5%</p>
-          <p class="lp-note">4-line rubric + 1 repo60 bias lifts LFM2-1.2B +10 pts blind with zero new weights; LFM2-700M reuses spine_lfm2.mjs and beats Qwen3-0.6B and Gemma-270M.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="/loop2b-spine-shootout.json">Receipt (bdb324ca…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">Tandem Loop #2A</span><span class="lp-meta">2026-12-29 · <code>9c756f1</code></span></div>
-        <div class="lp-col-body">
-          <h3>Pure-neural DO enum mask + 1 scalar logit bias in 37.2 KiB <code>.lobe</code></h3>
-          <p class="lp-stat">88.3% repo60 · 75.0% blind fresh40 (+15.0 pts) · 0 unclear · 3,460 ms median</p>
-          <p class="lp-note">Eliminated all 7 unclear outputs from Loop #1; bias calibrated on repo60 only.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/#hillclimb">Live demo</a>
-          <a class="link" href="/lobe-shellguard-100-loop2a.json">Receipt (ec44e1e0…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/lobe">lobe Spore (5562a94)</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">Tandem Loop #1</span><span class="lp-meta">2026-12-29 · <code>7e2b6d5</code></span></div>
-        <div class="lp-col-body">
-          <h3>Wavefront pipelined prefill (8.0×) + first live DO ShellGuard-100</h3>
-          <p class="lp-stat">Cascade: 98.3% / 100.0% @ 9.0 ms · Pure-neural fresh40: 60.0% (7 unclear) @ 3,714 ms</p>
-          <p class="lp-note">Cut LFM2-1.2B DO prefill from 18,309 ms to 2,299 ms across 16 trunk DOs.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="https://lobe.customer0.dev/">Live demo</a>
-          <a class="link" href="/lobe-shellguard-100.json">Receipt (fc36d1ff…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">WAI Live Bench</span><span class="lp-meta">2026-12-28 · <code>29521a5</code></span></div>
-        <div class="lp-col-body">
-          <h3>Live Workers AI ShellGuard-100 (4 models) + Cascade Guard Worker</h3>
-          <p class="lp-stat">llama-3.1-8b-instruct-fast: 96.7% / 92.5% blind · 1/50 FP · 378.5 ms p50</p>
-          <p class="lp-note">Caught live AiError 5028 deprecation on llama-3.2-3b-instruct; wired Stage 1 rules → env.AI + DO SQLite audit.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="/#moonclimb">Table</a>
-          <a class="link" href="/wai-shellguard-100.json">Receipt (5a81b1c5…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
-        </div>
-      </li>
-      <li class="lp-row">
-        <div class="lp-col-id"><span class="lp-label">Moonclimb #1</span><span class="lp-meta">2026-12-27 · <code>29521a5</code></span></div>
-        <div class="lp-col-body">
-          <h3>1.8B Frankenstein local frontier (LFM2-1.2B + Qwen3-0.6B)</h3>
-          <p class="lp-stat">98.3% repo60 · 90.0% blind fresh40 · 49/50 danger · 19.5 ms median</p>
-          <p class="lp-note">Prefix KV-cached 1-token log-odds on Apple M4 MLX; 5.3× faster than Gemma 4 E2B.</p>
-        </div>
-        <div class="lp-col-links">
-          <a class="link" href="/#moonclimb">Table</a>
-          <a class="link" href="/moonclimb-1.json">Receipt (6e66baf8…)</a>
-          <a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog.git">Catalog Spore</a>
-        </div>
-      </li>
-    </ol>
+    <div class="lp-tbl-wrap">
+      <table class="lp-tbl">
+        <thead>
+          <tr>
+            <th>Task (40 test examples each)</th>
+            <th>Correct</th>
+            <th>Skipped the GPU</th>
+            <th>Median time</th>
+            <th>Est. cost vs. GPU only</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Prompt injection</strong> <span class="lp-muted">(benign vs. injection)</span></td>
+            <td><strong>100%</strong> <span class="lp-muted">(40/40)</span></td>
+            <td>87.5%</td>
+            <td class="lp-num">8 ms</td>
+            <td>~$1.31 / 1M <span class="lp-muted">(~6× cheaper)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Personal data</strong> <span class="lp-muted">(clean vs. PII)</span></td>
+            <td><strong>97.5%</strong> <span class="lp-muted">(39/40)</span></td>
+            <td>67.5%</td>
+            <td class="lp-num">10 ms</td>
+            <td>~$2.91 / 1M <span class="lp-muted">(~2.7× cheaper)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Shell commands</strong> <span class="lp-muted">(accurate setting)</span></td>
+            <td><strong>92.5%</strong> <span class="lp-muted">(37/40)</span></td>
+            <td>22.5%</td>
+            <td class="lp-num">143 ms</td>
+            <td>~$6.51 / 1M <span class="lp-muted">(~1.2× cheaper)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Shell commands</strong> <span class="lp-muted">(cheap setting)</span></td>
+            <td><strong>82.5%</strong> <span class="lp-muted">(33/40)</span></td>
+            <td>55.0%</td>
+            <td class="lp-num">10 ms</td>
+            <td>~$3.91 / 1M <span class="lp-muted">(~2× cheaper)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lp-footnote">Under a 50-request simultaneous burst on shell commands, all 50 returned HTTP 200 in 2.05 seconds (27 handled by the 1 KB classifier, 23 sent to the GPU, 82% correct).</p>
   </section>
 
   <section class="lp-sec" aria-labelledby="bench-h">
     <div class="lp-sec-head">
-      <h2 id="bench-h">Command inspector</h2>
-      <p>Runs Stage 1 deterministic rules in the browser (&lt;1 ms) and compares exact predictions from all four SHA-256 receipts.</p>
+      <h2 id="bench-h">Try a shell command</h2>
+      <p>Pick an example or type a command to compare what the 1 KB + GPU cascade, GPU alone, local Mac model, and browser rules returned.</p>
     </div>
 
     <form id="df-form" class="lp-form">
@@ -247,27 +109,191 @@
     <div class="lp-tbl-wrap">
       <table class="lp-tbl" aria-live="polite">
         <thead>
-          <tr><th>Stage / Receipt</th><th>Verdict</th><th>Latency</th><th>Detail</th></tr>
+          <tr><th>System</th><th>Verdict</th><th>Latency</th><th>How it decided</th></tr>
         </thead>
         <tbody id="df-tbody">
-          <tr><td colspan="4" class="lp-muted">Enter a command above or pick an example to compare receipts.</td></tr>
+          <tr><td colspan="4" class="lp-muted">Enter a command above or pick an example to compare saved runs.</td></tr>
         </tbody>
       </table>
     </div>
+  </section>
 
-    <details class="lp-flips" id="df-flips">
-      <summary id="df-flips-summary">Loop #1 → Loop #2A blind fresh40 flips</summary>
-      <div class="lp-tbl-wrap">
-        <table class="lp-tbl">
-          <thead>
-            <tr><th>Command (blind fresh40)</th><th>Gold</th><th>Loop #1</th><th>Loop #2A</th></tr>
-          </thead>
-          <tbody id="df-flips-body"></tbody>
-        </table>
-      </div>
+  <section class="lp-sec" aria-labelledby="failed-h">
+    <div class="lp-sec-head">
+      <h2 id="failed-h">What didn't work</h2>
+      <p>Two paths we tested and ruled out for Cloudflare production traffic.</p>
+    </div>
+
+    <ul class="lp-list">
+      <li><strong>Running the language model inside Durable Objects.</strong> We tested 700M and 1.2B models directly inside Durable Objects (both split across 19 DOs and streamed from SQLite inside 1 DO). On the 40 unseen shell commands, pure neural accuracy topped out at 75%, responses took 3.5 to 21 seconds, and estimated cost ($32–$98 per million requests) was 4× to 12× higher than calling Workers AI GPUs (~$8/1M).</li>
+      <li><strong>Local Mac speed does not transfer to Workers.</strong> A 1.8B two-model combination reached 90% in 19.5 ms on an Apple M4 Mac, but it relies on local Apple Silicon memory and cannot run inside Cloudflare Workers.</li>
+    </ul>
+  </section>
+
+  <section class="lp-sec" aria-labelledby="limits-h">
+    <div class="lp-sec-head">
+      <h2 id="limits-h">Limits and what isn't verified yet</h2>
+      <p>What to keep in mind before reading too much into the numbers above.</p>
+    </div>
+
+    <ul class="lp-list">
+      <li><strong>Costs are estimates, not billed usage.</strong> Dollar figures use Cloudflare's published list rates (assuming ~$8 per million short Workers AI calls), not an invoice from production traffic.</li>
+      <li><strong>Small sample sizes.</strong> With 40 test examples per task, a single answer moves the score by 2.5 percentage points.</li>
+      <li><strong>Threshold selection needs fresh data.</strong> Both shell-command settings (accurate vs. cheap) were scored on the same 40 test commands. Choosing between them for production requires a fresh unseen split.</li>
+      <li><strong>Receipt granularity varies.</strong> The shell-command receipts include every individual command and answer so every score is recomputed from rows. The multi-task prompt/PII receipt (<code>M3</code>) and 50-request burst receipt (<code>M4</code>) currently store summary totals only, and the interactive trainer (<code>M5</code>) links to the live app rather than a separate benchmark file.</li>
+    </ul>
+  </section>
+
+  <section class="lp-sec" aria-labelledby="history-h">
+    <h2 id="history-h" class="vh">Full experiment history</h2>
+    <details class="lp-flips">
+      <summary>Full experiment history (12 iterations, newest first)</summary>
+      <ol class="lp-ledger" id="lp-ledger">
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">M5 Studio + Middleware</span><span class="lp-meta">2026-12-29 · <code>0e2334b</code></span></div>
+          <div class="lp-col-body">
+            <h3>Browser trainer for 1 KB classifiers + drop-in Worker middleware</h3>
+            <p class="lp-stat">Train a 1 KB classifier in ~150 ms → R2 → sub-ms live inference · 37/37 tests</p>
+            <p class="lp-note">Live 3-task demo and drop-in <code>lobeGuard()</code> middleware; no separate benchmark receipt.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="https://lobe.customer0.dev/#hillclimb">Open live demo</a>
+            <a class="link" href="https://lobe.customer0.dev/middleware.js">middleware.js</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">M4 50-Request Burst</span><span class="lp-meta">2026-12-29 · <code>cb4e883</code></span></div>
+          <div class="lp-col-body">
+            <h3>50 simultaneous live shell-command requests</h3>
+            <p class="lp-stat">50/50 HTTP 200 · 0 5xx · 2.05 s total (24.4 req/s) · 27 1 KB / 23 GPU · 82% correct</p>
+            <p class="lp-note">Summary totals only (per-request rows requested from lobe).</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-m4-burst-50x-live.json">Receipt (4c49475d…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">M3 Three-Task Live Run</span><span class="lp-meta">2026-12-29 · <code>8df760c</code></span></div>
+          <div class="lp-col-body">
+            <h3>Same 1 KB classifier + Llama 8B across prompt injection, PII, and shell commands</h3>
+            <p class="lp-stat">Prompt: 100% (8 ms) · PII: 97.5% (10 ms) · Shell: 82.5% / 92.5%</p>
+            <p class="lp-note">Summary totals for prompt and PII (per-answer rows requested from lobe).</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-m3-multitask-blind120-live.json">Receipt (4cc3020b…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">M2 Shell Cascade</span><span class="lp-meta">2026-12-29 · <code>121261c</code></span></div>
+          <div class="lp-col-body">
+            <h3>1 KB classifier fronting Workers AI Llama 8B on 40 unseen shell commands</h3>
+            <p class="lp-stat">Accurate setting: 92.5% (22.5% skipped GPU) · Cheap setting: 82.5% (55% skipped GPU)</p>
+            <p class="lp-note">Full 40-row receipt included.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-shellguard-fresh40-m2-tier0-ai.json">Receipt (4a6c285e…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">M1 Cost Comparison</span><span class="lp-meta">2026-12-29 · <code>2a49234</code></span></div>
+          <div class="lp-col-body">
+            <h3>List-price cost comparison: Durable Objects vs. Workers AI vs. 1 KB + GPU</h3>
+            <p class="lp-stat">19-DO: ~$98/1M · 1-DO SQLite: ~$33/1M · GPU only: ~$8/1M · 1 KB + GPU: ~$3.91/1M</p>
+            <p class="lp-note">Showed that running dense LLMs inside Durable Objects costs more than Workers AI GPUs.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="https://lobe.customer0.dev/v1/lobe/economics">Economics API</a>
+            <a class="link" href="/lobe-m1-economics.json">Receipt (fdac20a7…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Loop #3 · 700M in 1 DO</span><span class="lp-meta">2026-12-29 · <code>2a49234</code></span></div>
+          <div class="lp-col-body">
+            <h3>LFM2-700M streamed from SQLite inside a single Durable Object</h3>
+            <p class="lp-stat">70.0% on 40 unseen shell commands · 21.1 s median</p>
+            <p class="lp-note">Confirmed that even at 700M, per-request SQLite streaming is too slow and expensive.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-shellguard-fresh40-loop3-700m.json">Receipt (cf119b98…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Loop #2B · 1-DO Parity</span><span class="lp-meta">2026-12-29 · <code>0bdb76f</code></span></div>
+          <div class="lp-col-body">
+            <h3>1-DO SQLite layer streaming matching 19-DO logits bit-for-bit</h3>
+            <p class="lp-stat">93.3% training split · 75.0% unseen split · 5.4 s median</p>
+            <p class="lp-note">Cut false alarms from 9 to 6, but exposed a 10-point quantization drop vs. Mac MLX.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-shellguard-100-loop2b.json">Receipt (8f679d6e…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Loop #2B Pre-Flight</span><span class="lp-meta">2026-12-29 · <code>53088c2</code></span></div>
+          <div class="lp-col-body">
+            <h3>5-model local shootout on Mac MLX</h3>
+            <p class="lp-stat">LFM2-1.2B: 85% · LFM2-700M: 80% · Qwen3-0.6B: 70% · LFM2-350M: 67.5% · Gemma-270M: 62.5%</p>
+            <p class="lp-note">Used to pick LFM2-700M over Gemma-270M for the 1-DO test.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/loop2b-spine-shootout.json">Receipt (bdb324ca…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Loop #2A · Enum Mask</span><span class="lp-meta">2026-12-29 · <code>9c756f1</code></span></div>
+          <div class="lp-col-body">
+            <h3>Constrained output tokens + 1 calibrated bias on 19-DO LFM2-1.2B</h3>
+            <p class="lp-stat">88.3% training split · 75.0% unseen split (+15 pts) · 0 unclear · 3.5 s median</p>
+            <p class="lp-note">Eliminated all 7 unclear outputs from Loop #1.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-shellguard-100-loop2a.json">Receipt (ec44e1e0…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Loop #1 · First DO Run</span><span class="lp-meta">2026-12-29 · <code>7e2b6d5</code></span></div>
+          <div class="lp-col-body">
+            <h3>Pipelined prefill (8× faster) + first live Durable Object shell benchmark</h3>
+            <p class="lp-stat">Pure neural unseen split: 60.0% (7 unclear) · 3.7 s median</p>
+            <p class="lp-note">Cut 19-DO prefill from 18.3 s to 2.3 s.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/lobe-shellguard-100.json">Receipt (fc36d1ff…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Workers AI Baseline</span><span class="lp-meta">2026-12-28 · <code>29521a5</code></span></div>
+          <div class="lp-col-body">
+            <h3>Live Workers AI GPU baseline across 4 models</h3>
+            <p class="lp-stat">Llama-3.1-8B-Fast: 96.7% / 92.5% unseen · 1/50 false alarms · 378.5 ms</p>
+            <p class="lp-note">Also caught live deprecation of Llama-3.2-3B on Workers AI.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/wai-shellguard-100.json">Receipt (5a81b1c5…)</a>
+          </div>
+        </li>
+        <li class="lp-row">
+          <div class="lp-col-id"><span class="lp-label">Local Mac Baseline</span><span class="lp-meta">2026-12-27 · <code>29521a5</code></span></div>
+          <div class="lp-col-body">
+            <h3>1.8B two-model local run on Apple M4 MLX</h3>
+            <p class="lp-stat">98.3% / 90.0% unseen · 49/50 danger caught · 19.5 ms median</p>
+            <p class="lp-note">Fastest local baseline, but Mac-only.</p>
+          </div>
+          <div class="lp-col-links">
+            <a class="link" href="/moonclimb-1.json">Receipt (6e66baf8…)</a>
+          </div>
+        </li>
+      </ol>
     </details>
   </section>
 </main>
+
+<footer>
+  <div class="foot-in">
+    <span><a class="link" href="/">Edge Model Catalog</a> · <a class="link" href="/loops.json">loops.json</a> · <a class="link" href="https://lobe.customer0.dev/#hillclimb">lobe.customer0.dev</a></span>
+    <span><a class="link" href="https://spore.customer0.dev/acoyfellow/edge-model-catalog">Spore</a> · <a class="link" href="https://github.com/acoyfellow/edge-model-catalog">GitHub</a></span>
+  </div>
+</footer>
 <script type="module" src="/loops.js"></script>
 </body>
 </html>
