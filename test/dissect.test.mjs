@@ -648,9 +648,21 @@ test('bitnet-wasm-bench.json SHA-256 matches, has zero host path leaks, and is p
   const { sha256, ...body } = doc;
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
   assert.equal(doc.source.wasm_imports, 0);
-  assert.equal(doc.track_b_transformers.length, 9);
+  assert.equal(doc.track_b_transformers.length, 10);
   const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(idx.includes('/bitnet-wasm-bench.json'));
+  assert.ok(llms.includes(sha256));
+});
+
+test('catalog-swarm-resizer.json SHA-256 matches, has zero host leaks, and covers all 7 native ternary models', () => {
+  const raw = readFileSync(new URL('../public/catalog-swarm-resizer.json', import.meta.url), 'utf8');
+  assert.ok(!/\/Users\/|\/home\//.test(raw), 'host path leak');
+  const doc = JSON.parse(raw);
+  const { sha256, ...body } = doc;
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
+  assert.equal(doc.configs_fetched, 48);
+  assert.equal(doc.ternary_ready_now.length, 7);
+  const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
   assert.ok(llms.includes(sha256));
 });

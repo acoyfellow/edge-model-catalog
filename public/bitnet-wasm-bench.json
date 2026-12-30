@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "633fe3a",
+    "commit": "f03de4e",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 34986,
+    "wasm_bytes": 35132,
     "wasm_imports": 0,
-    "wasm_sha256": "646a2e0f545fcaaf1f166271e3a180b13fd3491380ae36c8cdef24f56899d069"
+    "wasm_sha256": "3d30178554f6b84c3364216ddd3380995b95e9cea59371962c427ffd0204a868"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,24 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "falcon3-1b-1.58bit-do-shard-6l-workerd",
+      "model": "tiiuae/Falcon3-1B-Instruct-1.58bit (6-layer DO shard)",
+      "quant": "I2_S -> TL1",
+      "backend": "TL1",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
+      "shard_layers": 6,
+      "total_model_layers": 18,
+      "peak_wasm_mem_mib": 97.75,
+      "fits_128mib_do": true,
+      "load_ms": 54,
+      "ms_per_6layer_step": 14.7,
+      "ms_per_layer": 2.45,
+      "extrapolated_18layer_trunk_ms": 44.1,
+      "trunk_dos_for_18_layers": 3,
+      "receipt_wasm_sha256": "3d30178554f6b84c3364216ddd3380995b95e9cea59371962c427ffd0204a868",
+      "source_file": "receipts/track-b-do-shard-falcon3-1b-workerd.json"
+    },
     {
       "id": "bitnet-2b4t-m4-emb-int8",
       "model": "microsoft/bitnet-b1.58-2B-4T (INT8 LM head)",
@@ -227,5 +245,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "c06c97c859761e557b7dfb0a76705db098d409b8d86180f98a2bda775d17c9cf"
+  "sha256": "20d7f93c324de34fe15b24e39c52a5a6c3eeac7d902f656bea42b5c0b11feebc"
 }
