@@ -673,7 +673,7 @@ test('edge-vs-wai-2026.json SHA-256 matches, has zero host leaks, and records li
   const doc = JSON.parse(raw);
   const { sha256, ...body } = doc;
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex'), sha256);
-  assert.equal(doc.live_cloudflare_edge_do.do_count, 9);
+  assert.equal(doc.live_cloudflare_edge_do.do_count, 7);
   assert.equal(doc.live_cloudflare_edge_do.golden_parity, '8/8');
   assert.equal(doc.workerd_e75efec_breakthroughs.wasm_imports, 0);
   const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');

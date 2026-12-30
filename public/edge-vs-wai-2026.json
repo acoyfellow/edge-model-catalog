@@ -9,16 +9,18 @@
   "live_cloudflare_edge_do": {
     "endpoint": "https://lobe.customer0.dev/v1/bitnet/generate",
     "model": "microsoft/bitnet-b1.58-2B-4T",
-    "do_count": 9,
-    "layout": "5 TL1 Trunk DOs (104.75 MiB each) + 4 INT8 SIMD Head DOs (79.75 MiB each)",
+    "do_count": 7,
+    "head_quant": "INT4_SIMD",
+    "max_seq": 512,
+    "layout": "5 TL1 Trunk DOs (512-ctx FP16 KV, 108.67 MiB each) + 2 INT4 SIMD Head DOs (80.00 MiB each)",
     "prompt_tokens": 22,
-    "prefill_ms_serial": 11194,
+    "prefill_ms_serial": 11308,
     "decode_tokens": 8,
-    "decode_ms": 1479,
-    "decode_tok_per_s": 4.73,
-    "decode_ms_per_tok": 211.3,
-    "avg_trunk_ms": 174.9,
-    "avg_head_ms": 36.4,
+    "decode_ms": 1530,
+    "decode_tok_per_s": 4.58,
+    "decode_ms_per_tok": 218.6,
+    "avg_trunk_ms": 164.9,
+    "avg_head_ms": 53.7,
     "generated_text": "The capital of France is Paris.<|eot_id|>",
     "golden_parity": "8/8",
     "ooms": 0,
@@ -95,5 +97,5 @@
       "receipt": "/wai-shellguard-100.json"
     }
   ],
-  "sha256": "ddfd00f741c80913870020a830da5f4abd7e75b84939c7f62efc60cee929cecc"
+  "sha256": "2566aaee43a538a009c10ec018fa3aed4f1423eff4b8094cd700ee3dc9a5851c"
 }

@@ -35,20 +35,20 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="cover">
   <nav aria-label="Sections">
-    <a href="#takeaways">Takeaways</a>
+    <a href="#collection">Browse models</a>
     <a href="#dissect">Dissect</a>
-    <a href="#where">Where to run</a>
-    <a href="#collection">51 models</a>
+    <a href="#where">Compare</a>
+    <a href="#takeaways">Why it exists</a>
     <a href="#workers-ai">Benchmarks</a>
     <a href="/loops">Loops</a>
-    <a href="#notes">API &amp; Notes</a>
+    <a href="#notes">API</a>
   </nav>
   <h1>Edge Model Catalog</h1>
-  <p class="lead">Decide where to run an open-weight AI model — <strong>Cloudflare Workers AI</strong>, <strong>Durable Objects</strong> ($0 idle, 0 GPUs), or <strong>a Mac</strong> — backed by zero-download Hugging Face inspection and SHA-256 benchmark receipts.</p>
+  <p class="lead">A browseable catalog of 51 open-weight AI models sized for Cloudflare’s edge. See what fits in Durable Objects, what belongs on Workers AI, or inspect any Hugging Face repo without downloading its weights.</p>
   <div class="lead-actions">
-    <a class="cta" href="#dissect">Dissect a Hugging Face repo</a>
-    <a class="link" href="#where">Compare Workers AI vs. Durable Objects</a>
-    <a class="link" href="#takeaways">Read the 4 conclusions</a>
+    <a class="cta" href="#collection">Browse 51 models</a>
+    <a class="link" href="#dissect">Dissect a Hugging Face repo</a>
+    <a class="link" href="#where">Compare two models</a>
   </div>
   <div class="stage">
     <canvas id="cloth" tabindex="0" role="button" aria-expanded="false" aria-label="51 strips, one per AI model, from 4 to 121 hops per token. Press Enter or click any strip to inspect it, and use Left or Right arrow keys to step through models."></canvas>
@@ -69,11 +69,64 @@
 
 <main id="main">
 
+<section id="collection">
+  <p class="kicker">Browse the catalog</p>
+  <div class="head"><h2>All 51 open-weight models</h2><p>Filter by architecture (MoE, Dense, Hybrid, Ternary), search by name, or sort by size and hops. Click any two models to compare them side by side. <a class="link" href="/catalog-swarm-resizer.json">100 MiB/DO re-sizer</a></p></div>
+  <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
+    <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p id="none" hidden>No models match that search. <button type="button" class="link" id="clear">Reset</button></p>
+  <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
+</section>
+
+<section id="pair" class="stone">
+  <p class="kicker">Catalog estimate diff</p>
+  <div class="head"><h2>Compare two catalog models</h2><p>Side-by-side Durable Object sizing estimates from the 51-model table above. Lower is better on every row. <span class="tag">Estimated</span></p></div>
+  <div class="names"><div><label class="vh" for="pa">First model</label><select id="pa"></select></div><div><label class="vh" for="pb">Second model</label><select id="pb"></select></div></div>
+  <div id="lines"></div>
+  <p id="verdict" aria-live="polite"></p>
+</section>
+
+<section id="dissect">
+  <p class="kicker">Tool 01 · Zero-download inspection</p>
+  <div class="head"><h2>Dissect any model</h2><p>Paste any public Hugging Face repo (safetensors or GGUF). We read only its config and tensor headers over HTTP Range — never the weights — and compute its Durable Object layout, R2 footprint, and weight-health provenance. <span class="tag">Live · /api/dissect</span></p></div>
+  <form id="dx-form" class="dx-form">
+    <label class="vh" for="dx-repo">Hugging Face repo ID</label>
+    <input id="dx-repo" name="repo" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" enterkeyhint="go">
+    <button type="submit" id="dx-go">Dissect</button>
+  </form>
+  <div class="tabs dx-picks" id="dx-picks" role="group" aria-label="Example models">
+    <button type="button">LiquidAI/LFM2-1.2B</button><button type="button">Qwen/Qwen3-0.6B</button><button type="button">deepseek-ai/DeepSeek-V3</button><button type="button">unsloth/gemma-3-270m-it</button>
+  </div>
+  <p id="dx-status" role="status"></p>
+  <div id="dx-out" hidden></div>
+  <noscript><p>This tool needs JavaScript. The same data is at <code>/api/dissect?repo=org/model</code>.</p></noscript>
+</section>
+
+<section id="where" class="stone">
+  <p class="kicker">Tool 02 · Placement decision</p>
+  <div class="head"><h2>Where should this run?</h2><p>Compare any two public Hugging Face repos across <strong>Durable Objects</strong> and <strong>Workers AI</strong> to get a concrete placement verdict with real latency, cost, and <code>.lobe</code> fit. <span class="tag">Live · /api/compare</span></p></div>
+  <form id="wh-form" class="dx-form">
+    <label class="vh" for="wh-a">First Hugging Face repo</label>
+    <input id="wh-a" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model A" maxlength="200" autocomplete="off" spellcheck="false">
+    <label class="vh" for="wh-b">Second Hugging Face repo</label>
+    <input id="wh-b" type="text" value="openai/gpt-oss-20b" placeholder="org/model B" maxlength="200" autocomplete="off" spellcheck="false">
+    <button type="submit" id="wh-go">Compare</button>
+  </form>
+  <div class="tabs dx-picks" id="wh-picks" role="group" aria-label="Example comparisons">
+    <button type="button" data-a="LiquidAI/LFM2-1.2B" data-b="openai/gpt-oss-20b">LFM2-1.2B vs gpt-oss-20b</button>
+    <button type="button" data-a="unsloth/gemma-3-270m-it" data-b="unsloth/Llama-3.2-3B-Instruct">Gemma-3-270M vs Llama-3.2-3B</button>
+    <button type="button" data-a="Qwen/Qwen3-30B-A3B" data-b="LiquidAI/LFM2-8B-A1B">Qwen3-30B-A3B vs LFM2-8B-A1B</button>
+  </div>
+  <p id="wh-status" role="status"></p>
+  <div id="wh-out" hidden></div>
+</section>
+
 <section id="takeaways">
-  <p class="kicker">Conclusions</p>
+  <p class="kicker">About this catalog</p>
   <div class="head">
-    <h2>What the measurements actually show</h2>
-    <p>Four rules distilled from live Workers AI runs, Cloudflare edge Durable Object receipts, 49 HTTP-Range weight scans, and Apple silicon benchmarks.</p>
+    <h2>What this catalog is &amp; why it exists</h2>
+    <p>Open-weight models come in dozens of architectures and quantizations, and it is hard to know whether a checkpoint belongs on Workers AI, Durable Objects, or a local laptop without downloading gigabytes of weights. This catalog sizes models from their headers alone and backs every recommendation with reproducible runs below.</p>
   </div>
   <div class="takeaways">
     <div class="takeaway">
@@ -116,59 +169,6 @@
   </div>
 </section>
 
-<section id="dissect">
-  <p class="kicker">Tool 01 · Zero-download inspection</p>
-  <div class="head"><h2>Dissect any model</h2><p>Paste any public Hugging Face repo (safetensors or GGUF). We read only its config and tensor headers over HTTP Range — never the weights — and compute its Durable Object layout, R2 footprint, and weight-health provenance. <span class="tag">Live · /api/dissect</span></p></div>
-  <form id="dx-form" class="dx-form">
-    <label class="vh" for="dx-repo">Hugging Face repo ID</label>
-    <input id="dx-repo" name="repo" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url" enterkeyhint="go">
-    <button type="submit" id="dx-go">Dissect</button>
-  </form>
-  <div class="tabs dx-picks" id="dx-picks" role="group" aria-label="Example models">
-    <button type="button">LiquidAI/LFM2-1.2B</button><button type="button">Qwen/Qwen3-0.6B</button><button type="button">deepseek-ai/DeepSeek-V3</button><button type="button">unsloth/gemma-3-270m-it</button>
-  </div>
-  <p id="dx-status" role="status"></p>
-  <div id="dx-out" hidden></div>
-  <noscript><p>This tool needs JavaScript. The same data is at <code>/api/dissect?repo=org/model</code>.</p></noscript>
-</section>
-
-<section id="where" class="stone">
-  <p class="kicker">Tool 02 · Placement decision</p>
-  <div class="head"><h2>Where should this run?</h2><p>Compare any two public Hugging Face repos across <strong>Durable Objects</strong> and <strong>Workers AI</strong> to get a concrete placement verdict with real latency, cost, and <code>.lobe</code> fit. <span class="tag">Live · /api/compare</span></p></div>
-  <form id="wh-form" class="dx-form">
-    <label class="vh" for="wh-a">First Hugging Face repo</label>
-    <input id="wh-a" type="text" value="LiquidAI/LFM2-1.2B" placeholder="org/model A" maxlength="200" autocomplete="off" spellcheck="false">
-    <label class="vh" for="wh-b">Second Hugging Face repo</label>
-    <input id="wh-b" type="text" value="openai/gpt-oss-20b" placeholder="org/model B" maxlength="200" autocomplete="off" spellcheck="false">
-    <button type="submit" id="wh-go">Compare</button>
-  </form>
-  <div class="tabs dx-picks" id="wh-picks" role="group" aria-label="Example comparisons">
-    <button type="button" data-a="LiquidAI/LFM2-1.2B" data-b="openai/gpt-oss-20b">LFM2-1.2B vs gpt-oss-20b</button>
-    <button type="button" data-a="unsloth/gemma-3-270m-it" data-b="unsloth/Llama-3.2-3B-Instruct">Gemma-3-270M vs Llama-3.2-3B</button>
-    <button type="button" data-a="Qwen/Qwen3-30B-A3B" data-b="LiquidAI/LFM2-8B-A1B">Qwen3-30B-A3B vs LFM2-8B-A1B</button>
-  </div>
-  <p id="wh-status" role="status"></p>
-  <div id="wh-out" hidden></div>
-</section>
-
-<section id="collection">
-  <p class="kicker">Reference catalog</p>
-  <div class="head"><h2>All 51 sized models</h2><p>Legacy 30 MiB/DO baseline table below; with the new 100 MiB/DO + INT4/INT8 head engine, all 7 native 1.58-bit models shrink by <strong>62%–79.5%</strong> (e.g. BitNet-2B 38→7 DOs, Falcon3-1B 44→6 DOs — see <a class="link" href="/catalog-swarm-resizer.json">48-model re-sizer</a>). <span class="tag">30 MiB baseline · 100 MiB re-sizer linked</span></p></div>
-  <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
-    <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
-  <p id="none" hidden>No models match that search. <button type="button" class="link" id="clear">Reset</button></p>
-  <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
-</section>
-
-<section id="pair" class="stone">
-  <p class="kicker">Catalog estimate diff</p>
-  <div class="head"><h2>Compare two catalog models</h2><p>Side-by-side Durable Object sizing estimates from the 51-model table above. Lower is better on every row. <span class="tag">Estimated</span></p></div>
-  <div class="names"><div><label class="vh" for="pa">First model</label><select id="pa"></select></div><div><label class="vh" for="pb">Second model</label><select id="pb"></select></div></div>
-  <div id="lines"></div>
-  <p id="verdict" aria-live="polite"></p>
-</section>
-
 <section id="workers-ai">
   <span id="gateway" aria-hidden="true" style="position:relative;top:-4rem;display:block;height:0;overflow:hidden"></span>
   <p class="kicker">Evidence 01 · Workers AI vs. Durable Objects</p>
@@ -190,7 +190,7 @@
         <tr class="hi"><td>Llama-3.2-1B</td><td>Deprecated <span class="sub">(2026-11-20 · AiError 5028)</span></td><td>$0.201 last <span class="sub">($0.027 in)</span></td><td>178 ms/tok</td><td>$0.59 / $0.20</td><td>1.0× price parity · DO stays pinned</td></tr>
         <tr class="hi"><td>Gemma-3-270M</td><td>Not hosted</td><td>—</td><td>65 ms/tok <span class="sub">(measured)</span></td><td>$0.11 / $0.05</td><td>DO-only · $0 idle</td></tr>
         <tr class="hi"><td>LFM2-1.2B</td><td>Not hosted</td><td>—</td><td>90 ms/tok <span class="sub">(measured)</span></td><td>$0.58 / $0.20</td><td>DO-only · ~1× small-model parity</td></tr>
-        <tr class="hi"><td>BitNet b1.58 2B4T <span class="sub">(9-DO LIVE · 7-DO INT4 ready)</span></td><td>Not hosted</td><td>—</td><td><strong>211 ms/tok</strong> <span class="sub">(4.73 tok/s live decode · 11.2 s serial prefill)</span></td><td>$0 idle <span class="sub">(9 DOs live / 7 DOs INT4)</span></td><td>DO-only · live 8/8 parity on edge</td></tr>
+        <tr class="hi"><td>BitNet b1.58 2B4T <span class="sub">(7-DO LIVE · 512-ctx · INT4 head)</span></td><td>Not hosted</td><td>—</td><td><strong>218 ms/tok</strong> <span class="sub">(4.58 tok/s live decode · 11.3 s serial prefill)</span></td><td>$0 idle <span class="sub">(7 DOs live: 5T + 2H)</span></td><td>DO-only · live 8/8 parity on edge</td></tr>
         <tr class="hi"><td>Falcon3-1B-1.58bit <span class="sub">(6-DO INT4 workerd)</span></td><td>Not hosted</td><td>—</td><td>~44 ms trunk <span class="sub">(3 trunk DOs · workerd extrap.)</span></td><td>$0 idle <span class="sub">(6 DOs total)</span></td><td>DO-only · 2× layers &amp; 3.8× faster/L vs Q4_0</td></tr>
         <tr class="hi"><td>Ling-mini-2.0</td><td>Not hosted</td><td>—</td><td>201 ms/tok</td><td>$1.22 / $0.25</td><td>DO-only · $0 idle</td></tr>
         <tr class="hi"><td>Custom <code>.lobe</code> / fine-tunes</td><td>Not hosted</td><td>—</td><td>65–180 ms/tok</td><td>$0.05–$0.30</td><td>DO-only · private weights, $0 idle</td></tr>
@@ -355,7 +355,7 @@
     <table>
       <thead><tr><th>Model / Build</th><th>Runtime (1T)</th><th>Backend</th><th>Wasm RAM</th><th>Prefill / Cold</th><th>Decode speed</th><th>Parity</th></tr></thead>
       <tbody>
-        <tr class="hi"><td><a class="link" href="https://lobe.customer0.dev/v1/bitnet/generate">BitNet-b1.58-2B-4T</a> <span class="sub">(9-DO LIVE Edge · 5T + 4H)</span></td><td>Cloudflare Edge (9 DOs)</td><td>TL1 + INT8</td><td>104.75 / 79.75 MiB</td><td>11.2 s serial (22 tok)</td><td><strong>4.73 tok/s</strong> <span class="sub">(211 ms/tok · 0 OOMs)</span></td><td>8/8 exact golden</td></tr>
+        <tr class="hi"><td><a class="link" href="https://lobe.customer0.dev/v1/bitnet/generate">BitNet-b1.58-2B-4T</a> <span class="sub">(7-DO LIVE Edge · 5T + 2H · 512-ctx)</span></td><td>Cloudflare Edge (7 DOs)</td><td>TL1 + INT4</td><td>108.67 / 80.00 MiB</td><td>11.3 s serial (22 tok)</td><td><strong>4.58 tok/s</strong> <span class="sub">(218 ms/tok · 0 OOMs)</span></td><td>8/8 exact golden</td></tr>
         <tr><td>BitNet-b1.58-2B-4T <span class="sub">(INT4 head + FP16 KV 512)</span></td><td>AMD EPYC (local <code>workerd</code>)</td><td>TL1 + INT4</td><td>108.67 / 80.00 MiB <span class="sub">(690.6 MiB tot)</span></td><td>4× context (512)</td><td><strong>27.0 ms head</strong> <span class="sub">(38 → 7 DOs)</span></td><td>8/8 exact golden</td></tr>
         <tr><td><a class="link" href="https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/">BitNet-b1.58-2B-4T</a> <span class="sub">(INT8 head · 30L)</span></td><td>Apple M4 (Node)</td><td>T2</td><td>865.9 MiB <span class="sub">(-303 MiB)</span></td><td>33.53 tok/s</td><td><strong>21.80 tok/s</strong> <span class="sub">(2.13×)</span></td><td>8/8 exact greedy</td></tr>
         <tr><td>BitNet-b1.58-2B-4T <span class="sub">(INT8 head · 30L)</span></td><td>AMD EPYC 9684X (Node)</td><td>TL1</td><td>865.9 MiB</td><td>11.56 tok/s</td><td><strong>8.63 tok/s</strong> <span class="sub">(1.54×)</span></td><td>8/8 exact greedy</td></tr>

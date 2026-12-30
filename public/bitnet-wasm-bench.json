@@ -107,18 +107,19 @@
   },
   "track_b_transformers": [
     {
-      "id": "bitnet-2b4t-live-9do-cloudflare-edge",
-      "model": "microsoft/bitnet-b1.58-2B-4T (9-DO LIVE Cloudflare Edge)",
-      "quant": "TQ2_0 -> TL1 trunk + INT8 SIMD head",
-      "backend": "TL1 + INT8",
-      "runtime": "Cloudflare Durable Objects (9 DOs, live production edge)",
-      "do_count": 9,
-      "prefill_ms_serial": 11194,
-      "decode_ms": 1479,
+      "id": "bitnet-2b4t-live-7do-cloudflare-edge",
+      "model": "microsoft/bitnet-b1.58-2B-4T (7-DO LIVE Cloudflare Edge · 512-ctx · INT4 head)",
+      "quant": "TQ2_0 -> TL1 trunk + INT4 SIMD head + FP16 KV",
+      "backend": "TL1 + INT4",
+      "runtime": "Cloudflare Durable Objects (7 DOs, live production edge)",
+      "do_count": 7,
+      "max_seq": 512,
+      "prefill_ms_serial": 11308,
+      "decode_ms": 1530,
       "decode_tokens": 8,
-      "decode_tok_per_s": 4.73,
-      "avg_trunk_ms": 174.9,
-      "avg_head_ms": 36.4,
+      "decode_tok_per_s": 4.58,
+      "avg_trunk_ms": 164.9,
+      "avg_head_ms": 53.7,
       "generated_text": "The capital of France is Paris.<|eot_id|>",
       "golden_parity": "8/8",
       "endpoint": "https://lobe.customer0.dev/v1/bitnet/generate",
@@ -299,5 +300,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "cb00fe1ae756153ee2a817bb357a877b704cf4d22c779f9bcf2c610e25b7df58"
+  "sha256": "3b3a1d521e4c6d9adbafc18b87775a6197f08515bd8d5dfa4ab1b549a34f4c39"
 }
