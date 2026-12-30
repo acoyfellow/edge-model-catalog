@@ -1,0 +1,716 @@
+{
+  "schema": "catalog-additions-v1",
+  "date": "2026-12-30",
+  "title": "Recently sized models",
+  "basis": "File sizes, tensor counts and tensor bytes are measured from file headers at pinned revisions. Durable Object counts and hops are calculated from them. No model was run for this file.",
+  "check": "Sizes were recomputed by a separate checker (Neon) with its own parser. Its numbers are used here.",
+  "do_cap_bytes": 104857600,
+  "do_cap_mib": 100,
+  "downloads_note": "Hugging Face downloads field, trailing 30 days, read 2026-12-30, for the repo named in the entry.",
+  "entries": [
+    {
+      "id": "bonsai-2.5-27b",
+      "model": "Ternary Bonsai 2.5 27B",
+      "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+      "files": [
+        "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"
+      ],
+      "type": "Ternary hybrid",
+      "type_detail": "PTQ1_0 weights at 1.75 bits each; 48 recurrent and 16 full-attention layers, no experts",
+      "file_bytes": 5993834848,
+      "header_bytes": 11120992,
+      "tensor_bytes": 5982713856,
+      "tensor_count": 851,
+      "tensors_by_type": [
+        {
+          "type": "PTQ1_0",
+          "tensors": 402,
+          "bytes": 5877760000
+        },
+        {
+          "type": "F32",
+          "tensors": 449,
+          "bytes": 104953856
+        }
+      ],
+      "packing": {
+        "kind": "layers",
+        "embedding": {
+          "bytes": 278118400,
+          "row_bytes": 1120,
+          "extra_bytes": 0
+        },
+        "layer_bytes": [
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488,
+          85894016,
+          85894016,
+          85894016,
+          81471488
+        ],
+        "head": {
+          "bytes": 278118400,
+          "row_bytes": 1120,
+          "extra_bytes": 20480
+        }
+      },
+      "durable_objects": 70,
+      "hops_per_token": 68,
+      "hops_note": "1 embedding + 64 layers + 3 output head",
+      "verdict": "local only",
+      "license": "apache-2.0",
+      "downloads_last_30_days": 1558638,
+      "missing": [
+        "PTQ1_0 decoder and matrix kernel",
+        "Hadamard transform on activations",
+        "qwen35 hybrid layers",
+        "support for a 248,320-token vocabulary",
+        "a place for 277.6 MiB of cache and recurrent state at 4,096 tokens"
+      ],
+      "missing_short": "PTQ1_0 kernel, Hadamard transform, qwen35 hybrid layers",
+      "comparison_note": {
+        "model": "Ternary Bonsai 2 27B",
+        "repo": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+        "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf",
+        "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+        "type": "Ternary hybrid",
+        "file_bytes": 5946648928,
+        "file_mib": 5671.17,
+        "header_bytes": 11120992,
+        "tensor_bytes": 5935527936,
+        "tensor_count": 851,
+        "tensors_by_type": [
+          {
+            "type": "PTQ1_0",
+            "tensors": 402,
+            "bytes": 5877760000
+          },
+          {
+            "type": "BF16",
+            "tensors": 96,
+            "bytes": 47185920
+          },
+          {
+            "type": "F32",
+            "tensors": 353,
+            "bytes": 10582016
+          }
+        ],
+        "durable_objects": 70,
+        "hops_per_token": 68,
+        "license": "apache-2.0",
+        "downloads_last_30_days": 1031608,
+        "note": "Earlier checkpoint with the same 70-DO, 68-hop packing, so it has no row of its own. The file is 45 MiB smaller because 96 tensors are BF16 instead of F32. The weights differ."
+      },
+      "check": {
+        "verdict": "PASS",
+        "round": 1,
+        "comparison_note_round": 2
+      },
+      "file_mib": 5716.17
+    },
+    {
+      "id": "lfm3-1.7b",
+      "model": "LFM3-1.7B",
+      "repo": "LiquidAI/LFM3-1.7B-GGUF",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+      "base_repo": "LiquidAI/LFM3-1.7B",
+      "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+      "files": [
+        "LFM3-1.7B-QAD-Q4_0.gguf"
+      ],
+      "type": "Hybrid",
+      "type_detail": "Q4_0 weights, Q6_K embedding; 13 convolution and 11 attention layers",
+      "file_bytes": 1049615680,
+      "header_bytes": 8247360,
+      "tensor_bytes": 1041368320,
+      "tensor_count": 287,
+      "tensors_by_type": [
+        {
+          "type": "Q4_0",
+          "tensors": 153,
+          "bytes": 824776704
+        },
+        {
+          "type": "Q6_K",
+          "tensors": 1,
+          "bytes": 215040000
+        },
+        {
+          "type": "F32",
+          "tensors": 133,
+          "bytes": 1551616
+        }
+      ],
+      "packing": {
+        "kind": "layers",
+        "embedding": {
+          "bytes": 215040000,
+          "row_bytes": 1680,
+          "extra_bytes": 8448
+        },
+        "layer_bytes": [
+          36069376,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376,
+          32492544,
+          36069376
+        ],
+        "head": null
+      },
+      "durable_objects": 11,
+      "hops_per_token": 12,
+      "hops_note": "1 embedding + 8 layer groups + 3 embedding shards read again as the tied output head",
+      "verdict": "popular but large",
+      "license": "LFM Open License v1.0",
+      "license_note": "No commercial license for entities with USD 10 million or more in annual revenue.",
+      "downloads_last_30_days": 521631,
+      "base_repo_downloads_last_30_days": 218888,
+      "missing": [
+        "per-head query and key norms",
+        "sigmoid attention gate",
+        "sliding-window mask with a second RoPE setting",
+        "partial RoPE",
+        "gated short convolution",
+        "mixed convolution and attention layer order",
+        "four norms per layer",
+        "lfm3 GGUF loader"
+      ],
+      "missing_short": "lfm3 loader, gated convolution, attention gate, sliding window, partial RoPE",
+      "check": {
+        "verdict": "PASS",
+        "round": 1
+      },
+      "file_mib": 1000.99
+    },
+    {
+      "id": "qwen4-35b-a3b-uncensored",
+      "model": "Qwen4-35B-A3B Uncensored (AtomicChat)",
+      "repo": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+      "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+      "base_repo": "Qwen/Qwen4-35B-A3B",
+      "revision": "0977e82240672727eaeb3e35ea4986292b7cee53",
+      "files": [
+        "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf",
+        "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00002-of-00002.gguf"
+      ],
+      "type": "MoE hybrid",
+      "type_detail": "Q4_K_M; 256 experts per layer, 8 used per token; 30 linear-attention and 10 full-attention layers",
+      "model_note": "Third-party fine-tune with the base model's safety training removed. Not the official Qwen release.",
+      "file_bytes": 38576714208,
+      "header_bytes": 11006944,
+      "tensor_bytes": 38565707264,
+      "tensor_count": 912,
+      "tensors_by_type": [
+        {
+          "type": "Q8_0",
+          "tensors": 433,
+          "bytes": 3874115584
+        },
+        {
+          "type": "F32",
+          "tensors": 335,
+          "bytes": 93199872
+        },
+        {
+          "type": "Q6_K",
+          "tensors": 10,
+          "bytes": 2202009600
+        },
+        {
+          "type": "Q5_K",
+          "tensors": 50,
+          "bytes": 9227468800
+        },
+        {
+          "type": "BF16",
+          "tensors": 23,
+          "bytes": 28901376
+        },
+        {
+          "type": "Q4_K",
+          "tensors": 60,
+          "bytes": 9059696640
+        },
+        {
+          "type": "Q5_0",
+          "tensors": 1,
+          "bytes": 14080315392
+        }
+      ],
+      "packing": {
+        "kind": "experts",
+        "experts_per_layer": 256,
+        "experts_used": 8,
+        "expert_layers": [
+          {
+            "layers": "0-2",
+            "count": 3,
+            "bytes_per_expert": 2301952
+          },
+          {
+            "layers": "3-32",
+            "count": 30,
+            "bytes_per_expert": 1900544
+          },
+          {
+            "layers": "33-39",
+            "count": 7,
+            "bytes_per_expert": 2301952
+          },
+          {
+            "layers": "40",
+            "count": 1,
+            "bytes_per_expert": 3342336,
+            "skipped_in_plain_decode": true
+          }
+        ],
+        "expert_dos": 219,
+        "non_expert_bytes": 17220894208,
+        "non_expert_dos": 165,
+        "fixed_hops": {
+          "token_embedding": 1,
+          "output_head": 6,
+          "ngram_table_expected": 15.964,
+          "other_layer_tensors": 24
+        },
+        "expert_hops_expected": 171.88
+      },
+      "durable_objects": 384,
+      "hops_per_token": 218.84,
+      "hops_note": "Expected value, because the experts used change per token. Assumes 16 n-gram table rows per token.",
+      "verdict": "local only",
+      "license": "apache-2.0",
+      "downloads_last_30_days": 21597927,
+      "base_repo_downloads_last_30_days": 620206,
+      "missing": [
+        "Q5_0, Q5_K and Q8_0 kernels",
+        "linear-attention layers",
+        "hyper-connections",
+        "sparse attention indexer",
+        "n-gram embedding lookup",
+        "shared-expert gating",
+        "a loader that reads rows across Durable Objects",
+        "a token match against llama.cpp"
+      ],
+      "missing_short": "Q5_0, Q5_K and Q8_0 kernels, linear attention, n-gram table lookup",
+      "check": {
+        "verdict": "PASS",
+        "round": 2
+      },
+      "file_mib": 36789.62
+    },
+    {
+      "id": "neutrino-2",
+      "model": "Fermion Neutrino-2",
+      "repo": "FermionResearch/Neutrino-2",
+      "url": "https://huggingface.co/FermionResearch/Neutrino-2",
+      "base_repo": "thinkingmachines/Inkling-2-Mini",
+      "revision": "1c3d929300a9c4629a469b33ca6c247f81939990",
+      "files": [
+        "neutrino-2-mac.weights"
+      ],
+      "type": "Looped MoE",
+      "type_detail": "Fermion packed format; 24 layers, the middle 12 run three times, 48 passes per token",
+      "file_bytes": 4841920896,
+      "header_bytes": 4199470,
+      "tensor_bytes": 4837721426,
+      "tensor_count": 1149,
+      "tensors_by_type": [
+        {
+          "type": "F32",
+          "tensors": 505,
+          "bytes": 15059208
+        },
+        {
+          "type": "U8",
+          "tensors": 199,
+          "bytes": 4696364922
+        },
+        {
+          "type": "F16",
+          "tensors": 417,
+          "bytes": 124639488
+        },
+        {
+          "type": "U32",
+          "tensors": 26,
+          "bytes": 1649616
+        },
+        {
+          "type": "I8",
+          "tensors": 2,
+          "bytes": 8192
+        }
+      ],
+      "packing": {
+        "kind": "loop",
+        "loop": {
+          "first_layer": 6,
+          "last_layer": 17,
+          "passes": 3
+        },
+        "groups": [
+          {
+            "group": "embed",
+            "do_bytes": [
+              49965222,
+              76863616
+            ]
+          },
+          {
+            "group": "L00",
+            "do_bytes": [
+              101486064,
+              58887680
+            ]
+          },
+          {
+            "group": "L01",
+            "do_bytes": [
+              102979056,
+              71329280
+            ]
+          },
+          {
+            "group": "L02",
+            "do_bytes": [
+              86887920,
+              61790720
+            ]
+          },
+          {
+            "group": "L03",
+            "do_bytes": [
+              99329520,
+              69338624
+            ]
+          },
+          {
+            "group": "L04",
+            "do_bytes": [
+              104379888,
+              73329152
+            ]
+          },
+          {
+            "group": "L05",
+            "do_bytes": [
+              36336,
+              104857600,
+              82851328
+            ]
+          },
+          {
+            "group": "L06",
+            "do_bytes": [
+              36336,
+              104857600,
+              81217024
+            ]
+          },
+          {
+            "group": "L07",
+            "do_bytes": [
+              36336,
+              104857600,
+              82544128
+            ]
+          },
+          {
+            "group": "L08",
+            "do_bytes": [
+              36336,
+              104857600,
+              92165632
+            ]
+          },
+          {
+            "group": "L09",
+            "do_bytes": [
+              36336,
+              104857600,
+              86774272
+            ]
+          },
+          {
+            "group": "L10",
+            "do_bytes": [
+              36336,
+              104857600,
+              97391104
+            ]
+          },
+          {
+            "group": "L11",
+            "do_bytes": [
+              36336,
+              104857600,
+              104109568
+            ]
+          },
+          {
+            "group": "L12",
+            "do_bytes": [
+              36336,
+              104857600,
+              94405120
+            ]
+          },
+          {
+            "group": "L13",
+            "do_bytes": [
+              36336,
+              104857600,
+              99298816
+            ]
+          },
+          {
+            "group": "L14",
+            "do_bytes": [
+              36336,
+              104857600,
+              94902784
+            ]
+          },
+          {
+            "group": "L15",
+            "do_bytes": [
+              36336,
+              104857600,
+              98801152
+            ]
+          },
+          {
+            "group": "L16",
+            "do_bytes": [
+              36336,
+              104857600,
+              104607232
+            ]
+          },
+          {
+            "group": "L17",
+            "do_bytes": [
+              36336,
+              104857600,
+              101816320,
+              8099328
+            ]
+          },
+          {
+            "group": "L18",
+            "do_bytes": [
+              97670640,
+              66269696
+            ]
+          },
+          {
+            "group": "L19",
+            "do_bytes": [
+              99661296,
+              63781376
+            ]
+          },
+          {
+            "group": "L20",
+            "do_bytes": [
+              103642608,
+              64030208
+            ]
+          },
+          {
+            "group": "L21",
+            "do_bytes": [
+              36336,
+              104857600,
+              72068608
+            ]
+          },
+          {
+            "group": "L22",
+            "do_bytes": [
+              36336,
+              104857600,
+              80943616
+            ]
+          },
+          {
+            "group": "L23",
+            "do_bytes": [
+              36336,
+              104857600,
+              83348992
+            ]
+          },
+          {
+            "group": "head",
+            "do_bytes": [
+              97920324,
+              59847784
+            ]
+          },
+          {
+            "group": "vision",
+            "do_bytes": [
+              84682752
+            ]
+          }
+        ]
+      },
+      "durable_objects": 70,
+      "hops_per_token": 143,
+      "hops_note": "Counts the 12 looped layers three times. One of the 70 Durable Objects holds vision weights and is not used for text.",
+      "verdict": "local only",
+      "license": "Fermion Community License 1.1",
+      "license_note": "Commercial hosting needs a paid license from Fermion, except for registered organizations under USD 1 million in both revenue and funding.",
+      "downloads_last_30_days": 19361,
+      "missing": [
+        "a public description of how the packed weights decode",
+        "kernels for that format",
+        "inkling2_loop layers",
+        "a commercial license for most hosted use"
+      ],
+      "missing_short": "Public spec and kernels for the packed format, looped layers, commercial license",
+      "check": {
+        "verdict": "PASS",
+        "round": 1
+      },
+      "file_mib": 4617.62
+    },
+    {
+      "id": "bitnet-2b-llamacpp",
+      "model": "BitNet-2B (llama.cpp check)",
+      "repo": "microsoft/bitnet-b1.58-2B-4T",
+      "url": "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T",
+      "type": "Ternary",
+      "type_detail": "Claim check of llama.cpp release b13795, not a sizing",
+      "file_bytes": null,
+      "header_bytes": null,
+      "tensor_bytes": null,
+      "tensor_count": null,
+      "tensors_by_type": null,
+      "packing": null,
+      "durable_objects": null,
+      "hops_per_token": null,
+      "verdict": "not sized",
+      "license": null,
+      "downloads_last_30_days": null,
+      "not_measured_note": "The checked file has no size, tensor count, license or download figure for this entry, so they are null.",
+      "claim_check": {
+        "claim": "llama.cpp supports Microsoft BitNet b1.58 2B4T",
+        "result": "mostly right but incomplete",
+        "release": "b13795",
+        "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13795",
+        "pull_request": "https://github.com/ggml-org/llama.cpp/pull/36177",
+        "supported_gguf_types": [
+          "BF16",
+          "TQ2_0"
+        ],
+        "detail": "Support is merged and has CPU evidence. The pull request has no Metal evidence and does not cover the I2_S file Microsoft ships."
+      },
+      "runs": [],
+      "medians": {
+        "llamacpp_cpu_1_thread": null,
+        "llamacpp_cpu_4_threads": null,
+        "llamacpp_metal": null
+      },
+      "missing": [
+        "a benchmark run: the test Mac had 7.3 to 7.9 GB free and the test needed at least 10 GB",
+        "evidence that it works on Metal"
+      ],
+      "missing_short": "llama.cpp speed run (test Mac was short on disk space), Metal evidence",
+      "check": {
+        "verdict": "PASS",
+        "round": 1
+      },
+      "file_mib": null
+    }
+  ],
+  "totals": {
+    "entries": 5,
+    "sized": 4,
+    "not_sized": 1,
+    "comparison_notes": 1
+  },
+  "sha256": "87b842d2c5122af674403bd94c04e2f3b3b4fe29d4294084cf819629ad444d57"
+}

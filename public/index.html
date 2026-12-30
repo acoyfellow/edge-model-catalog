@@ -77,6 +77,20 @@
   <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
   <p id="none" hidden>No models match that search. <button type="button" class="link" id="clear">Reset</button></p>
   <div class="under"><button type="button" class="link" id="more"></button><a class="link" href="#pair" id="chosen"></a></div>
+  <h3 id="recently-sized" style="margin-top:3rem">Recently sized</h3>
+  <p class="gw-note" style="margin:.35rem 0 1rem">Sized from file headers on 2026-12-30; nothing was run. The 51-model count is unchanged. BitNet-2B is already in the catalog, and its row here is a llama.cpp claim check, not a new size. <a class="link" href="/catalog-additions-2026-12-30.json">Sizing data (JSON)</a></p>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="Recently sized models">
+    <table>
+      <thead><tr><th>Model</th><th>Type</th><th>Real size</th><th>DOs at 100 MiB</th><th>Verdict</th><th style="text-align:left;white-space:normal;min-width:22rem">Missing before it can run</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">Ternary Bonsai 2.5 27B</a></td><td>Ternary hybrid</td><td>5,716 MiB</td><td>70</td><td>Local only</td><td style="text-align:left;white-space:normal;min-width:22rem">PTQ1_0 kernel, Hadamard transform, qwen35 hybrid layers. <span class="sub">Bonsai 2 is a 5,671 MiB earlier checkpoint with the same 70-DO, 68-hop packing.</span></td></tr>
+        <tr><td><a href="https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF">LFM3-1.7B</a></td><td>Hybrid</td><td>1,001 MiB</td><td>11</td><td>Popular but large</td><td style="text-align:left;white-space:normal;min-width:22rem">lfm3 loader, gated convolution, attention gate, sliding window, partial RoPE</td></tr>
+        <tr><td><a href="https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF">Qwen4-35B-A3B Uncensored (AtomicChat)</a></td><td>MoE hybrid</td><td>36,790 MiB</td><td>384</td><td>Local only</td><td style="text-align:left;white-space:normal;min-width:22rem">Q5_0, Q5_K and Q8_0 kernels, linear attention, n-gram table lookup</td></tr>
+        <tr><td><a href="https://huggingface.co/FermionResearch/Neutrino-2">Fermion Neutrino-2</a></td><td>Looped MoE</td><td>4,618 MiB</td><td>70</td><td>Local only</td><td style="text-align:left;white-space:normal;min-width:22rem">Public spec and kernels for the packed format, looped layers, commercial license</td></tr>
+        <tr><td><a href="https://huggingface.co/microsoft/bitnet-b1.58-2B-4T">BitNet-2B (llama.cpp check)</a></td><td>Ternary</td><td>Not measured</td><td>Not measured</td><td>Not sized</td><td style="text-align:left;white-space:normal;min-width:22rem">llama.cpp speed run (test Mac was short on disk space), Metal evidence</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section id="pair" class="stone">
