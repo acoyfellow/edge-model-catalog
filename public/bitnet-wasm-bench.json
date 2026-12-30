@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "27a9393",
+    "commit": "ce71d58",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 74483,
+    "wasm_bytes": 81106,
     "wasm_imports": 0,
-    "wasm_sha256": "7b4505a0013887d94a3552cc305332de7a406ea8a3b52ea5e327c07e4d72e8b1"
+    "wasm_sha256": "41af64bfc96b926a16d4f4ac0b5066e9ebab5381e10d22352ca0ed84b5a369a9"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,32 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "hf-hunter-cycle1-ornith9b-q4k-workerd",
+      "model": "ornith-ai/Ornith-1.5-9B-GGUF (Ornith-1.5-9B-Q4_K_M.gguf) (HF Hunter Cycle 1 · Q4_K Layer 0 · qwen35 9B)",
+      "quant": "Q4_K (ggml type 12, 256w/144B = 4.50 bpw, backend=4, llama.cpp parity maxDiff=7.78e-4)",
+      "backend": "Q4_K (scalar baseline)",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
+      "arch": "qwen35 (Hybrid Gated-DeltaNet + FFN)",
+      "q4k_tensors_in_layer0": 6,
+      "layer0_q4k_params_m": 134.5,
+      "peak_wasm_mem_mib": 73.25,
+      "fits_128mib_do": true,
+      "load_ms": 41,
+      "q4k_ms_per_layer_scalar_baseline": 120.67,
+      "hf_trending_scanned": 65,
+      "hf_blocker_histogram": {
+        "vision_vit_patch_encoder": 31,
+        "diffusion_dit_vae_pipeline": 12,
+        "k_quant_q4_k_q2_k_iq_kernels": 10,
+        "no_config_json": 4,
+        "audio_codec_or_mel_frontend": 3,
+        "hybrid_ssm_deltanet_conv1d": 3,
+        "unknown": 2
+      },
+      "receipt_wasm_sha256": "41af64bfc96b926a16d4f4ac0b5066e9ebab5381e10d22352ca0ed84b5a369a9",
+      "source_file": "receipts/hf-hunter-cycle1-ornith9b-q4k-workerd.json"
+    },
     {
       "id": "moonclimb-rung7-int8-kv-context-workerd",
       "model": "microsoft/bitnet-b1.58-2B-4T (Rung 7 · INT8 KV · 2K/4K/8K ctx)",
@@ -464,5 +490,5 @@
       "source_file": "receipts/track-b-tiny-epyc-workerd.json"
     }
   ],
-  "sha256": "93dcd537354531283748ce9a02b3f3ee64ffc1a8d3b2a1b72c819ca2e47bb0d0"
+  "sha256": "5df06a8d9663f51aefe97264b0c75c98cf8b1927fd4b19975bc03efe71f59ed7"
 }
