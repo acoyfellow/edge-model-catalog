@@ -681,3 +681,15 @@ test('edge-vs-wai-2026.json SHA-256 matches, has zero host leaks, and records li
   assert.ok(idx.includes('/edge-vs-wai-2026.json'));
   assert.ok(llms.includes(sha256));
 });
+
+test('bitnet-wasm rows all link somewhere real and no page links to a POST-only endpoint', () => {
+  for (const page of ['index.html', 'loops.html']) {
+    const htmlText = readFileSync(new URL('../public/' + page, import.meta.url), 'utf8');
+    assert.doesNotMatch(htmlText, /href="[^"]*\/v1\/(bitnet\/generate|chat\/completions)/, page);
+  }
+  const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const sec = idx.slice(idx.indexOf('<section id="bitnet-wasm">'));
+  const rows = sec.slice(sec.indexOf('<tbody>'), sec.indexOf('</tbody>')).match(/<tr[\s\S]*?<\/tr>/g);
+  assert.ok(rows.length >= 20);
+  for (const r of rows) assert.match(r, /<td><a class="link" href="https:\/\/(huggingface\.co|spore\.customer0\.dev)\//);
+});
