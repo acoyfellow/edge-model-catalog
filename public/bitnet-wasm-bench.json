@@ -162,7 +162,7 @@
       "wasm_memory_mib": 54.313,
       "js_buffers_mib": 1.071,
       "counted_mem_note": "55.384 MiB counts Wasm memory plus JS buffers only; it leaves out the manifest, stream internals and runtime overhead",
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "load_ms": 9,
       "compute_ms": 705,
       "timings_ms": {
@@ -230,7 +230,9 @@
         "the 774 omitted tensors were never fetched, allocated or run; only the 2.44 MiB of encoder_embed weights was requested over HTTP Range"
       ],
       "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
-      "scope_limit": "Runs the kaldi log-mel frontend and the encoder_embed input stage only, for one 11.0 s recording, producing 546 x 192 frames. This is NOT a transcription: the 6 Zipformer/Zapformer encoder stacks, the output downsampling, the decoder, the joiner, the language embedding and the TDT search were not run, so it is NOT the full encoder and NOT the full model. Measured in local workerd, not in a deployed Durable Object. The 55.384 MiB is a count of Wasm memory plus JS buffers."
+      "scope_limit": "Runs the kaldi log-mel frontend and the encoder_embed input stage only, for one 11.0 s recording, producing 546 x 192 frames. This is NOT a transcription: the 6 Zipformer/Zapformer encoder stacks, the output downsampling, the decoder, the joiner, the language embedding and the TDT search were not run, so it is NOT the full encoder and NOT the full model. Measured in local workerd, not in a deployed Durable Object. The 55.384 MiB is a count of Wasm memory plus JS buffers.",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "hf-hunter-cycle3-vit-patch-merger",
@@ -322,7 +324,9 @@
         "the multimodal projection into the language model was also not run"
       ],
       "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
-      "scope_limit": "One small image only (a single 128x96 crop). Larger images were not tested and would need more memory and time. The language model was not run, so this produces image features and not text. Measured in local workerd, not in a deployed Durable Object. The 71.51 MiB is a count of Wasm memory and JS buffers, while the whole process used 170.17 MiB. The tower's 851.77 MiB of weights are streamed one block at a time through one reused buffer, so they are never all in memory at once."
+      "scope_limit": "One small image only (a single 128x96 crop). Larger images were not tested and would need more memory and time. The language model was not run, so this produces image features and not text. Measured in local workerd, not in a deployed Durable Object. The 71.51 MiB is a count of Wasm memory and JS buffers, while the whole process used 170.17 MiB. The tower's 851.77 MiB of weights are streamed one block at a time through one reused buffer, so they are never all in memory at once.",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "hf-hunter-cycle2-ornith9b-q4k-simd-q6k-workerd",
@@ -332,7 +336,7 @@
       "runtime": "Apple M4 (local workerd, 1T)",
       "arch": "qwen35",
       "peak_wasm_mem_mib": 102.06,
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "weights_mib": 98.52,
       "q4k_tensors_ms_simd128": 14,
       "q4k_tensors_ms_scalar_same_host": 50,
@@ -352,7 +356,9 @@
       "fix_rounds": 0,
       "receipt_sha256": "026cdc5ba19242ef641a987de12129d15719b997735da2b8d498fd4e2f0e070c",
       "receipt_wasm_sha256": "3d73ffba51625fca89ec15a9c31e400b85f48787b71297211b3f7f316e8f5258",
-      "source_file": "receipts/hf-hunter-c2-q4k-simd-q6k-deltanet.json"
+      "source_file": "receipts/hf-hunter-c2-q4k-simd-q6k-deltanet.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "hf-hunter-cycle1-ornith9b-q4k-workerd",
@@ -364,7 +370,7 @@
       "q4k_tensors_in_layer0": 6,
       "layer0_q4k_params_m": 134.5,
       "peak_wasm_mem_mib": 73.25,
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "load_ms": 41,
       "q4k_ms_per_layer_scalar_baseline": 120.67,
       "hf_trending_scanned": 65,
@@ -379,25 +385,27 @@
       },
       "receipt_wasm_sha256": "41af64bfc96b926a16d4f4ac0b5066e9ebab5381e10d22352ca0ed84b5a369a9",
       "source_file": "receipts/hf-hunter-cycle1-ornith9b-q4k-workerd.json",
-      "scope_limit": "Covers the 6 Q4_K tensors of layer 0 only. Not a full layer: ffn_down.weight (Q6_K, 39.38 MiB) is excluded. attn_qkv.weight (Q6_K) is also excluded."
+      "scope_limit": "Covers the 6 Q4_K tensors of layer 0 only. Not a full layer: ffn_down.weight (Q6_K, 39.38 MiB) is excluded. attn_qkv.weight (Q6_K) is also excluded.",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "moonclimb-rung7-int8-kv-context-workerd",
       "model": "microsoft/bitnet-b1.58-2B-4T (Rung 7 · INT8 KV · 2K/4K/8K ctx)",
       "quant": "TQ2_0 -> TL1 + INT4 head + INT8 per-head KV",
       "backend": "TL1 + INT8 KV",
-      "runtime": "AMD EPYC 9684X 96-Core Processor (Node v22 Wasm SIMD / workerd 128 MiB budget)",
+      "runtime": "AMD EPYC 9684X 96-Core Processor (Node v22 Wasm SIMD / workerd)",
       "peak_wasm_mem_mib": 681.5,
       "ram_reduction_vs_fp16_baseline_pct": 41.7,
       "decode_tok_per_s_epyc_1t": 8.29,
       "exact_golden_parity": true,
-      "do_context_matrix_128mib": [
+      "do_context_estimates": [
         {
           "config": "6L BitNet-2B Trunk DO @ 2K ctx (INT8 KV)",
           "layers": 6,
           "max_seq": 2048,
           "total_do_ram_mib": 117.4,
-          "fits_128mib_do": true,
+          "fits_128mib_do": null,
           "total_dos": 7
         },
         {
@@ -405,7 +413,7 @@
           "layers": 4,
           "max_seq": 4096,
           "total_do_ram_mib": 90.32,
-          "fits_128mib_do": true,
+          "fits_128mib_do": null,
           "total_dos": 10
         },
         {
@@ -413,12 +421,14 @@
           "layers": 2,
           "max_seq": 8192,
           "total_do_ram_mib": 59.11,
-          "fits_128mib_do": true,
+          "fits_128mib_do": null,
           "total_dos": 17
         }
       ],
       "receipt_wasm_sha256": "7b4505a0013887d94a3552cc305332de7a406ea8a3b52ea5e327c07e4d72e8b1",
-      "source_file": "receipts/moonclimb-rung7-int8-kv-context-workerd.json"
+      "source_file": "receipts/moonclimb-rung7-int8-kv-context-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "moonclimb-rung8-e2e-speculative-live",
@@ -442,8 +452,8 @@
       "model": "Qwen/Qwen3-30B-A3B (Rung 5 · 30.5B MoE / 3.3B active)",
       "quant": "Q4_0 (note: down tensor in unsloth GGUF is Q4_1 20B/blk -> 2.62 MiB/exp raw or 2.53 MiB/exp repacked Q4_0)",
       "backend": "Q4_0 MoE",
-      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 32 exp/DO)",
-      "experts_resident_in_1_do": 32,
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 32 experts in 1 Worker)",
+      "experts_resident_in_1_worker": 32,
       "total_experts_per_layer": 128,
       "active_experts_per_token": 8,
       "peak_wasm_mem_mib": 82.13,
@@ -456,15 +466,17 @@
       "new_total_dos_estimate": 202,
       "do_reduction_pct": 63.6,
       "receipt_wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1",
-      "source_file": "receipts/moonclimb-rung5-qwen3-30b-moe-workerd.json"
+      "source_file": "receipts/moonclimb-rung5-qwen3-30b-moe-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "moonclimb-rung6-1do-pipelined-workerd",
-      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 6 · 1-DO pipelined + k=4 burst)",
+      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 6 · 1 Worker pipelined + k=4 burst)",
       "quant": "TQ2_0 -> TL1 + 4 hot layers + double-buffered prefetch",
       "backend": "TL1 pipelined",
-      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1 DO)",
-      "dos_used": 1,
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1 Worker)",
+      "workers_used": 1,
       "hot_resident_layers": 4,
       "peak_wasm_mem_mib": 113.44,
       "rung6_prefill_20tok_ms": 5750,
@@ -473,15 +485,17 @@
       "rung6_k4_effective_tok_per_s_at_2_8_acc": 1.92,
       "rung6_k4_effective_tok_per_s_at_4_0_acc": 2.75,
       "receipt_wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1",
-      "source_file": "receipts/moonclimb-rung6-1do-pipelined-workerd.json"
+      "source_file": "receipts/moonclimb-rung6-1do-pipelined-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "moonclimb-rung3-olmoe-7b-workerd",
       "model": "allenai/OLMoE-1B-7B-0125-Instruct (Rung 3 · 6.9B MoE / 1.3B active)",
       "quant": "Q4_0",
       "backend": "Q4_0 MoE",
-      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 24 exp/DO)",
-      "experts_resident_in_1_do": 24,
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 24 experts in 1 Worker)",
+      "experts_resident_in_1_worker": 24,
       "active_experts_per_token": 8,
       "total_experts_per_layer": 64,
       "peak_wasm_mem_mib": 82.13,
@@ -491,7 +505,9 @@
       "compute_saved_pct": 87.5,
       "extrapolated_16layer_active_moe_ms_parallel": 15.2,
       "receipt_wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3",
-      "source_file": "receipts/moonclimb-rung3-olmoe-7b-workerd.json"
+      "source_file": "receipts/moonclimb-rung3-olmoe-7b-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "moonclimb-rung4-speculative-batch",
@@ -507,15 +523,16 @@
       "batch_4tok_compute_ms": 66.84,
       "rpc_hops_saved_per_4tok_burst": "5 trunk DOs x 3 saved hops = 15 RPC hops eliminated (75% fewer DO round-trips)",
       "receipt_wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3",
-      "source_file": "receipts/moonclimb-rung4-speculative-batch.json"
+      "source_file": "receipts/moonclimb-rung4-speculative-batch.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "moonclimb-rung1-1do-bitnet2b-workerd",
-      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 1 · 1-DO streamed · 30L)",
+      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 1 · 1 Worker streamed · 30L)",
       "quant": "TQ2_0 -> TL1 + INT4 streamed head + FP16 KV",
       "backend": "TL1 + INT4",
-      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1 DO)",
-      "dos_used": 1,
+      "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1 Worker)",
+      "workers_used": 1,
       "peak_wasm_mem_mib": 30.31,
       "headroom_mib": 97.69,
       "decode_tok_per_s": 0.9,
@@ -524,11 +541,13 @@
       "total_compute_ms": 2706,
       "content_parity": "7/7 exact content tokens ('The capital of France is Paris.'); 89% I/O bound vs 4.95 tok/s resident 7-DO",
       "receipt_wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152",
-      "source_file": "receipts/moonclimb-rung1-1do-bitnet2b-workerd.json"
+      "source_file": "receipts/moonclimb-rung1-1do-bitnet2b-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "moonclimb-rung2-falcon3-7b-workerd",
-      "model": "tiiuae/Falcon3-7B-Instruct-1.58bit (Rung 2 · 7.5B DO shard · 512-ctx)",
+      "model": "tiiuae/Falcon3-7B-Instruct-1.58bit (Rung 2 · 7.5B · 2 layers · 512-ctx)",
       "quant": "I2_S -> TL1",
       "backend": "TL1",
       "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
@@ -543,7 +562,9 @@
       "new_total_dos_with_int4_head": 18,
       "do_reduction_pct": 82.9,
       "receipt_wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152",
-      "source_file": "receipts/moonclimb-rung2-falcon3-7b-workerd.json"
+      "source_file": "receipts/moonclimb-rung2-falcon3-7b-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "bitnet-2b4t-live-7do-cloudflare-edge",
@@ -566,57 +587,63 @@
     },
     {
       "id": "falcon3-3b-1.58bit-do-shard-3l-workerd",
-      "model": "tiiuae/Falcon3-3B-Instruct-1.58bit (3-layer DO shard)",
+      "model": "tiiuae/Falcon3-3B-Instruct-1.58bit (3 layers)",
       "quant": "I2_S -> TL1",
       "backend": "TL1",
       "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
       "shard_layers": 3,
       "total_model_layers": 22,
       "peak_wasm_mem_mib": 83.38,
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "load_ms": 44,
       "ms_per_3layer_step": 12.6,
       "ms_per_layer": 4.2,
       "extrapolated_22layer_trunk_ms": 92.4,
       "trunk_dos_for_22_layers": 8,
       "receipt_wasm_sha256": "62b63e4b7c665348484c2f75e50a2d07e7b703552d387cfb01560ad6fd7b36ce",
-      "source_file": "receipts/track-b-do-shard-falcon3-3b-workerd.json"
+      "source_file": "receipts/track-b-do-shard-falcon3-3b-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "llama32-1b-q4-do-shard-3l-workerd",
-      "model": "meta-llama/Llama-3.2-1B-Instruct (3-layer Q4_0 DO shard)",
+      "model": "meta-llama/Llama-3.2-1B-Instruct (3 layers, Q4_0)",
       "quant": "Q4_0 (raw GGUF, zero repack)",
       "backend": "Q4_0",
       "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
       "shard_layers": 3,
       "total_model_layers": 16,
       "peak_wasm_mem_mib": 100.88,
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "load_ms": 57,
       "ms_per_3layer_step": 28,
       "ms_per_layer": 9.33,
       "extrapolated_16layer_trunk_ms": 149.3,
       "trunk_dos_for_16_layers": 6,
       "receipt_wasm_sha256": "62b63e4b7c665348484c2f75e50a2d07e7b703552d387cfb01560ad6fd7b36ce",
-      "source_file": "receipts/track-b-do-shard-llama32-1b-q4-workerd.json"
+      "source_file": "receipts/track-b-do-shard-llama32-1b-q4-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "falcon3-1b-1.58bit-do-shard-6l-workerd",
-      "model": "tiiuae/Falcon3-1B-Instruct-1.58bit (6-layer DO shard)",
+      "model": "tiiuae/Falcon3-1B-Instruct-1.58bit (6 layers)",
       "quant": "I2_S -> TL1",
       "backend": "TL1",
       "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
       "shard_layers": 6,
       "total_model_layers": 18,
       "peak_wasm_mem_mib": 97.75,
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "load_ms": 54,
       "ms_per_6layer_step": 14.7,
       "ms_per_layer": 2.45,
       "extrapolated_18layer_trunk_ms": 44.1,
       "trunk_dos_for_18_layers": 3,
       "receipt_wasm_sha256": "3d30178554f6b84c3364216ddd3380995b95e9cea59371962c427ffd0204a868",
-      "source_file": "receipts/track-b-do-shard-falcon3-1b-workerd.json"
+      "source_file": "receipts/track-b-do-shard-falcon3-1b-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "bitnet-2b4t-m4-emb-int8",
@@ -630,7 +657,8 @@
       "decode_tok_per_s": 21.8,
       "generated_text": "The capital of France is Paris.<|eot_id|>",
       "receipt_wasm_sha256": "646a2e0f545fcaaf1f166271e3a180b13fd3491380ae36c8cdef24f56899d069",
-      "source_file": "receipts/track-b-2b4t-apple-m4-emb-int8.json"
+      "source_file": "receipts/track-b-2b4t-apple-m4-emb-int8.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "bitnet-2b4t-epyc-emb-int8",
@@ -643,23 +671,26 @@
       "decode_tok_per_s": 8.63,
       "generated_text": "The capital of France is Paris.<|eot_id|>",
       "receipt_wasm_sha256": "646a2e0f545fcaaf1f166271e3a180b13fd3491380ae36c8cdef24f56899d069",
-      "source_file": "receipts/track-b-2b4t-epyc-emb-int8.json"
+      "source_file": "receipts/track-b-2b4t-epyc-emb-int8.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "bitnet-2b4t-do-shard-6l-workerd",
-      "model": "microsoft/bitnet-b1.58-2B-4T (6-layer DO shard)",
+      "model": "microsoft/bitnet-b1.58-2B-4T (6 layers)",
       "backend": "TL1",
       "runtime": "AMD EPYC 9684X 96-Core Processor (local workerd, 1T)",
       "shard_layers": 6,
       "peak_wasm_mem_mib": 104.75,
-      "fits_128mib_do": true,
+      "fits_128mib_do": null,
       "load_ms": 60,
       "ms_per_6layer_step": 16.9,
       "ms_per_layer": 2.82,
       "total_dos_for_2b4t": 9,
       "previous_dos_for_2b4t": 17,
       "receipt_wasm_sha256": "646a2e0f545fcaaf1f166271e3a180b13fd3491380ae36c8cdef24f56899d069",
-      "source_file": "receipts/track-b-do-shard-6l-workerd.json"
+      "source_file": "receipts/track-b-do-shard-6l-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     },
     {
       "id": "bitnet-2b4t-m4-tl1",
@@ -673,7 +704,8 @@
       "decode_tok_per_s": 10.18,
       "generated_text": "The capital of France is Paris.<|eot_id|>",
       "receipt_wasm_sha256": "b98a05ee1b32bb26131fe73a6014024bda0da45c387d68ce3e294edcf556af3d",
-      "source_file": "receipts/track-b-2b4t-apple-m4-node.json"
+      "source_file": "receipts/track-b-2b4t-apple-m4-node.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "bitnet-2b4t-m4-t2",
@@ -687,7 +719,8 @@
       "decode_tok_per_s": 10.25,
       "generated_text": "The capital of France is Paris.<|eot_id|>",
       "receipt_wasm_sha256": "b98a05ee1b32bb26131fe73a6014024bda0da45c387d68ce3e294edcf556af3d",
-      "source_file": "receipts/track-b-2b4t-apple-m4-t2-node.json"
+      "source_file": "receipts/track-b-2b4t-apple-m4-t2-node.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "bitnet-2b4t-epyc-tl1",
@@ -701,7 +734,8 @@
       "decode_tok_per_s": 5.89,
       "generated_text": "The capital of France is Paris.<|eot_id|>",
       "receipt_wasm_sha256": "b98a05ee1b32bb26131fe73a6014024bda0da45c387d68ce3e294edcf556af3d",
-      "source_file": "receipts/track-b-2b4t-epyc-node.json"
+      "source_file": "receipts/track-b-2b4t-epyc-node.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "tiny-bitnet-m4-node",
@@ -713,7 +747,8 @@
       "decode_tok_per_s": 14541.6,
       "speedup_vs_wasm_fp32": 41.5,
       "pytorch_token_parity": "71/71",
-      "source_file": "receipts/track-b-tiny-apple-m4-node.json"
+      "source_file": "receipts/track-b-tiny-apple-m4-node.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "tiny-bitnet-epyc-node",
@@ -725,7 +760,8 @@
       "decode_tok_per_s": 6203.1,
       "speedup_vs_wasm_fp32": 47.3,
       "pytorch_token_parity": "71/71",
-      "source_file": "receipts/track-b-tiny-epyc-node.json"
+      "source_file": "receipts/track-b-tiny-epyc-node.json",
+      "ran_on_durable_objects": false
     },
     {
       "id": "tiny-bitnet-epyc-workerd",
@@ -736,8 +772,11 @@
       "cold_start_ms": 126,
       "decode_tok_per_s": 5960.8,
       "pytorch_token_parity": "71/71",
-      "source_file": "receipts/track-b-tiny-epyc-workerd.json"
+      "source_file": "receipts/track-b-tiny-epyc-workerd.json",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     }
   ],
-  "sha256": "6a738478ac54c0f09efcc6181dea90205f0fb8fa27b2fc90c8a40357f64f9ba9"
+  "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected.",
+  "sha256": "0ec4d07d5f5f0ab3b170ca98c6da735e75076293d59918d5a61b082510e8985e"
 }

@@ -22,9 +22,9 @@
         "run_s": 3.01,
         "wasm_memory_mib": 92.56,
         "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
-        "commit": "84dcb68",
+        "commit": "2a92250",
         "receipt": "receipts/spark1-e2e-voice-whisper-1do.json",
-        "receipt_sha256": "1b28e05eb8296414ddb80f4ea31e62cccf0be36a4ffadf03e65aad68c0d4e7a5",
+        "receipt_sha256": "e102d4ae42ab6ada6d0dec2defd8649fa9f0d5c4c29c0a229b39517e01757e9b",
         "wasm": "track-b/wasm/whisper-tiny-en.wasm",
         "wasm_sha256": "eb578029e4891c533aea01835f17eb6ea1804a6ca3b03a214420ab5c7d50e979",
         "wasm_imports": 0
@@ -66,9 +66,9 @@
           "text": 114.8125
         },
         "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
-        "commit": "84dcb68",
+        "commit": "2a92250",
         "receipt": "receipts/spark3-e2e-smolvlm-256m-workerd.json",
-        "receipt_sha256": "a9db029bd98c6c365ee9bdc3d1c8706ee99fe8cfcb8a02c4cec275f5b64732f4",
+        "receipt_sha256": "cdf42af9c8625d4fcccda23f0d24fe0145c178c3bc482f3764f214b08ff415d1",
         "wasm": "track-b/wasm/smolvlm-256m.wasm",
         "wasm_sha256": "b8905d36121f33dd22ac30f1e5c7f86f147abb5883dafca4ce7c7feddd5c2821",
         "wasm_imports": 0,
@@ -132,9 +132,9 @@
         "decode_tok_s": 0.316,
         "wasm_memory_mib": 62.06,
         "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
-        "commit": "84dcb68",
+        "commit": "2a92250",
         "receipt": "receipts/spark2-e2e-falcon3-7b-workerd.json",
-        "receipt_sha256": "696ea37195509bcdd66a2d5d55b9685cc625bda8c4043070414ae8b9745a5541",
+        "receipt_sha256": "41347007c162e4792c8882588ac14a9f8c85cffe9b9ed933783f51f9f346d800",
         "wasm": "track-b/wasm/transformer-relaxed.wasm",
         "wasm_sha256": "d2fbc42a3528a79a14cadf6f3a018a37ad76e61c34b009aba8db73b1d6906e75",
         "wasm_imports": 0,
@@ -170,7 +170,8 @@
   "verification": {
     "builder_figures": "Builder-reported, Apple M4, local workerd.",
     "catalog_rerun": "Done on 2026-12-31 on a different machine with the same worker code and Wasm files. It confirms the outputs, not the M4 speeds.",
-    "project_check": "The bitnet-wasm independent second check is pending."
+    "project_check": "The bitnet-wasm independent second check is pending.",
+    "receipt_update": "The builder corrected its receipts in commit 2a92250. The measurements did not change. The catalog rerun used code from 84dcb68."
   },
-  "sha256": "bb6a20f9875283b508e96b254c894778f4233aaa2053f0f1bf5553739c467d13"
+  "sha256": "97c047f417d876fafd2ecb885ffb9827fee51210fefdbc672c2493d5742e991a"
 }
