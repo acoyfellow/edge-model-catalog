@@ -1,0 +1,168 @@
+{
+  "schema": "catalog-e2e-runs-v1",
+  "date": "2026-12-31",
+  "what": "Three complete models, each run from real input to real output in local workerd, then run again by the catalog on a different machine with inputs the builders had not used.",
+  "builder_machine": "Apple M4",
+  "catalog_machine": "AMD EPYC, 4 cores, 12 GB memory, no GPU; workerd 2026-12-29",
+  "limits": [
+    "Not deployed to Cloudflare and not run in Durable Objects. The test setups use ordinary Workers in local workerd and define no Durable Object.",
+    "Weights were read from the same machine, not from R2 or Durable Object storage.",
+    "Memory figures count WebAssembly memory only. They leave out JavaScript memory, and local workerd does not enforce the 128 MB limit, so fitting in one Durable Object is not proven.",
+    "A few inputs show that a model works. This is not a quality benchmark."
+  ],
+  "runs": [
+    {
+      "id": "whisper-tiny.en",
+      "hf_repo": "openai/whisper-tiny.en",
+      "task": "speech to text",
+      "workers_used": 1,
+      "quant": "Q8_0",
+      "builder": {
+        "input": "jfk.wav, 11.0 s",
+        "run_s": 3.01,
+        "wasm_memory_mib": 92.56,
+        "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
+        "commit": "84dcb68",
+        "receipt": "receipts/spark1-e2e-voice-whisper-1do.json",
+        "receipt_sha256": "1b28e05eb8296414ddb80f4ea31e62cccf0be36a4ffadf03e65aad68c0d4e7a5",
+        "wasm": "track-b/wasm/whisper-tiny-en.wasm",
+        "wasm_sha256": "eb578029e4891c533aea01835f17eb6ea1804a6ca3b03a214420ab5c7d50e979",
+        "wasm_imports": 0
+      },
+      "catalog": [
+        {
+          "input": "jfk.wav (the builder input)",
+          "input_pcm_sha256": "ebd52851100536db02d12c49fddd010372dcdc70243562e057553d476b706ae0",
+          "output": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+          "audio_s": 11,
+          "run_s": 5.07,
+          "wasm_memory_mib": 92.56
+        },
+        {
+          "input": "New speech clip: huggingface.co/datasets/Narsil/asr_dummy 1.flac",
+          "input_pcm_sha256": "29ff16924c9577f5e335fcc7d64dd5d9ee261db7e9ec9c8eb7f8129b31cc1643",
+          "output": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat-mutton pieces to be ladled out and thick, peppered flower-fattened sauce.",
+          "audio_s": 10.435,
+          "run_s": 3.91,
+          "wasm_memory_mib": 92.5,
+          "check": "Sentence is right apart from two small word errors: \"out and thick\" should be \"out in thick\", and \"flower-fattened\" should be \"flour-fattened\"."
+        }
+      ],
+      "process_peak_mib": 194,
+      "same_output_as_builder": true
+    },
+    {
+      "id": "smolvlm-256m-instruct",
+      "hf_repo": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "task": "photo to text",
+      "workers_used": 3,
+      "quant": "Q8_0 and Q4_0",
+      "builder": {
+        "input": "COCO photo of two cats",
+        "run_s": 132.4,
+        "decode_tok_s": 13.35,
+        "wasm_memory_mib": {
+          "vision": 61.19,
+          "text": 114.8125
+        },
+        "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
+        "commit": "84dcb68",
+        "receipt": "receipts/spark3-e2e-smolvlm-256m-workerd.json",
+        "receipt_sha256": "a9db029bd98c6c365ee9bdc3d1c8706ee99fe8cfcb8a02c4cec275f5b64732f4",
+        "wasm": "track-b/wasm/smolvlm-256m.wasm",
+        "wasm_sha256": "b8905d36121f33dd22ac30f1e5c7f86f147abb5883dafca4ce7c7feddd5c2821",
+        "wasm_imports": 0
+      },
+      "catalog": [
+        {
+          "input": "http://images.cocodataset.org/val2014/COCO_val2014_000000039769.jpg (the builder input)",
+          "input_sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e",
+          "prompt": "Describe this image.",
+          "output": "Two cats are lying on a pink blanket. The cat on the right is a tabby and the left one is a shorthair. Both are looking in the same direction. There are two remote control on the pink blanket. The pink blanket is on a couch. The couch is pink and the remote control are on the",
+          "run_s": 331.8,
+          "decode_tok_s": 5.54,
+          "wasm_memory_mib": {
+            "vision": 61.19,
+            "text": 114.8125
+          }
+        },
+        {
+          "input": "http://images.cocodataset.org/val2017/000000000724.jpg",
+          "input_sha256": "5c0e559c75d3969c8e3e297b61f61063f78045c9d4802b526ba616361f3823fd",
+          "prompt": "Describe this image.",
+          "output": "A stop sign outside and outside a building.<end_of_utterance>",
+          "run_s": 322.2,
+          "decode_tok_s": 5.26,
+          "wasm_memory_mib": {
+            "vision": 61.19,
+            "text": 114.8125
+          },
+          "check": "Found the stop sign. Did not mention that it is upside down, and the sentence is clumsy."
+        },
+        {
+          "input": "http://images.cocodataset.org/val2017/000000000285.jpg",
+          "input_sha256": "f3a2974ce3686332609124c70e3e6a2e3aca43fccf1cd1bd7c5c03820977f57d",
+          "prompt": "What animal is this?",
+          "output": "A very close up picture of a very close up bear. The bear is very close up and it is looking straight at the camera. The bear is very close up and it is looking straight at the camera. The bear has a very close up and it is looking straight at the camera. The bear has a very close",
+          "run_s": 458.4,
+          "decode_tok_s": 4.92,
+          "wasm_memory_mib": {
+            "vision": 61.19,
+            "text": 121
+          },
+          "check": "Named the bear correctly, then repeated itself. This photo needed 17 image tiles instead of 13, so it used more memory."
+        }
+      ],
+      "process_peak_mib": 578,
+      "same_output_as_builder": true,
+      "workers_note": "One Worker runs the vision model, one runs the text model and one routes between them. Memory is given for the two model Workers."
+    },
+    {
+      "id": "falcon3-7b-instruct-1.58bit",
+      "hf_repo": "tiiuae/Falcon3-7B-Instruct-1.58bit",
+      "task": "text generation",
+      "workers_used": 1,
+      "quant": "1.58-bit weights, INT4 output layer",
+      "layers": 28,
+      "bytes_read_per_answer_token": 1867993904,
+      "builder": {
+        "input": "What is the capital of France? Answer in one short sentence.",
+        "decode_tok_s": 0.316,
+        "wasm_memory_mib": 62.06,
+        "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
+        "commit": "84dcb68",
+        "receipt": "receipts/spark2-e2e-falcon3-7b-workerd.json",
+        "receipt_sha256": "696ea37195509bcdd66a2d5d55b9685cc625bda8c4043070414ae8b9745a5541",
+        "wasm": "track-b/wasm/transformer-relaxed.wasm",
+        "wasm_sha256": "d2fbc42a3528a79a14cadf6f3a018a37ad76e61c34b009aba8db73b1d6906e75",
+        "wasm_imports": 0,
+        "prefill_s": 80.4
+      },
+      "catalog": [
+        {
+          "input": "What is the capital of France? Answer in one short sentence.",
+          "output": "Paris",
+          "output_with_text_after_stop_token": "\nParis<|endoftext|><|assistant|>\nParis<|endoftext|><|",
+          "prefill_s": 133.1,
+          "decode_tok_s": 0.157,
+          "note": "The builder input"
+        },
+        {
+          "input": "What is the capital of Japan? Answer in one short sentence.",
+          "output": "Tokyo",
+          "output_with_text_after_stop_token": "\nTokyo<|endoftext|><|assistant|>\nThe capital of Japan is Tokyo",
+          "prefill_s": 130.6,
+          "decode_tok_s": 0.16,
+          "note": "New question",
+          "check": "Correct. It answered with one word when asked for a sentence."
+        }
+      ],
+      "wasm_memory_mib": 62.06,
+      "all_layers_ran": true,
+      "layer_runs": 2016,
+      "process_peak_mib": 368,
+      "same_output_as_builder": true
+    }
+  ],
+  "sha256": "54dd4296f95ed365b863b120c76222757550102b7b3979f492191395a78b745c"
+}

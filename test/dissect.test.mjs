@@ -690,9 +690,9 @@ test('bitnet-wasm rows all link somewhere real and no page links to a POST-only 
     assert.doesNotMatch(htmlText, /href="[^"]*\/v1\/(bitnet\/generate|chat\/completions)/, page);
   }
   const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  const sec = idx.slice(idx.indexOf('<section id="bitnet-wasm">'));
-  const rows = sec.slice(sec.indexOf('<tbody>'), sec.indexOf('</tbody>')).match(/<tr[\s\S]*?<\/tr>/g);
-  assert.ok(rows.length >= 20);
+  const sec = idx.slice(idx.indexOf('<section id="bitnet-wasm">')).split('</section>')[0];
+  const rows = [...sec.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].flatMap((t) => t[1].match(/<tr[\s\S]*?<\/tr>/g));
+  assert.ok(rows.length >= 23);
   for (const r of rows) assert.match(r, /<td><a class="link" href="https:\/\/(huggingface\.co|spore\.customer0\.dev)\//);
 });
 
