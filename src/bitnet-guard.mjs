@@ -1,5 +1,7 @@
 // Access rules for /api/bitnet. The homepage demo stays open to people, so there is no login:
 // other websites are refused, input is capped, and each address gets a per-minute limit.
+import { visitorKey } from './api-guard.mjs';
+
 export const ALLOWED_ORIGINS = new Set(['https://catalog.customer0.dev']);
 export const MAX_QUERY = 200;
 const MAX_BODY = 2048;
@@ -22,7 +24,7 @@ export async function guardBitnet(request, env) {
     if (Number(length) > MAX_BODY) return no(413, 'too_long', 'Request body is too large.');
   }
   if (!env.BITNET_LIMIT) return no(503, 'unavailable', 'Rate limiting is not configured.');
-  const { success } = await env.BITNET_LIMIT.limit({ key: request.headers.get('cf-connecting-ip') || 'unknown' });
+  const { success } = await env.BITNET_LIMIT.limit({ key: visitorKey(request) });
   if (!success) return no(429, 'rate_limited', 'Too many requests. Try again in a minute.', { 'retry-after': '60' });
   return null;
 }

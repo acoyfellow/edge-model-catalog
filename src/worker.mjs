@@ -4,6 +4,7 @@ import { dissect, dissectGguf, DissectError, validateRepo } from './dissect.mjs'
 import { compareRepos } from './compare.mjs';
 import { handleMcp } from './mcp.mjs';
 import { handleBitnet } from './bitnet.mjs';
+import { guardApi } from './api-guard.mjs';
 
 const json = (body, status, cache) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache, 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' }
@@ -61,6 +62,10 @@ export async function handleCompare(request, ctx, deps = {}) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/mcp' || pathname === '/api/dissect' || pathname === '/api/compare') {
+      const stopped = await guardApi(request, env);
+      if (stopped) return stopped;
+    }
     if (pathname === '/mcp') return handleMcp(request, { table, bench });
     if (pathname === '/api/dissect') return handleDissect(request, ctx);
     if (pathname === '/api/compare') return handleCompare(request, ctx);

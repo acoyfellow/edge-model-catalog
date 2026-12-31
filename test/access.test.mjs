@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { guardBitnet } from '../src/bitnet-guard.mjs';
+import { guardApi, visitorKey, API_LIMIT_PER_MINUTE } from '../src/api-guard.mjs';
+import { readFileSync } from 'node:fs';
 import { handle } from '../gate/nemo-lab/worker.mjs';
 
 const ok = { limit: async () => ({ success: true }) }, full = { limit: async () => ({ success: false }) };
@@ -53,4 +55,27 @@ test('nemo-lab: the page still loads and other websites are refused', async () =
   assert.equal((await gate('/')).res.status, 200);
   const { res, seen } = await gate('/health', { headers: { origin: 'https://evil.example' } });
   assert.equal(res.status, 403); assert.equal(seen.length, 0);
+});
+
+test('public tools: open to any site, limited per visitor, with a readable refusal', async () => {
+  const req = (path, init = {}) => new Request('https://catalog.customer0.dev' + path, { headers: { origin: 'https://other.example', 'cf-connecting-ip': '192.0.2.1' }, ...init });
+  for (const path of ['/api/dissect?repo=a/b', '/api/compare?a=a/b&b=c/d', '/mcp']) {
+    assert.equal(await guardApi(req(path), { API_LIMIT: ok }), null);
+    const r = await guardApi(req(path), { API_LIMIT: full });
+    assert.equal(r.status, 429); assert.equal(r.headers.get('retry-after'), '60'); assert.equal(r.headers.get('access-control-allow-origin'), '*');
+    const body = await r.json();
+    if (path === '/mcp') { assert.equal(body.jsonrpc, '2.0'); assert.match(body.error.message, /60 requests/); } else assert.equal(body.error, 'rate_limited');
+    assert.equal((await guardApi(req(path), {})).status, 503);
+  }
+  assert.equal(await guardApi(req('/mcp', { method: 'OPTIONS' }), { API_LIMIT: full }), null);
+  assert.match(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'), new RegExp(`"API_LIMIT".*"limit": ${API_LIMIT_PER_MINUTE},`));
+});
+
+test('visitors are counted by IPv4 address or IPv6 /64', () => {
+  const key = (ip) => visitorKey(new Request('https://x.test', { headers: ip ? { 'cf-connecting-ip': ip } : {} }));
+  assert.equal(key('192.0.2.1'), '192.0.2.1');
+  assert.equal(key('2001:db8:1:2::9'), key('2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd'));
+  assert.notEqual(key('2001:db8:1:2::9'), key('2001:db8:1:3::9'));
+  assert.equal(key('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(key(''), 'unknown');
 });

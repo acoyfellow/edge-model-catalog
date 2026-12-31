@@ -65,6 +65,7 @@
 - BitNet-2B (llama.cpp check) (https://huggingface.co/microsoft/bitnet-b1.58-2B-4T): Ternary, size and DO count not measured. Verdict: not sized. Missing: Speed run on Apple Metal.
 
 ## Dissect any model (live API)
+- /api/dissect, /api/compare and /mcp are public and need no token. They share a limit of 60 requests a minute per visitor; over it they return HTTP 429 with a Retry-After header.
 - GET https://catalog.customer0.dev/api/compare?a=<org/model>&b=<org/model> compares two repos across Durable Objects and Workers AI with placement verdicts and explicit provenance.
 - GET https://catalog.customer0.dev/api/dissect?repo=<org/model> returns JSON: anatomy (type, layers, params, 4-bit size, hops, DO count, cold wake, ms/token), health, prune, lobe, read.
 - Reads config.json and safetensors headers only. Hops are L + 2 for dense and 2*L + 2 when every layer has experts; a dense layer over 60 MiB splits in two and adds a hop.
