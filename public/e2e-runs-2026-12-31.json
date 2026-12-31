@@ -71,7 +71,8 @@
         "receipt_sha256": "a9db029bd98c6c365ee9bdc3d1c8706ee99fe8cfcb8a02c4cec275f5b64732f4",
         "wasm": "track-b/wasm/smolvlm-256m.wasm",
         "wasm_sha256": "b8905d36121f33dd22ac30f1e5c7f86f147abb5883dafca4ce7c7feddd5c2821",
-        "wasm_imports": 0
+        "wasm_imports": 0,
+        "note": "run_s is the whole request. decode_tok_s covers caption writing only. The caption was cut off at the 64-token limit."
       },
       "catalog": [
         {
@@ -84,7 +85,8 @@
           "wasm_memory_mib": {
             "vision": 61.19,
             "text": 114.8125
-          }
+          },
+          "check": "Same text as the builder run. Cut off at the 64-token limit."
         },
         {
           "input": "http://images.cocodataset.org/val2017/000000000724.jpg",
@@ -110,7 +112,7 @@
             "vision": 61.19,
             "text": 121
           },
-          "check": "Named the bear correctly, then repeated itself. This photo needed 17 image tiles instead of 13, so it used more memory."
+          "check": "Named the bear correctly, then repeated itself. This photo needed 17 image tiles instead of 13, so it used more memory. Cut off at the 64-token limit."
         }
       ],
       "process_peak_mib": 578,
@@ -136,7 +138,8 @@
         "wasm": "track-b/wasm/transformer-relaxed.wasm",
         "wasm_sha256": "d2fbc42a3528a79a14cadf6f3a018a37ad76e61c34b009aba8db73b1d6906e75",
         "wasm_imports": 0,
-        "prefill_s": 80.4
+        "prefill_s": 80.4,
+        "prompt_tokens": 24
       },
       "catalog": [
         {
@@ -164,5 +167,10 @@
       "same_output_as_builder": true
     }
   ],
-  "sha256": "54dd4296f95ed365b863b120c76222757550102b7b3979f492191395a78b745c"
+  "verification": {
+    "builder_figures": "Builder-reported, Apple M4, local workerd.",
+    "catalog_rerun": "Done on 2026-12-31 on a different machine with the same worker code and Wasm files. It confirms the outputs, not the M4 speeds.",
+    "project_check": "The bitnet-wasm independent second check is pending."
+  },
+  "sha256": "bb6a20f9875283b508e96b254c894778f4233aaa2053f0f1bf5553739c467d13"
 }

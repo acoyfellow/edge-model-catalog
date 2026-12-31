@@ -17,5 +17,8 @@ test('complete-model runs are sealed, have new-input answers, and the page state
     assert.ok(part.includes(r.hf_repo), r.id);
   }
   assert.match(part, /not deployed to Cloudflare yet/);
+  assert.match(part, /builder-reported/);
+  assert.match(part, /independent check is still pending/);
+  assert.match(doc.verification.project_check, /pending/);
   assert.match(part, /a fit in one Durable Object is not proven/);
 });
