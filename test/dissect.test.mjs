@@ -1048,13 +1048,19 @@ test('local bitnet-wasm entries never claim to have run on Durable Objects', () 
   const local = doc.track_b_transformers.filter((r) => !/^Cloudflare/.test(r.runtime));
   assert.equal(doc.track_b_transformers.length - local.length, 2);
   for (const r of local) {
-    assert.equal(r.ran_on_durable_objects, false, r.id);
+    if (r.id === 'moonclimb-rung9-qwen3next-80b-experts-workerd') {
+      assert.equal(r.ran_on_durable_objects, 'local_only');
+      assert.equal(r.durable_object_deployed, false);
+      assert.equal(r.fits_128mib_do, null);
+      assert.match(r.model, /component test, one layer, 32 of 512 experts/);
+    } else assert.equal(r.ran_on_durable_objects, false, r.id);
+    if (r.active_experts_per_token) assert.match(r.scope_limit, /stand-ins/, r.id);
     assert.doesNotMatch(JSON.stringify(r), /"fits_128mib_do":true|"dos_used"/, r.id);
     assert.doesNotMatch(r.model + r.runtime, /\bDOs?\b/, r.id);
   }
   const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const sec = page.slice(page.indexOf('id="bn-local-note"')).split('</table>')[0];
-  assert.match(sec, /Only the two rows marked Cloudflare Edge ran on Durable Objects/);
+  assert.match(sec, /Only the two rows marked Cloudflare Edge ran on deployed Durable Objects/);
   for (const row of sec.match(/<tr[\s\S]*?<\/tr>/g).filter((r) => r.includes('workerd'))) {
     assert.doesNotMatch(row, /DO shard|1[- ]DO\b|per-DO|\/DO\b|fits 128/);
     if (/\bDOs?\b/.test(row)) assert.match(row, /estimate/);
