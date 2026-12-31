@@ -336,6 +336,20 @@
     </table>
   </div>
 
+  <h3 id="browser-run">A complete model in a browser tab, working offline</h3>
+  <p class="gw-note" style="margin:.35rem 0 1rem">All 30 layers of <a class="link" href="https://huggingface.co/microsoft/bitnet-b1.58-2B-4T">BitNet-b1.58-2B-4T</a> ran inside desktop Chrome, with no Workers, Durable Objects or GPU. After the first visit it kept answering with the server switched off. <strong>You cannot try it here yet, because it is not hosted.</strong> It was tested only in Chrome without a visible window, not on a phone, Safari or Firefox. <a class="link" href="/browser-run-2026-12-31.json">All inputs, outputs and hashes (JSON)</a></p>
+  <div class="scroll gw-scroll" tabindex="0" role="region" aria-label="BitNet-2B in a browser tab">
+    <table>
+      <thead><tr><th>Who ran it</th><th style="text-align:left">Input and output</th><th>Writing speed</th><th>Offline reload</th><th>Memory, all of Chrome</th></tr></thead>
+      <tbody>
+        <tr><td><a class="link" href="https://spore.customer0.dev/acoyfellow/bitnet-wasm">Builder</a> <span class="sub">Apple M4</span></td><td style="text-align:left;white-space:normal;min-width:18rem">“What is the capital of France?…”: “The capital of France is Paris.”</td><td>21.2 tok/s</td><td>0.22 s</td><td>1.5 GB</td></tr>
+        <tr><td><a class="link" href="https://spore.customer0.dev/acoyfellow/bitnet-wasm">Second check by the same project</a> <span class="sub">Same M4, busy with another test</span></td><td style="text-align:left;white-space:normal;min-width:18rem">Same question, plus a new one with a 64-token answer</td><td>10.2–12.0 tok/s <span class="sub">21 was not reproduced</span></td><td>Not listed</td><td>Not listed</td></tr>
+        <tr><td><a class="link" href="/browser-run-2026-12-31.json">This catalog</a> <span class="sub">4-core cloud CPU</span></td><td style="text-align:left;white-space:normal;min-width:18rem">“What is 17 + 25?…”: “42”. We also ran the builder’s question and one about database indexes. All three answers were correct.</td><td>7.1–7.4 tok/s</td><td>0.56–0.66 s</td><td>1.7–2.0 GB</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="gw-note">The first visit loads 1.2 GB of weights. The tests read them from the same machine, so we do not know how long a real download takes. Prompt and answer together are limited to 128 tokens. The app also uses a simplified way of splitting text into tokens: it matched the model’s own tokenizer on 18 of 20 prompts we tried.</p>
+
   <div style="margin:1.5rem 0 1.75rem;max-width:52rem">
     <form id="bn-form" class="lp-form">
       <label class="vh" for="bn-input">Describe a shell or SQL command</label>

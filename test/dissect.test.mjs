@@ -693,7 +693,7 @@ test('bitnet-wasm rows all link somewhere real and no page links to a POST-only 
   const sec = idx.slice(idx.indexOf('<section id="bitnet-wasm">')).split('</section>')[0];
   const rows = [...sec.matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)].flatMap((t) => t[1].match(/<tr[\s\S]*?<\/tr>/g));
   assert.ok(rows.length >= 23);
-  for (const r of rows) assert.match(r, /<td><a class="link" href="https:\/\/(huggingface\.co|spore\.customer0\.dev)\//);
+  for (const r of rows) assert.match(r, /<td><a class="link" href="(https:\/\/(huggingface\.co|spore\.customer0\.dev)\/|\/browser-run-2026-12-31\.json")/);
 });
 
 /* ---------- GGUF sizing: complete header + tensor table, real byte spans, split files ---------- */
