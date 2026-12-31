@@ -455,6 +455,54 @@
       "source_file": "receipts/moonclimb-rung8-e2e-speculative-live.json"
     },
     {
+      "id": "moonclimb-rung12-tq1-bitnet2b-8l-workerd",
+      "model": "microsoft/bitnet-b1.58-2B-4T (Rung 12 · TQ1_0 weight format, 8 of 30 layers, goal missed)",
+      "quant": "TQ1_0 (1.6 bits per weight), compared with TL1 (2 bits per weight)",
+      "backend": "TQ1_0",
+      "runtime": "Apple M4 (local workerd, ordinary Worker)",
+      "result": "goal_missed",
+      "goal": "Run BitNet-2B on 6 Durable Objects instead of 7",
+      "layers_run": 8,
+      "layers_total": 30,
+      "layer_weights_size_reduction_pct": 19.86,
+      "layer_weights_mib_8_layers": {
+        "tl1": 132.5,
+        "tq1_0": 106.188
+      },
+      "ms_per_8_layer_step": {
+        "tl1": 7.75,
+        "tq1_0": 19.67
+      },
+      "slowdown_vs_tl1": 2.54,
+      "peak_wasm_mem_mib": 127.563,
+      "whole_process_peak_rss_mib": 236.5,
+      "output_matches_tl1_exactly": true,
+      "calculated_not_run": {
+        "tok_per_s_30_layers": {
+          "tl1": 34.409,
+          "tq1_0": 13.559
+        },
+        "note": "Scaled from the 8-layer time to 30 layers. The final output layer is not included, so these are not whole-model speeds."
+      },
+      "scope_limit": "8 of 30 layers. No whole model was run in this format for BitNet-2B and no Durable Object was used. 127.563 MiB of Wasm memory leaves 0.438 MiB under 128 MiB before any other memory.",
+      "fits_128mib_do": null,
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit.",
+      "independent_check": {
+        "by": "bitnet-wasm coordinator chat, not the builder",
+        "source_file": "receipts/check-rung12-tq1.json",
+        "receipt_sha256": "762b2dd2d4f606fffc1214aa2453e6aef9ad621f4a3eee3d5890543ebd7a5d85",
+        "note": "Rebuilt the Wasm to matching hashes and reran the overflow and regression tests; all passed. Did not rerun the final speed or memory figures. The catalog read both receipts but did not rerun this test."
+      },
+      "code_branch": "moonclimb/rung12-tq1-0-6dos",
+      "code_commit": "a5236a421e11268ff76f4004743b9815ab748ead",
+      "code_note": "Not merged. The live demo and other entries do not use it.",
+      "receipt_wasm_sha256": "0ffdc75a6a758037f509e59bcb260db08818966aaca9f0f711aa0a915f367b3c",
+      "source_file": "receipts/moonclimb-rung12-tq1.json",
+      "receipt_sha256": "6867dde75408824f02c56e2b9a581a92eb710976533a894d9d69f78f13991ce4",
+      "receipt_commit": "31a5de90f0bbfc6b5130e8e3b9a24d8ba832ba93"
+    },
+    {
       "id": "moonclimb-rung9-qwen3next-80b-experts-workerd",
       "model": "Qwen/Qwen3-Next-80B-A3B-Instruct (Rung 9 · component test, one layer, 32 of 512 experts)",
       "quant": "Q4_0 (ffn_down_exps source is Q4_1 -> repacked Q4_0 by packer)",
@@ -897,5 +945,5 @@
     }
   ],
   "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
-  "sha256": "6fc88b051fdd4998220267658e422e78a283cba80dba157843a1e91e471a0ebf"
+  "sha256": "f7cab55e8958395b6a0fca44b6b471f00a05f68a6bd89abee0c1bb98af29815d"
 }

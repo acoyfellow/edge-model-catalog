@@ -1066,3 +1066,13 @@ test('local bitnet-wasm entries never claim to have run on Durable Objects', () 
     if (/\bDOs?\b/.test(row)) assert.match(row, /estimate/);
   }
 });
+
+test('Rung 12 is listed as a missed goal, not a full model run', () => {
+  const doc = JSON.parse(readFileSync(new URL('../public/bitnet-wasm-bench.json', import.meta.url), 'utf8'));
+  const r = doc.track_b_transformers.find((x) => x.id === 'moonclimb-rung12-tq1-bitnet2b-8l-workerd');
+  assert.equal(r.result, 'goal_missed');
+  assert.ok(r.layers_run < r.layers_total);
+  assert.equal(r.fits_128mib_do, null);
+  assert.ok(Math.abs(r.ms_per_8_layer_step.tq1_0 / r.ms_per_8_layer_step.tl1 - r.slowdown_vs_tl1) < 0.01);
+  assert.match(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /Goal missed: 2\.54× slower/);
+});
