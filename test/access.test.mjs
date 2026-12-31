@@ -95,6 +95,23 @@ test('nemo-lab: odd spellings of a path never reach the app, even with a token',
   for (const path of ['/', '/health', '/api/ping', '/api/place', '/api/bench']) assert.equal((await gate(path)).seen.length, 1, path);
 });
 
+test('nemo-lab: plain http never reaches the app; pages move to https and the rest is refused', async () => {
+  const plain = async (path, init) => {
+    let seen = 0;
+    const res = await handle(new Request(N.replace('https', 'http') + path, init), { GATE_TOKEN: 'secret', CHAT_LIMIT: ok }, async () => { seen++; return new Response('up'); });
+    assert.equal(seen, 0, path);
+    return res;
+  };
+  for (const path of ['/', '/health?x=1']) {
+    const res = await plain(path);
+    assert.equal(res.status, 308); assert.equal(res.headers.get('location'), N + path);
+  }
+  for (const [path, init] of [['/api/chat', { method: 'POST', headers: auth }], ['/api/chat', { headers: auth }], ['/api/ping', {}], ['/admin/iso', {}], ['//evil.example/', {}], ['/', { headers: auth }], ['/', { method: 'POST' }], ['/api/chat', { method: 'OPTIONS' }]]) {
+    const res = await plain(path, init);
+    assert.equal(res.status, 403, path); assert.equal((await res.json()).error, 'https_required');
+  }
+});
+
 test('nemo-lab: oversized or unmeasured bodies are refused for every method', async () => {
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) for (const length of [undefined, 'abc', '', '16385']) {
     const { res, seen } = await gate('/api/chat', { method, headers: { ...auth, ...(length === undefined ? {} : { 'content-length': length }) } });

@@ -12,12 +12,12 @@ function wav(samples, { rate = 16000, channels = 1, bits = 16 } = {}) {
   return new Uint8Array(b);
 }
 const U = 'https://whisper-do.customer0.dev';
-function call(path, { headers = {}, body = wav(1600), success = true, method = 'POST' } = {}) {
+function call(path, { headers = {}, body = wav(1600), success = true, method = 'POST', base = U } = {}) {
   let woken = 0;
   const env = { WHISPER_TOKEN: 'secret', WHISPER_LIMIT: { limit: async () => ({ success }) },
     WHISPER: { idFromName: (n) => n, get: () => ({ transcribe: async (pcm) => { woken++; return { bytes: pcm.length }; } }) } };
   const init = method === 'GET' ? { method, headers } : { method, body, headers: { 'content-length': String(body.length), ...headers } };
-  return handle(new Request(U + path, init), env).then((res) => ({ res, woken }));
+  return handle(new Request(base + path, init), env).then((res) => ({ res, woken }));
 }
 const auth = { authorization: 'Bearer secret' };
 
@@ -36,6 +36,8 @@ test('whisper: refused requests never wake the object', async () => {
     assert.equal(res.status, status); assert.equal(woken, 0);
   }
   assert.equal((await call('/health', { method: 'GET' })).woken, 0);
+  const plain = await call('/transcribe', { headers: auth, base: U.replace('https', 'http') });
+  assert.equal(plain.res.status, 403); assert.equal(plain.woken, 0); assert.equal((await plain.res.json()).error, 'https_required');
 });
 
 test('whisper: only short 16 kHz mono 16-bit audio is accepted', () => {

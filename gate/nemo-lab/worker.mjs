@@ -13,6 +13,17 @@ const oddPath = (p) => /[%\\;]|\/\//.test(p) || (/^\/api(\/|$)/i.test(p) && p !=
 const no = (status, error, message, extra = {}) => new Response(JSON.stringify({ error, message }), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Origin', ...extra }
 });
+// Tokens must not travel unencrypted. Page visits move to https; anything else is refused, not redirected,
+// so a client set to http:// fails at once instead of leaking its token on every call.
+export function requireHttps(request, isPage) {
+  const url = new URL(request.url);
+  if (url.protocol === 'https:') return null;
+  if (isPage && ['GET', 'HEAD'].includes(request.method) && !request.headers.has('authorization')) {
+    url.protocol = 'https:';
+    return new Response(null, { status: 308, headers: { location: url.href, 'cache-control': 'no-store' } });
+  }
+  return no(403, 'https_required', 'Use https://. If you sent a token over http://, replace it.');
+}
 const digest = (s) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
 
 export async function tokenMatches(header, expected) {
@@ -27,6 +38,8 @@ export async function tokenMatches(header, expected) {
 
 export async function handle(request, env, upstream = fetch) {
   const { pathname } = new URL(request.url);
+  const insecure = requireHttps(request, !oddPath(pathname) && !/^\/(api|admin)(\/|$)/.test(pathname));
+  if (insecure) return insecure;
   const origin = request.headers.get('origin');
   const allowed = origin && ALLOWED_ORIGINS.has(origin);
   if (origin && !allowed) return no(403, 'origin_not_allowed', 'This site is not allowed to call this endpoint.');

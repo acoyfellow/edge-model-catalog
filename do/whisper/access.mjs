@@ -1,5 +1,5 @@
 // Request checks for the Whisper Durable Object. Everything here runs before the object is woken.
-import { tokenMatches } from '../../gate/nemo-lab/worker.mjs';
+import { requireHttps, tokenMatches } from '../../gate/nemo-lab/worker.mjs';
 
 export const MAX_SECONDS = 30;
 export const SAMPLE_RATE = 16000;
@@ -34,6 +34,8 @@ export function readWav(bytes) {
 
 export async function handle(request, env) {
   const { pathname } = new URL(request.url);
+  const insecure = requireHttps(request, false);
+  if (insecure) return insecure;
   if (pathname === '/health') return reply(200, { service: 'whisper-do', model: 'openai/whisper-tiny.en', quant: 'Q8_0', durable_objects: 1, access: 'token required for /transcribe' });
   if (pathname !== '/transcribe') return reply(404, { error: 'not_found' });
   if (request.headers.get('origin')) return reply(403, { error: 'origin_not_allowed' });
