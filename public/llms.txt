@@ -9,7 +9,7 @@
 
 ## Verified Measured Highlights
 - All 51 models have loaded and generated text in llama.cpp b13795 (2026-12-31): 40 on a 4-core cloud CPU, 11 on one NVIDIA A100. This does not show they run on Durable Objects. Six got at least one simple question wrong, PaCoRe-8B did not finish one answer, and Falcon3-3B never stops writing. Receipt with every answer, speed and file hash: https://catalog.customer0.dev/catalog-51-runs-2026-12-31.json (BitNet-2B ran on 2026-12-30; its answers are in https://catalog.customer0.dev/model-runs-2026-12-30.json)
-- Running on live Durable Objects today: Nemotron-Cascade-3-30B-A3B (nemo-lab.customer0.dev, access token needed since 2026-12-31) and BitNet-b1.58-2B4T (lobe.customer0.dev).
+- Running on live Durable Objects today: Nemotron-Cascade-3-30B-A3B (nemo-lab.customer0.dev, access token needed since 2026-12-31) and BitNet-b1.58-2B4T (lobe.customer0.dev, access token needed since 2026-12-31; public status: GET https://lobe.customer0.dev/v1/bitnet/status).
 - Nemotron rerun on 2026-12-31: 3 of 3 short answers complete at 1.2 to 9.2 s/token. The separate nemo.customer0.dev demo ran out of memory near the end of its answer.
 - Nemotron-Cascade-3-30B-A3B (1,489 DOs, Cloudflare edge IAD): 397 ms/tok best median step (run 16, P6-edit); 1,932 -> 647 ms/tok same-prompt P2 average (~3x); 20/20 warm runs passed, 0 OOMs (2026-12-21 builder receipt).
 - RpcTarget session billing (E4): 840 -> 30 billed requests over 29 tokens (28x reduction; 6x over 7 tokens).

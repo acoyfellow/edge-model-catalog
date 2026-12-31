@@ -72,7 +72,7 @@
 <section id="collection">
   <p class="kicker">Browse the catalog</p>
   <div class="head"><h2>All 51 open-weight models</h2><p>Filter by architecture (MoE, Dense, Hybrid, Ternary), search by name, or sort by size and hops. Click any two models to compare them side by side. <a class="link" href="/catalog-swarm-resizer.json">100 MiB/DO re-sizer</a></p></div>
-  <p class="gw-note" id="all-ran" style="margin:.35rem 0 1rem">All 51 models have loaded and written text in llama.cpp. The 40 smaller ones ran on a cloud CPU with 4 cores and the 11 largest on one NVIDIA A100, so do not compare the two speeds. Running is not the same as being right: six of them got at least one simple question wrong, PaCoRe-8B ran out of room before finishing its code answer, and Falcon3-3B answers correctly but never stops writing. Only Nemotron 30B and BitNet-2B also run on live Durable Objects today. Durable Object counts, speeds and costs in the other columns are estimates. <a class="link" href="/catalog-51-runs-2026-12-31.json">Every answer, speed and file hash (JSON)</a></p>
+  <p class="gw-note" id="all-ran" style="margin:.35rem 0 1rem">All 51 models have loaded and written text in llama.cpp. The 40 smaller ones ran on a cloud CPU with 4 cores and the 11 largest on one NVIDIA A100, so do not compare the two speeds. Running is not the same as being right: six of them got at least one simple question wrong, PaCoRe-8B ran out of room before finishing its code answer, and Falcon3-3B answers correctly but never stops writing. Only Nemotron 30B and BitNet-2B also run on live Durable Objects today, and both need an access token. Durable Object counts, speeds and costs in the other columns are estimates. <a class="link" href="/catalog-51-runs-2026-12-31.json">Every answer, speed and file hash (JSON)</a></p>
   <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
     <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
@@ -426,8 +426,8 @@
       </tbody>
     </table>
   </div>
-  <p class="gw-note">Call the live 7-DO BitNet-b1.58-2B-4T yourself. Generation uses POST, and this endpoint serves only this model: <button type="button" class="link" id="bn-copy">Copy command</button></p>
-  <pre class="scroll" tabindex="0" style="margin:.5rem 0 1rem"><code id="bn-curl">curl -X POST https://lobe.customer0.dev/v1/bitnet/generate -H 'content-type: application/json' -d '{"prompt":"The capital of France is","max_tokens":8}'</code></pre>
+  <p class="gw-note">Running the live BitNet-b1.58-2B-4T now needs an access token, so it is no longer open to the public. Anyone can still check its 7 Durable Objects. "ready": false means that part of the model is not loaded right now. <button type="button" class="link" id="bn-copy">Copy command</button></p>
+  <pre class="scroll" tabindex="0" style="margin:.5rem 0 1rem"><code id="bn-curl">curl https://lobe.customer0.dev/v1/bitnet/status</code></pre>
   <script>
   document.getElementById("bn-copy").addEventListener("click", async (e) => {
     const b = e.currentTarget;
