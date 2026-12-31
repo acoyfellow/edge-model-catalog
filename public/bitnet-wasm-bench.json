@@ -510,13 +510,13 @@
       "independent_check": {
         "by": "bitnet-wasm coordinator chat, not the builder",
         "source_file": "receipts/check-rung9-80b-moe.json",
-        "receipt_sha256": "4b6d8348edaa864bab2ddbab6a79c47f1993771bf6f75601d21255c8e0d56599",
+        "receipt_sha256": "21e965c9781fbe2f7dcc7aa75e7554e61638549dbf78f3a20af8aac08c51bde2",
         "note": "Scripts rerun from a clean export with weights downloaded again; weight hashes and accuracy matched. Wasm was not rebuilt from Rust. The catalog read the code and receipts but did not rerun this test."
       },
       "receipt_wasm_sha256": "d2fbc42a3528a79a14cadf6f3a018a37ad76e61c34b009aba8db73b1d6906e75",
       "source_file": "receipts/rung9-80b-moe-workerd.json",
-      "receipt_sha256": "fade776cc4ef57ea88b82b3c6aa00885a756faef6e3f7b9f9bc14251038c190e",
-      "receipt_commit": "39ca845fd916ea5d1baa0efe8985dc7dab2c7075"
+      "receipt_sha256": "c9436cf7f8f958e7b23ec78cb5d6340ed4af7ae67861cf51ebdd92ece2484429",
+      "receipt_commit": "48cbb6f2c77de9d64dcdba7e5a264631709f4f42"
     },
     {
       "id": "moonclimb-rung5-qwen3-30b-moe-workerd",
@@ -540,11 +540,22 @@
       "source_file": "receipts/moonclimb-rung5-qwen3-30b-moe-workerd.json",
       "ran_on_durable_objects": false,
       "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
-      "receipt_sha256": "ce6023e558a63034574fc9a2653da4e0222c57faf66df86422d73d6f0759aafb",
-      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9",
+      "receipt_sha256": "37fe939150da18af4626b9aed09ef211171f40bbfc279a4a0d0f045811d95a9a",
+      "receipt_commit": "48cbb6f2c77de9d64dcdba7e5a264631709f4f42",
       "router_selected_experts_loaded": 2,
       "router_selected_experts_total": 8,
-      "scope_limit": "Component test of one layer with synthetic input; no text is generated. The router picked 8 experts, but only 2 of them were loaded. The timing used other loaded experts from the same layer as stand-ins for the rest. The receipt has no numeric accuracy check."
+      "scope_limit": "Component test of one layer with synthetic input; no text is generated. The router picked 8 experts, but only 2 of them were loaded. The timing used other loaded experts from the same layer as stand-ins for the rest. The receipt has no numeric accuracy check.",
+      "timed_expert_ids": [
+        29,
+        20,
+        8,
+        19,
+        6,
+        26,
+        13,
+        5
+      ],
+      "distinct_experts_timed": 8
     },
     {
       "id": "moonclimb-rung6-1do-pipelined-workerd",
@@ -586,11 +597,22 @@
       "source_file": "receipts/moonclimb-rung3-olmoe-7b-workerd.json",
       "ran_on_durable_objects": false,
       "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
-      "receipt_sha256": "49a9fb34b2e0153089d0411199968c763dc7b9212f627f39b5c7fc1bc7481672",
-      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9",
+      "receipt_sha256": "bb9ce22db80f3bc7440dee9ea3132584e637b4d76f424b6b615a592395ab2772",
+      "receipt_commit": "48cbb6f2c77de9d64dcdba7e5a264631709f4f42",
       "router_selected_experts_loaded": 2,
       "router_selected_experts_total": 8,
-      "scope_limit": "Component test of one layer with synthetic input; no text is generated. The router picked 8 experts, but only 2 of them were loaded. The timing used other loaded experts from the same layer as stand-ins for the rest. The receipt has no numeric accuracy check."
+      "scope_limit": "Component test of one layer with synthetic input; no text is generated. The router picked 8 experts, but only 2 of them were loaded. The timing used other loaded experts from the same layer as stand-ins for the rest. The receipt has no numeric accuracy check. Two of the eight timed calls used the same expert (19), so 7 different experts were timed.",
+      "timed_expert_ids": [
+        10,
+        19,
+        9,
+        14,
+        19,
+        5,
+        3,
+        8
+      ],
+      "distinct_experts_timed": 7
     },
     {
       "id": "moonclimb-rung4-speculative-batch",
@@ -875,5 +897,5 @@
     }
   ],
   "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
-  "sha256": "b7a4e9af6245b958d83e2b9a2f22dcd8e1d671ad4a6ccba1cb9dcb205a448ae1"
+  "sha256": "6fc88b051fdd4998220267658e422e78a283cba80dba157843a1e91e471a0ebf"
 }
