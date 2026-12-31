@@ -1,0 +1,12 @@
+{
+  "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en-q8_0.bin",
+  "source_sha256": "5bc2b3860aa151a4c6e7bb095e1fcce7cf12c7b020ca08dcec0c6d018bb7dd94",
+  "blob_bytes": 46367040,
+  "blob_sha256": "dca47b12d17d7ac57e42613cea26a752ef95ebd51e7ecef840ce645fe5ebee0c",
+  "blob_fnv1a": 617394288,
+  "parts": [
+    "weights-0.bin",
+    "weights-1.bin",
+    "weights-2.bin"
+  ]
+}

@@ -1,6 +1,7 @@
-// Sits in front of nemo-lab.customer0.dev on a route, so the 1,489-object app behind it is untouched.
+// Sits in front of both Nemotron apps on routes, so the apps and their Durable Objects are untouched:
+// nemo-lab.customer0.dev, and nemo-do, which answers at nemo.customer0.dev and nemo-do.customer0.dev.
 // Everything that wakes the model needs a bearer token. Removing the route undoes this Worker.
-export const ALLOWED_ORIGINS = new Set(['https://nemo-lab.customer0.dev']);
+export const ALLOWED_ORIGINS = new Set(['https://nemo-lab.customer0.dev', 'https://nemo.customer0.dev', 'https://nemo-do.customer0.dev']);
 const MAX_BODY = 16384;
 // The app checks its own admin token on these.
 const APP_CHECKS_ADMIN = new Set(['/api/ping', '/api/place', '/api/bench']);
@@ -35,7 +36,7 @@ export async function handle(request, env, upstream = fetch) {
       return no(413, 'too_long', 'Send a Content-Length of 16 KB or less.');
     }
     if (!env.CHAT_LIMIT) return no(503, 'unavailable', 'Rate limiting is not configured.');
-    const { success } = await env.CHAT_LIMIT.limit({ key: 'nemo-lab' });
+    const { success } = await env.CHAT_LIMIT.limit({ key: 'nemotron' });
     if (!success) return no(429, 'rate_limited', 'Too many requests. Try again in a minute.', { 'retry-after': '60' });
   }
 

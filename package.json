@@ -6,6 +6,7 @@
     "dev": "bunx wrangler dev",
     "test": "node --test",
     "deploy": "NODE_OPTIONS=--use-system-ca bunx wrangler deploy",
-    "deploy:nemo-gate": "NODE_OPTIONS=--use-system-ca bunx wrangler deploy --config gate/nemo-lab/wrangler.json"
+    "deploy:nemo-gate": "NODE_OPTIONS=--use-system-ca bunx wrangler deploy --config gate/nemo-lab/wrangler.json",
+    "deploy:whisper": "NODE_OPTIONS=--use-system-ca bunx wrangler deploy --config do/whisper/wrangler.json"
   }
 }
