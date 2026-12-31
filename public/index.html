@@ -145,7 +145,7 @@
   <div class="takeaways">
     <div class="takeaway">
       <h3>1. How this catalog approaches Workers AI now</h3>
-      <p>Workers AI GPUs still win on raw single-stream speed (243 tok/s on <code>gpt-oss-20b</code> vs. <strong>4.73 tok/s</strong> live on 9-DO <code>BitNet-2B-4T</code> — ~51× faster) and $/1M for high-volume hosted models. What changed is that DOs crossed from 38–127 DOs to <strong>6–9 DOs at $0/mo idle</strong> (0 OOMs, 8/8 parity) — winning cleanly for <strong>private, unhosted, or sunset models</strong> pinned in R2 and zero-egress Wasm, while a 1 KB Worker filter fronting Workers AI cuts guardrail spend 2×–6×.</p>
+      <p>Workers AI GPUs still win on raw single-stream speed (243 tok/s on <code>gpt-oss-20b</code> vs. <strong>about 4 tok/s</strong> for <code>BitNet-2B-4T</code> live on 7 Durable Objects, so roughly 50–60× faster, though these are different models) and $/1M for high-volume hosted models. What changed is that a full 2B model now fits in <strong>7 Durable Objects that cost $0/mo idle</strong>, down from an estimated 38. That suits <strong>private, unhosted, or sunset models</strong> kept in R2, while a 1 KB Worker filter fronting Workers AI cuts guardrail spend 2×–6×.</p>
     </div>
     <div class="takeaway">
       <h3>2. Packing more layers together means fewer Durable Objects</h3>
@@ -187,9 +187,9 @@
   <span id="gateway" aria-hidden="true" style="position:relative;top:-4rem;display:block;height:0;overflow:hidden"></span>
   <p class="kicker">Evidence 01 · Workers AI vs. Durable Objects</p>
   <div class="head"><h2>When to use Workers AI vs. Durable Objects</h2>
-    <p><strong>Takeaway:</strong> Workers AI GPUs still win on raw speed (~51× faster than live 9-DO BitNet-2B) for hosted public models. Durable Objects now run real 2B models live at <strong>4.73 tok/s</strong> in <strong>6–9 DOs</strong> at $0/mo idle — the right choice for unhosted, deprecated, or private models pinned in R2. <span class="tag">Live Workers AI + Live 9-DO Edge · <a href="/edge-vs-wai-2026.json">SHA-256 receipt</a></span></p></div>
+    <p><strong>Takeaway:</strong> Workers AI GPUs still win on raw speed (roughly 50–60× faster than BitNet-2B on 7 Durable Objects, a different model) for hosted public models. Durable Objects run that full 2B model live at <strong>about 4 tok/s</strong> on <strong>7 DOs</strong> at $0/mo idle. They are the right choice for unhosted, deprecated, or private models pinned in R2. <span class="tag">Live Workers AI + live 7-DO edge · <a href="/edge-vs-wai-2026.json">SHA-256 receipt</a></span></p></div>
   <div class="gw-kpis">
-    <div><p class="big">4.1<span>ms</span></p><h3>Workers AI on hosted models</h3><p>Live <code>env.AI</code> runs hit 4.1 ms/tok (243 tok/s) on <code>gpt-oss-20b</code> (~51× faster than live 9-DO BitNet-2B). Llama-3.2-3B is now sunset (<code>AiError 5028</code>) — use <code>llama-3.1-8b-instruct-fast</code> instead.</p></div>
+    <div><p class="big">4.1<span>ms</span></p><h3>Workers AI on hosted models</h3><p>Live <code>env.AI</code> runs hit 4.1 ms/tok (243 tok/s) on <code>gpt-oss-20b</code> (roughly 50–60× faster than BitNet-2B on 7 Durable Objects). Llama-3.2-3B is now sunset (<code>AiError 5028</code>) — use <code>llama-3.1-8b-instruct-fast</code> instead.</p></div>
     <div><p class="big">1.0×</p><h3>Price parity on small models</h3><p>At 16 streams, Llama-3.2-1B and LFM2-1.2B run at $0.20/M on DOs — matching Workers AI’s $0.201/M rate, and staying live even after Workers AI sunset Llama-3.2-1B.</p></div>
     <div><p class="big">$0<span>/mo</span></p><h3>Idle cost for unhosted &amp; custom</h3><p>Gemma-3-270M, LFM2-1.2B, BitNet-2B4T, Ling-mini-2.0, and custom <code>.lobe</code> cartridges aren’t hosted on Workers AI. DOs run them containerless at $0 idle ($0.05–$0.30/M active).</p></div>
   </div>

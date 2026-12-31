@@ -1,8 +1,8 @@
 {
   "measured_on": "2026-12-30",
-  "question": "How does Edge Model Catalog approach Cloudflare Workers AI now that 1.58-bit Wasm Durable Objects run live at 4.73 tok/s in 6-9 DOs?",
+  "question": "How does Edge Model Catalog approach Cloudflare Workers AI now that a full 1.58-bit 2B model runs live on 7 Durable Objects at about 4 tok/s?",
   "verdict": {
-    "workers_ai_wins": "Raw single-stream speed (243 tok/s on gpt-oss-20b vs 4.73 tok/s live 9-DO BitNet-2B = ~51x faster) and $/1M tokens for high-volume hosted public models.",
+    "workers_ai_wins": "Raw single-stream speed (243 tok/s on gpt-oss-20b vs 3.94-4.58 tok/s for BitNet-2B live on 7 Durable Objects, roughly 50-60x faster; different models) and $/1M tokens for high-volume hosted public models.",
     "durable_objects_win": "Private/custom/deprecated models pinned in R2 ($0/mo idle, 0 GPUs, 0 containers), per-tenant stateful isolation, and zero-egress in-browser or Worker-boundary Wasm execution.",
     "hybrid_cascade_wins": "1 KB Worker classifier settling easy inputs in <1 ms ($0 GPU) + Workers AI GPU fallback cuts guardrail spend 2x-6x ($1.31-$6.51/1M)."
   },
@@ -25,7 +25,11 @@
     "golden_parity": "8/8",
     "ooms": 0,
     "idle_usd_per_mo": 0,
-    "provenance": "live_cloudflare_edge"
+    "provenance": "live_cloudflare_edge",
+    "later_checks_decode_tok_per_s": [
+      4.31,
+      3.94
+    ]
   },
   "workerd_e75efec_breakthroughs": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
@@ -68,8 +72,8 @@
       "ttft_ms": 138,
       "price_in_per_m": 0.2,
       "price_out_per_m": 0.3,
-      "speed_vs_live_9do_bitnet": "~51x faster",
-      "receipt": "/workers-ai-bench.json"
+      "receipt": "/workers-ai-bench.json",
+      "speed_vs_live_7do_bitnet": "53-62x faster (different model)"
     },
     {
       "model": "@cf/ibm-granite/granite-4.0-h-micro",
@@ -79,8 +83,8 @@
       "ttft_ms": 558,
       "price_in_per_m": 0.017,
       "price_out_per_m": 0.112,
-      "speed_vs_live_9do_bitnet": "~8x faster",
-      "receipt": "/workers-ai-bench.json"
+      "receipt": "/workers-ai-bench.json",
+      "speed_vs_live_7do_bitnet": "8-10x faster (different model)"
     },
     {
       "model": "@cf/meta/llama-3.1-8b-instruct-fast",
@@ -97,5 +101,6 @@
       "receipt": "/wai-shellguard-100.json"
     }
   ],
-  "sha256": "2566aaee43a538a009c10ec018fa3aed4f1423eff4b8094cd700ee3dc9a5851c"
+  "correction": "2026-12-31: earlier wording used 4.73 tok/s from a retired 9-object version. Now uses the live 7-object version.",
+  "sha256": "b91e72d5add97c776e9cbb66807633f4ebae9d22e6a77fdb2f14253540aaa794"
 }
