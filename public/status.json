@@ -3,6 +3,8 @@
   "url": "https://catalog.customer0.dev/",
   "status": "ok",
   "checkpoints": 51,
+  "checkpoints_run_in_llama_cpp": 51,
+  "checkpoints_on_live_durable_objects": 2,
   "containers": 0,
   "gpus": 0,
   "warm_runs_ooms": 0,

@@ -72,6 +72,7 @@
 <section id="collection">
   <p class="kicker">Browse the catalog</p>
   <div class="head"><h2>All 51 open-weight models</h2><p>Filter by architecture (MoE, Dense, Hybrid, Ternary), search by name, or sort by size and hops. Click any two models to compare them side by side. <a class="link" href="/catalog-swarm-resizer.json">100 MiB/DO re-sizer</a></p></div>
+  <p class="gw-note" id="all-ran" style="margin:.35rem 0 1rem">All 51 models have loaded and written text in llama.cpp. The 40 smaller ones ran on a cloud CPU with 4 cores and the 11 largest on one NVIDIA A100, so do not compare the two speeds. Running is not the same as being right: six of them got at least one simple question wrong. Only Nemotron 30B and BitNet-2B also run on live Durable Objects today. Durable Object counts, speeds and costs in the other columns are estimates. <a class="link" href="/catalog-51-runs-2026-12-31.json">Every answer, speed and file hash (JSON)</a></p>
   <div class="tools"><div class="tabs" id="types" role="group" aria-label="Model type"></div>
     <label class="find"><span class="vh">Search models</span><input id="q" type="search" placeholder="Search models" autocomplete="off"></label></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Model table"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
@@ -218,12 +219,12 @@
   <div class="figure">
     <p class="kicker">Evidence 02 · Edge Durable Object proof</p>
     <p class="huge">397<span>ms</span></p>
-    <p class="cap">Fastest median token time we measured on Nemotron 30B, split across 1,489 Durable Objects with zero GPUs and zero containers.</p></div>
+    <p class="cap">Fastest median token time we measured on Nemotron 30B, split across 1,489 Durable Objects with zero GPUs and zero containers. That was the best run on 21 December. On 31 December the live version at nemo-lab.customer0.dev finished 3 of 3 short answers, taking 1.2 to 9.2 seconds per token. The separate demo at nemo.customer0.dev ran out of memory near the end of its answer.</p></div>
   <dl class="spec">
     <div><dt>Models sized</dt><dd>51</dd></div>
     <div><dt>Containers</dt><dd>0</dd></div>
     <div><dt>GPUs</dt><dd>0</dd></div>
-    <div><dt>Out-of-memory crashes (80 warm runs)</dt><dd>0</dd></div>
+    <div><dt>Out-of-memory crashes (80 warm runs, 21 Dec)</dt><dd>0</dd></div>
     <div><dt>Exact token match with llama.cpp<small>Gemma 270M, LFM2 1.2B, BitNet 2B4T</small></dt><dd>100%</dd></div>
   </dl>
 </section>
@@ -245,7 +246,7 @@
 </section>
 
 <section id="runs">
-  <div class="head"><h2>Stability: 20 warm runs in a row</h2><p><strong>Takeaway:</strong> All 4 measured models completed 20 consecutive warm runs with zero OOMs and 100% exact token parity against llama.cpp. <span class="tag">Measured</span></p></div>
+  <div class="head"><h2>Stability: 20 warm runs in a row</h2><p><strong>Takeaway:</strong> All 4 measured models completed 20 warm runs in a row without running out of memory. Gemma, LFM2 and BitNet picked the same tokens as llama.cpp in our comparison. Nemotron has not been compared. <span class="tag">Measured</span></p></div>
   <div class="tabs" id="models" role="group" aria-label="Model"></div>
   <div class="split"><div><ol id="tries"></ol><p id="tryout" aria-live="polite"></p></div><dl class="facts" id="facts"></dl></div>
 </section>

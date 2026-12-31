@@ -187,9 +187,10 @@ const typeLabel = (k) => TYPES.find((t) => t[0] === k)[1];
 })();
 
 /* Collection */
-const COLS = [['name', 'Model', (m) => m.name], ['type', 'Type', (m) => typeLabel(m.type)], ['params', 'Parameters', (m) => m.params.toFixed(2) + 'B'], ['active', 'Active', (m) => m.active.toFixed(2) + 'B'], ['mib', 'Weights, MiB', (m) => nf(m.mib)], ['dos', 'Durable Objects', (m) => nf(m.dos)], ['hops', 'Hops', (m) => m.hops], ['cold', 'Cold start, s', (m) => m.cold.toFixed(1)], ['built', 'As built, s/token', (m) => m.built.toFixed(2)], ['sec', 'Target, s/token', (m) => m.sec.toFixed(3)], ['agg', 'Tokens/s, 16 streams', (m) => m.agg.toFixed(1)], ['usd', '$/1M tokens', (m) => m.usd.toFixed(2)], ['usd16', '$/1M, 16 streams', (m) => m.usd16.toFixed(2)]];
+CATALOG.forEach((m) => { const r = RAN[m.name]; m.ran = r ? r[1] : -1; m.ranText = r ? `Yes, ${r[1] < 10 ? r[1].toFixed(1) : Math.round(r[1])} tok/s on ${r[0].toUpperCase()}${r[2] ? '<br><span class="sub">Also live on Durable Objects</span>' : ''}` : 'Not run yet'; });
+const COLS = [['name', 'Model', (m) => m.name], ['type', 'Type', (m) => typeLabel(m.type)], ['ran', 'Does it run?', (m) => m.ranText], ['params', 'Parameters', (m) => m.params.toFixed(2) + 'B'], ['active', 'Active', (m) => m.active.toFixed(2) + 'B'], ['mib', 'Weights, MiB', (m) => nf(m.mib)], ['dos', 'Durable Objects', (m) => nf(m.dos)], ['hops', 'Hops', (m) => m.hops], ['cold', 'Cold start, s', (m) => m.cold.toFixed(1)], ['built', 'As built, s/token', (m) => m.built.toFixed(2)], ['sec', 'Target, s/token', (m) => m.sec.toFixed(3)], ['agg', 'Tokens/s, 16 streams', (m) => m.agg.toFixed(1)], ['usd', '$/1M tokens', (m) => m.usd.toFixed(2)], ['usd16', '$/1M, 16 streams', (m) => m.usd16.toFixed(2)]];
 $('cols').innerHTML = COLS.map((c) => `<th scope="col" data-k="${c[0]}"><button type="button">${c[1]}</button></th>`).join('');
-$('cols').onclick = (e) => { const t = e.target.closest('th'); if (!t) return; const k = t.dataset.k; if (st.col === k) st.dir *= -1; else { st.col = k; st.dir = k === 'agg' ? -1 : 1; } sheet(); };
+$('cols').onclick = (e) => { const t = e.target.closest('th'); if (!t) return; const k = t.dataset.k; if (st.col === k) st.dir *= -1; else { st.col = k; st.dir = k === 'agg' || k === 'ran' ? -1 : 1; } sheet(); };
 function sheet() {
   const q = st.q.trim().toLowerCase();
   const list = CATALOG.filter((m) => (st.type === 'all' || m.type === st.type) && m.name.toLowerCase().includes(q))

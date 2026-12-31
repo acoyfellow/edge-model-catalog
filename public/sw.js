@@ -1,4 +1,4 @@
-const CACHE = 'edge-catalog-v2';
+const CACHE = 'edge-catalog-v3';
 const ASSETS = ['/', '/index.html', '/style.css', '/app.js', '/data.js', '/dissect.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
