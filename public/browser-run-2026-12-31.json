@@ -33,20 +33,45 @@
       "revision": "f965b4212a598c7a7d05c815135e214e2388a444",
       "sha256": "9f8e1097502528a0d80d885c603ea7ee3e4d214a6685356e39baaf697c02cbb6",
       "base_model": "microsoft/bitnet-b1.58-2B-4T-bf16"
-    }
+    },
+    "note": "First receipt, before the tokenizer fix."
   },
   "bitnet_wasm_check": {
     "by": "bitnet-wasm coordinator chat, not the builder",
-    "machine": "The same Apple M4, while another model test was using a full core",
-    "decode_tok_s": [
+    "machine": "The same Apple M4. The slower runs shared it with another model test.",
+    "note": "All 39 checks passed in 8 runs over 4 prompts after the tokenizer fix. This chat also wrote the fix.",
+    "receipt": "receipts/check-rung11-browser-offline.json",
+    "receipt_sha256": "15df79f6af8879b04b8b525a06dc8394047811d39a346bc21d922e3638e74cdb",
+    "decode_tok_s_while_busy": [
       10.19,
       12.01,
       11.64,
       10.5
     ],
-    "note": "Did not reproduce 21 tok/s. All 39 checks passed on each completed run, including a new prompt with a 64-token answer.",
-    "receipt": "receipts/check-rung11-browser-offline.json",
-    "receipt_sha256": "5bbec283b953240acbb9083ac5232666650b17f6ca178868cab0b71232f79e11"
+    "decode_tok_s_after_tokenizer_fix": [
+      22.02,
+      20.02,
+      18.52,
+      17.94,
+      19.59,
+      17.04,
+      17.23,
+      20.34
+    ],
+    "offline_reload_ms_after_tokenizer_fix": [
+      214,
+      320
+    ],
+    "commit": "09da58dc1c6fa2d9f6e45a2fe7699c3dbfd95cd8",
+    "new_run_receipt": {
+      "path": "receipts/rung11-browser-offline.json",
+      "code_commit": "f06113c0d31230471f5eaffc1b27b4aa2321044d",
+      "receipt_sha256": "c2798d6a32fc71b77f253e629c0bd2a5a3cfaa5c0a2c17a0c8a079f8e38ade77",
+      "decode_tok_s": 20.34,
+      "offline_reload_ms": 214,
+      "first_visit_ms_local_server": 4316,
+      "chrome_all_processes_mb": 1740.8
+    }
   },
   "catalog": {
     "machine": "AMD EPYC 9684X, 4 cores, cloud Linux sandbox",
@@ -54,8 +79,107 @@
     "weights_source_revision": "04c3b9ad9361b824064a1f25ea60a8be9599b127",
     "weights_file": "Converted to TQ2_0 with llama.cpp b13795",
     "weights_sha256": "80bf3e9c2e165d2d1b07d7e805f0ba924e626620d3e2ef616c0826538e5cdf47",
-    "changes_to_test": "Only the prompt and token limit. Chrome was started with --no-sandbox --disable-dev-shm-usage because the sandbox runs as root.",
+    "changes_to_test": "None. The prompt and token limit are settings. Chrome was started with --no-sandbox --disable-dev-shm-usage because the sandbox runs as root.",
     "runs": [
+      {
+        "input": "Write a haiku about winter.",
+        "output": "Snowflakes gently fall,\nBlanketing the frozen earth,\nWinter's silent song.",
+        "max_tokens": 32,
+        "checks_passed": 39,
+        "checks_total": 39,
+        "prompt_tokens": 14,
+        "prefill_ms": 1292,
+        "answer_tokens": 18,
+        "decode_tok_s": 7.61,
+        "first_visit_ms_local_server": 15392,
+        "offline_reload_ms": 766,
+        "weights_requests_while_offline": 0,
+        "wasm_steady_mib": 666.8,
+        "wasm_peak_mib": 714.9,
+        "chrome_all_processes_mb": 2018.8,
+        "first_step_logits_sha256": "df8c2ed83c64020fe858f018183d30a4c5384e81bfc205e55a015ec7c8067570",
+        "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
+      },
+      {
+        "input": "Explain quantum entanglement simply.",
+        "output": "Quantum entanglement is a phenomenon in quantum mechanics where two or more particles become connected in such a way that the state of one particle is directly related to the state of the other, no matter how far apart they are. This means",
+        "max_tokens": 48,
+        "checks_passed": 39,
+        "checks_total": 39,
+        "prompt_tokens": 14,
+        "prefill_ms": 1294.9,
+        "answer_tokens": 48,
+        "decode_tok_s": 7.27,
+        "first_visit_ms_local_server": 15225,
+        "offline_reload_ms": 771,
+        "weights_requests_while_offline": 0,
+        "wasm_steady_mib": 666.8,
+        "wasm_peak_mib": 714.9,
+        "chrome_all_processes_mb": 1727.2,
+        "first_step_logits_sha256": "6978a36c60c290e1255a539c43156dde8ca4b685bfb58ad082a6dc263968013e",
+        "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
+      },
+      {
+        "input": "What is the capital of France? Answer in one short sentence.",
+        "output": "The capital of France is Paris.",
+        "max_tokens": 8,
+        "checks_passed": 39,
+        "checks_total": 39,
+        "prompt_tokens": 20,
+        "prefill_ms": 1861.4,
+        "answer_tokens": 8,
+        "decode_tok_s": 7.16,
+        "first_visit_ms_local_server": 15271,
+        "offline_reload_ms": 768,
+        "weights_requests_while_offline": 0,
+        "wasm_steady_mib": 666.8,
+        "wasm_peak_mib": 714.9,
+        "chrome_all_processes_mb": 2015,
+        "first_step_logits_sha256": "0de476839a96f4eafe0115038dea60312ecced69f1c04dc07b3682cb9ac76266",
+        "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
+      },
+      {
+        "input": "Write one sentence explaining what a database index does.",
+        "output": "A database index is a data structure that improves query performance by allowing for faster data retrieval by providing a direct link to the location of data, rather than requiring the database to scan through all rows of a table.",
+        "max_tokens": 48,
+        "checks_passed": 39,
+        "checks_total": 39,
+        "prompt_tokens": 17,
+        "prefill_ms": 1672.8,
+        "answer_tokens": 43,
+        "decode_tok_s": 6.75,
+        "first_visit_ms_local_server": 15370,
+        "offline_reload_ms": 730,
+        "weights_requests_while_offline": 0,
+        "wasm_steady_mib": 666.8,
+        "wasm_peak_mib": 714.9,
+        "chrome_all_processes_mb": 1725.4,
+        "first_step_logits_sha256": "dbd66003fdb291acd183be42595fcb526e07a549bec465b4b3a7d5cede69a077",
+        "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
+      },
+      {
+        "input": "What is 17 + 25? Answer with only the number.",
+        "output": "42",
+        "max_tokens": 16,
+        "checks_passed": 39,
+        "checks_total": 39,
+        "prompt_tokens": 21,
+        "prefill_ms": 1961.3,
+        "answer_tokens": 2,
+        "decode_tok_s": 7.41,
+        "first_visit_ms_local_server": 15466,
+        "offline_reload_ms": 765,
+        "weights_requests_while_offline": 0,
+        "wasm_steady_mib": 666.8,
+        "wasm_peak_mib": 714.9,
+        "chrome_all_processes_mb": 2027.1,
+        "first_step_logits_sha256": "e6cde5c3dfc59bfc8df7e213802a34ccd7863bcbdfa64cd8359a5ff39b16ebbe",
+        "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
+      }
+    ],
+    "weights_label": "Converted by the catalog from Microsoft’s packed weights",
+    "code_commit": "09da58dc1c6fa2d9f6e45a2fe7699c3dbfd95cd8",
+    "earlier_runs_before_tokenizer_fix": [
       {
         "input": "What is the capital of France? Answer in one short sentence.",
         "output": "The capital of France is Paris.",
@@ -117,16 +241,25 @@
         "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
       }
     ],
-    "weights_label": "Converted by the catalog from Microsoft’s packed weights"
+    "rerun_note": "The three prompts from the earlier runs gave the same text and the same first-step score hashes after the fix."
   },
   "tokenizer_check": {
+    "by": "This catalog, against the model’s own tokenizer.json with Hugging Face tokenizers 0.21",
     "prompts": 20,
-    "same_as_real_tokenizer": 18,
-    "different": [
-      "Write a haiku about winter.",
-      "Explain quantum entanglement simply."
-    ],
-    "note": "The app splits text by longest match instead of the model’s own tokenizer rules, so some prompts reach the model split differently."
+    "same_as_real_tokenizer": 20,
+    "real_text_strings": 6467,
+    "real_text_same_as_real_tokenizer": 6467,
+    "real_text_source": "Lines of text and code from the llama.cpp b13795 source; 2,018 contain non-ASCII characters",
+    "before_fix": {
+      "prompts_same": 18,
+      "real_text_same": 683,
+      "different_prompts": [
+        "Write a haiku about winter.",
+        "Explain quantum entanglement simply."
+      ]
+    },
+    "scope": "Plain text only. Control-token strings typed by a user are treated as ordinary text.",
+    "disagreement": "The bitnet-wasm receipt says the prompt “Explain why the sky is blue in three sentences.” was split wrongly before the fix. This check found the old code, the new code and the real tokenizer all give the same 12 tokens."
   },
   "limits": [
     "Headless desktop Chrome only. Not tested on a phone, Safari or Firefox.",
@@ -151,6 +284,6 @@
       "note": "The builder file matches the bf16 repo after rounding. Microsoft’s packed repo rounds to a slightly different model."
     }
   },
-  "updated": "2026-12-31: added the source of the builder’s weights file and why its hashes differ. No measurements changed.",
-  "sha256": "5c00ad3235252bffa0fa6da1ba6dde965dc1f578b5577c0d9d357e432db4eeef"
+  "updated": "2026-12-31: rerun after the app switched to the model’s real tokenizer. Earlier runs are kept in catalog.earlier_runs_before_tokenizer_fix.",
+  "sha256": "31342642c386bc3a4f0cc8620e9fa994cd24e20944a2113115db18262b6d6e1c"
 }

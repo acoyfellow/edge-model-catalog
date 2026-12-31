@@ -17,10 +17,10 @@ test('complete-model runs are sealed, have new-input answers, and the page state
     assert.ok(part.includes(r.hf_repo), r.id);
   }
   assert.match(part, /not deployed to Cloudflare yet/);
-  assert.match(part, /builder-reported/);
-  assert.match(part, /independent check is still pending/);
-  assert.match(doc.verification.project_check, /pending/);
-  assert.match(part, /a fit in one Durable Object is not proven/);
+  assert.doesNotMatch(part + doc.verification.project_check, /pending/);
+  assert.match(part, /None of the three has been shown to fit in one Durable Object/);
+  assert.match(part, /probably too big for one Durable Object/);
+  assert.equal(doc.verification.project_check_detail.smolvlm.fits_128mib_do, false);
 });
 
 test('browser run is sealed, shows every measured speed, and says it is not hosted', () => {
@@ -37,8 +37,8 @@ test('browser run is sealed, shows every measured speed, and says it is not host
   const page = read('index.html');
   const part = page.slice(page.indexOf('id="browser-run"'), page.indexOf('id="bn-form"'));
   assert.match(part, /it is not hosted/);
-  assert.match(part, /21 was not reproduced/);
-  assert.match(part, /7\.1–7\.4 tok\/s/);
-  assert.match(part, /18 of 20/);
+  assert.match(part, /10\.2–12\.0 in earlier runs/);
+  assert.match(part, /6\.8–7\.6 tok\/s/);
+  assert.match(part, /all 20 prompts and 6,467 lines/);
   assert.ok(read('llms.txt').includes('browser-run-2026-12-31.json'));
 });
