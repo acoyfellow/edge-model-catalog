@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { handle, readWav, MAX_SECONDS } from '../do/whisper/access.mjs';
 
 function wav(samples, { rate = 16000, channels = 1, bits = 16 } = {}) {
@@ -39,4 +41,12 @@ test('whisper: refused requests never wake the object', async () => {
 test('whisper: only short 16 kHz mono 16-bit audio is accepted', () => {
   assert.equal(readWav(wav(MAX_SECONDS * 16000)).length, MAX_SECONDS * 32000);
   for (const bad of [wav(MAX_SECONDS * 16000 + 1), wav(10, { rate: 44100 }), wav(10, { channels: 2 }), wav(10, { bits: 8 }), wav(0)]) assert.throws(() => readWav(bad));
+});
+
+test('whisper: the live receipt is sealed and every recorded run finished', () => {
+  const { sha256, ...doc } = JSON.parse(readFileSync(new URL('../public/whisper-do-2026-12-31.json', import.meta.url)));
+  assert.equal(createHash('sha256').update(JSON.stringify(doc)).digest('hex'), sha256);
+  assert.doesNotMatch(JSON.stringify(doc), /\/(Users|home|private)\/|Bearer/);
+  assert.equal(doc.runs.length, doc.result.completed);
+  for (const run of doc.runs) assert.ok(run.output && run.wasm_memory_mib === doc.result.wasm_memory_mib);
 });

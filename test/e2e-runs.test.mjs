@@ -16,9 +16,9 @@ test('complete-model runs are sealed, have new-input answers, and the page state
     assert.ok(r.same_output_as_builder && r.catalog.some((c) => c.check && c.output), r.id);
     assert.ok(part.includes(r.hf_repo), r.id);
   }
-  assert.match(part, /not deployed to Cloudflare yet/);
+  assert.match(part, /The other two are not deployed/);
   assert.doesNotMatch(part + doc.verification.project_check, /pending/);
-  assert.match(part, /None of the three has been shown to fit in one Durable Object/);
+  assert.match(part, /have not been shown to fit in one Durable Object/);
   assert.match(part, /probably too big for one Durable Object/);
   assert.equal(doc.verification.project_check_detail.smolvlm.fits_128mib_do, false);
 });
