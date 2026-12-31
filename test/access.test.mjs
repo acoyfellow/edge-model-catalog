@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { guardBitnet } from '../src/bitnet-guard.mjs';
 import { guardApi, visitorKey, API_LIMIT_PER_MINUTE } from '../src/api-guard.mjs';
 import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
 import { handle } from '../gate/nemo-lab/worker.mjs';
 
 const ok = { limit: async () => ({ success: true }) }, full = { limit: async () => ({ success: false }) };
@@ -78,4 +79,51 @@ test('visitors are counted by IPv4 address or IPv6 /64', () => {
   assert.notEqual(key('2001:db8:1:2::9'), key('2001:db8:1:3::9'));
   assert.equal(key('2001:db8::1'), '2001:db8:0:0::/64');
   assert.equal(key(''), 'unknown');
+});
+
+test('nemo-lab: odd spellings of a path never reach the app, even with a token', async () => {
+  for (const path of ['//api/chat', '/x//api/chat', '/API/chat', '/Api/chat', '/api/CHAT', '/%61pi/chat', '/%2561pi/chat', '/api%2fchat', '/api/ch%61t', '/api;x/chat', '//api/ping', '/API/ping']) {
+    for (const headers of [{}, auth]) {
+      const { res, seen } = await gate(path, { headers });
+      assert.equal(res.status, 404, path); assert.equal(seen.length, 0, path);
+    }
+  }
+  for (const path of ['/api', '/api/', '/x/../api/chat', '/api/ping/']) {
+    const { res, seen } = await gate(path);
+    assert.equal(res.status, 401, path); assert.equal(seen.length, 0, path);
+  }
+  for (const path of ['/', '/health', '/api/ping', '/api/place', '/api/bench']) assert.equal((await gate(path)).seen.length, 1, path);
+});
+
+test('nemo-lab: oversized or unmeasured bodies are refused for every method', async () => {
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) for (const length of [undefined, 'abc', '', '16385']) {
+    const { res, seen } = await gate('/api/chat', { method, headers: { ...auth, ...(length === undefined ? {} : { 'content-length': length }) } });
+    assert.equal(res.status, 413, `${method} ${length}`); assert.equal(seen.length, 0);
+  }
+});
+
+// The Worker itself, so removing a guard call fails a test. Wasm files are stubbed, and JSON imports work as they do when bundled.
+register('data:text/javascript,' + encodeURIComponent(`export async function load(url, ctx, next) {
+  if (url.endsWith('.wasm')) return { format: 'module', source: 'export default null', shortCircuit: true };
+  return next(url, url.endsWith('.json') ? { ...ctx, format: 'json', importAttributes: { type: 'json' } } : ctx);
+}`));
+const { default: worker } = await import('../src/worker.mjs');
+const call = (path, env, init) => worker.fetch(new Request('https://catalog.customer0.dev' + path, init), env, { waitUntil() {} });
+
+test('worker: every limited endpoint really calls its guard', async () => {
+  const env = { API_LIMIT: full, BITNET_LIMIT: full };
+  for (const path of ['/api/dissect?repo=a/b', '/api/compare?a=a/b&b=c/d', '/mcp', '/api/bitnet?q=x']) assert.equal((await call(path, env)).status, 429, path);
+});
+
+test('worker: the demo refuses other sites and queries over 200 characters', async () => {
+  const env = { BITNET_LIMIT: ok, ASSETS: { fetch: async () => { throw new Error('model must not load'); } } };
+  assert.equal((await call('/api/bitnet?q=x', env, { headers: { origin: 'https://evil.example' } })).status, 403);
+  for (const site of ['cross-site', 'same-site']) assert.equal((await call('/api/bitnet?q=x', env, { headers: { 'sec-fetch-site': site } })).status, 403);
+  assert.equal((await call('/api/bitnet?q=' + 'x'.repeat(201), env)).status, 413);
+  const body = JSON.stringify({ q: 'x'.repeat(201) });
+  assert.equal((await call('/api/bitnet', env, { method: 'POST', body, headers: { 'content-length': String(body.length) } })).status, 413);
+});
+
+test('the deployed config has the demo limit the page describes', () => {
+  assert.match(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'), /"BITNET_LIMIT".*"limit": 20, "period": 60/);
 });

@@ -6,6 +6,10 @@ const MAX_BODY = 16384;
 // The app checks its own admin token on these.
 const APP_CHECKS_ADMIN = new Set(['/api/ping', '/api/place', '/api/bench']);
 
+// The apps only use plain lower-case paths. Any other spelling is refused, so the gate and the app
+// can never read the same path differently.
+const oddPath = (p) => /[%\\;]|\/\//.test(p) || (/^\/api(\/|$)/i.test(p) && p !== p.toLowerCase());
+
 const no = (status, error, message, extra = {}) => new Response(JSON.stringify({ error, message }), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'Origin', ...extra }
 });
@@ -28,11 +32,13 @@ export async function handle(request, env, upstream = fetch) {
   if (origin && !allowed) return no(403, 'origin_not_allowed', 'This site is not allowed to call this endpoint.');
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { allow: 'GET, HEAD, POST, OPTIONS' } });
 
-  if (pathname.startsWith('/api/') && !APP_CHECKS_ADMIN.has(pathname)) {
+  if (oddPath(pathname)) return no(404, 'not_found', 'No such page.');
+  if ((pathname === '/api' || pathname.startsWith('/api/')) && !APP_CHECKS_ADMIN.has(pathname)) {
     if (!(await tokenMatches(request.headers.get('authorization'), env.GATE_TOKEN))) {
       return no(401, 'token_required', 'Running this model needs an access token.', { 'www-authenticate': 'Bearer' });
     }
-    if (request.method === 'POST' && Number(request.headers.get('content-length') ?? Infinity) > MAX_BODY) {
+    const length = request.headers.get('content-length') ?? '';
+    if (!['GET', 'HEAD'].includes(request.method) && (!/^\d+$/.test(length) || Number(length) > MAX_BODY)) {
       return no(413, 'too_long', 'Send a Content-Length of 16 KB or less.');
     }
     if (!env.CHAT_LIMIT) return no(503, 'unavailable', 'Rate limiting is not configured.');
