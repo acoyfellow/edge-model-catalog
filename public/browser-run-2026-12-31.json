@@ -41,7 +41,7 @@
     "machine": "The same Apple M4. The slower runs shared it with another model test.",
     "note": "All 39 checks passed in 8 runs over 4 prompts after the tokenizer fix. This chat also wrote the fix.",
     "receipt": "receipts/check-rung11-browser-offline.json",
-    "receipt_sha256": "15df79f6af8879b04b8b525a06dc8394047811d39a346bc21d922e3638e74cdb",
+    "receipt_sha256": "a9223e2daf4c3f53b7ad85a516446bc788a9d22412cbf8806d89fe1c4e42d5c3",
     "decode_tok_s_while_busy": [
       10.19,
       12.01,
@@ -62,7 +62,7 @@
       214,
       320
     ],
-    "commit": "09da58dc1c6fa2d9f6e45a2fe7699c3dbfd95cd8",
+    "commit": "e2c25e3fd3ba270632c48f05ece0fc8ff15fad81",
     "new_run_receipt": {
       "path": "receipts/rung11-browser-offline.json",
       "code_commit": "f06113c0d31230471f5eaffc1b27b4aa2321044d",
@@ -256,10 +256,11 @@
       "different_prompts": [
         "Write a haiku about winter.",
         "Explain quantum entanglement simply."
-      ]
+      ],
+      "note": "The text samples were tested without the “User: ” prefix the app adds, and many are code. 683 of 6,467 is not an error rate for real prompts."
     },
     "scope": "Plain text only. Control-token strings typed by a user are treated as ordinary text.",
-    "disagreement": "The bitnet-wasm receipt says the prompt “Explain why the sky is blue in three sentences.” was split wrongly before the fix. This check found the old code, the new code and the real tokenizer all give the same 12 tokens."
+    "resolved": "An earlier bitnet-wasm receipt said the prompt “Explain why the sky is blue in three sentences.” was split wrongly before the fix. That was a mistake in their comparison, which left out the “User: ” prefix. They corrected the receipt."
   },
   "limits": [
     "Headless desktop Chrome only. Not tested on a phone, Safari or Firefox.",
@@ -285,5 +286,5 @@
     }
   },
   "updated": "2026-12-31: rerun after the app switched to the model’s real tokenizer. Earlier runs are kept in catalog.earlier_runs_before_tokenizer_fix.",
-  "sha256": "31342642c386bc3a4f0cc8620e9fa994cd24e20944a2113115db18262b6d6e1c"
+  "sha256": "c36d7aa29bf98e857a281d0ddcfe9322eb84187bdce9643f245c62fa1982e981"
 }
