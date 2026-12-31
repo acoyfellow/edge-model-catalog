@@ -123,7 +123,7 @@
       "fix_rounds": 0,
       "source_commit": "30b548731651fda8b9cb61e55f482b7ba0e6bafc",
       "source_file": "receipts/hf-hunter-c4-tinyasr-mel-encoder.json",
-      "receipt_sha256": "9485ea8ac903217b04dff13fe16fc3cac985266d4bfae9fa9dca693fe681ba59",
+      "receipt_sha256": "d0b7301f082deb00d4ff0ab7df45a3aa88990f5d5577428f8f2018f752164924",
       "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
       "receipt_wasm_sha256": "094773b6b51c31d99213987a2fabe13a5e9e3f34dfd1f32fc4aa178c6c839cdf",
       "wasm_variants": [
@@ -232,7 +232,8 @@
       "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
       "scope_limit": "Runs the kaldi log-mel frontend and the encoder_embed input stage only, for one 11.0 s recording, producing 546 x 192 frames. This is NOT a transcription: the 6 Zipformer/Zapformer encoder stacks, the output downsampling, the decoder, the joiner, the language embedding and the TDT search were not run, so it is NOT the full encoder and NOT the full model. Measured in local workerd, not in a deployed Durable Object. The 55.384 MiB is a count of Wasm memory plus JS buffers.",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "hf-hunter-cycle3-vit-patch-merger",
@@ -250,7 +251,7 @@
       "fix_rounds": 0,
       "source_commit": "2390d3b3c36d4cc0df466a324be420177c3b2429",
       "source_file": "receipts/hf-hunter-c3-vit-patch-merger.json",
-      "receipt_sha256": "fcdcacb95648d949768b962c2eb8e0510bd0eb24d3c325689d9d9e5b7f698321",
+      "receipt_sha256": "7180e65625a260dcb34bcb83d752124bc0e278a41c2716cef37a2cab500e9967",
       "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
       "receipt_wasm_sha256": "f830060dd3c469b9d6a039ee0644c3e39ce8df1ee510a2f6f9517ec7054cbab1",
       "wasm_variants": [
@@ -326,7 +327,8 @@
       "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
       "scope_limit": "One small image only (a single 128x96 crop). Larger images were not tested and would need more memory and time. The language model was not run, so this produces image features and not text. Measured in local workerd, not in a deployed Durable Object. The 71.51 MiB is a count of Wasm memory and JS buffers, while the whole process used 170.17 MiB. The tower's 851.77 MiB of weights are streamed one block at a time through one reused buffer, so they are never all in memory at once.",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "hf-hunter-cycle2-ornith9b-q4k-simd-q6k-workerd",
@@ -354,11 +356,12 @@
       "checked_by": "Gemini 4 Neon (fresh clone, identical Wasm rebuild, re-ran parity and workerd bench; same Apple M4 host)",
       "numbers_from": "checker run",
       "fix_rounds": 0,
-      "receipt_sha256": "026cdc5ba19242ef641a987de12129d15719b997735da2b8d498fd4e2f0e070c",
+      "receipt_sha256": "b1eca64d79a09a25512b1863e98768858c60fd77f9e0df30a8db9006cc230440",
       "receipt_wasm_sha256": "3d73ffba51625fca89ec15a9c31e400b85f48787b71297211b3f7f316e8f5258",
       "source_file": "receipts/hf-hunter-c2-q4k-simd-q6k-deltanet.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "hf-hunter-cycle1-ornith9b-q4k-workerd",
@@ -387,7 +390,9 @@
       "source_file": "receipts/hf-hunter-cycle1-ornith9b-q4k-workerd.json",
       "scope_limit": "Covers the 6 Q4_K tensors of layer 0 only. Not a full layer: ffn_down.weight (Q6_K, 39.38 MiB) is excluded. attn_qkv.weight (Q6_K) is also excluded.",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "95387359f4bf08645674b1cdb93565721ef8eecaee815fb05d8b9979470b113e",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung7-int8-kv-context-workerd",
@@ -428,7 +433,9 @@
       "receipt_wasm_sha256": "7b4505a0013887d94a3552cc305332de7a406ea8a3b52ea5e327c07e4d72e8b1",
       "source_file": "receipts/moonclimb-rung7-int8-kv-context-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "77473cf8cfbb8e42387d7cdd77ef286665c45e6974dfef017e6061f98c8afa87",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung8-e2e-speculative-live",
@@ -468,7 +475,9 @@
       "receipt_wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1",
       "source_file": "receipts/moonclimb-rung5-qwen3-30b-moe-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "ce6023e558a63034574fc9a2653da4e0222c57faf66df86422d73d6f0759aafb",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung6-1do-pipelined-workerd",
@@ -487,7 +496,9 @@
       "receipt_wasm_sha256": "3b9cda0c55d515dd5934f22259ee90409da31d9a964efd573e2902a9881c09a1",
       "source_file": "receipts/moonclimb-rung6-1do-pipelined-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "9f87064a79e22b264422d7e2262638120c90dc346ce60e450980082f28678ec9",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung3-olmoe-7b-workerd",
@@ -507,7 +518,9 @@
       "receipt_wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3",
       "source_file": "receipts/moonclimb-rung3-olmoe-7b-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "49a9fb34b2e0153089d0411199968c763dc7b9212f627f39b5c7fc1bc7481672",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung4-speculative-batch",
@@ -524,7 +537,9 @@
       "rpc_hops_saved_per_4tok_burst": "5 trunk DOs x 3 saved hops = 15 RPC hops eliminated (75% fewer DO round-trips)",
       "receipt_wasm_sha256": "0509332478f2c1dbefe62713915a3004c94d6a79f0b58b044daf7b9396e721f3",
       "source_file": "receipts/moonclimb-rung4-speculative-batch.json",
-      "ran_on_durable_objects": false
+      "ran_on_durable_objects": false,
+      "receipt_sha256": "5b15690f8665fb90e1dea9ae0e0126d0ce60a7901a87bb292846440f794faa09",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung1-1do-bitnet2b-workerd",
@@ -543,7 +558,9 @@
       "receipt_wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152",
       "source_file": "receipts/moonclimb-rung1-1do-bitnet2b-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "0652718d8c419e5610e419fb328556d37d5a54c46f37bb00576a1f75519ec411",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "moonclimb-rung2-falcon3-7b-workerd",
@@ -564,7 +581,9 @@
       "receipt_wasm_sha256": "dad6c0b4ea9f35d8acdf9ffb4254c9ac4ed6618ae130af946459583dca269152",
       "source_file": "receipts/moonclimb-rung2-falcon3-7b-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "08997e110257a94d29198dde4748401ef32e9cfb10172ff96d15b86d85a5fa9e",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "bitnet-2b4t-live-7do-cloudflare-edge",
@@ -603,7 +622,9 @@
       "receipt_wasm_sha256": "62b63e4b7c665348484c2f75e50a2d07e7b703552d387cfb01560ad6fd7b36ce",
       "source_file": "receipts/track-b-do-shard-falcon3-3b-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "a440f5f35797329fd254278dcc0a159ebd3a2a68f566e9b917c616174c6be989",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "llama32-1b-q4-do-shard-3l-workerd",
@@ -623,7 +644,9 @@
       "receipt_wasm_sha256": "62b63e4b7c665348484c2f75e50a2d07e7b703552d387cfb01560ad6fd7b36ce",
       "source_file": "receipts/track-b-do-shard-llama32-1b-q4-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "b1f1149e023507ed66f987b01fd62e0dba6123ed5358989988bd7684ec33f095",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "falcon3-1b-1.58bit-do-shard-6l-workerd",
@@ -643,7 +666,9 @@
       "receipt_wasm_sha256": "3d30178554f6b84c3364216ddd3380995b95e9cea59371962c427ffd0204a868",
       "source_file": "receipts/track-b-do-shard-falcon3-1b-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "de02967091f86390101200a36be9b93cfc0495d2948c39cde6e6f6bffc978c38",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "bitnet-2b4t-m4-emb-int8",
@@ -690,7 +715,9 @@
       "receipt_wasm_sha256": "646a2e0f545fcaaf1f166271e3a180b13fd3491380ae36c8cdef24f56899d069",
       "source_file": "receipts/track-b-do-shard-6l-workerd.json",
       "ran_on_durable_objects": false,
-      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
+      "receipt_sha256": "a6afdcd600db65d5ae844f6c8bdcbbaac00bdeadd0ca21c3afdba208f6eb2ea0",
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
     },
     {
       "id": "bitnet-2b4t-m4-tl1",
@@ -777,6 +804,6 @@
       "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate."
     }
   ],
-  "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected.",
-  "sha256": "0ec4d07d5f5f0ab3b170ca98c6da735e75076293d59918d5a61b082510e8985e"
+  "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
+  "sha256": "ac61991ea9071c84bdcbd16b85b7536716ea89043a9949c1541a88d20cb85c4e"
 }

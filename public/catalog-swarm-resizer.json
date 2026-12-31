@@ -5,7 +5,7 @@
   "configs_fetched": 48,
   "basis": {
     "old_model": "30 MiB/DO + FP16 head",
-    "one_machine_model": "100 MiB weights/DO (proven 104.75 MiB total on workerd) + INT8 SIMD head",
+    "one_machine_model": "100 MiB weights/DO (measured 104.75 MiB of Wasm memory in a local workerd Worker) + INT8 SIMD head",
     "int4_head_target": "100 MiB weights/DO + INT4 head"
   },
   "ternary_ready_now": [
@@ -1229,5 +1229,6 @@
   ],
   "source_repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
   "source_commit": "f03de4e",
-  "sha256": "da1dc559b722722e8fbd6b02eb53c83ca5a01d18bfc27356c28ad9d6f1a287ca"
+  "correction": "Durable Object counts here are planning estimates. The 104.75 MiB basis was measured in a plain local workerd Worker, not a Durable Object, and does not prove a fit within 128 MiB. Values are unchanged.",
+  "sha256": "972c2f956f024bc19d6c1c6e664e71057745c69c5da55cac684669886f1bdb8f"
 }
