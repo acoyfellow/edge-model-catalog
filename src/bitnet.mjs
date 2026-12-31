@@ -1,18 +1,21 @@
 import wasmMod from './bitnet/transformer-relaxed.wasm';
 import { loadBitnetInstance, runNl2Cmd, WASM_BYTES } from './bitnet-core.mjs';
+import { guardBitnet, MAX_QUERY } from './bitnet-guard.mjs';
 
 let cached = null;
+
+const reject = (status, error, message, extra = {}) => new Response(JSON.stringify({ error, message }), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra }
+});
 
 export async function handleBitnet(request, env) {
   const headers = {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
-    'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET, POST, OPTIONS',
-    'access-control-allow-headers': 'content-type',
     'x-content-type-options': 'nosniff',
   };
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  const denied = await guardBitnet(request, env);
+  if (denied) return denied;
   if (request.method !== 'GET' && request.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'method_not_allowed' }), { status: 405, headers });
   }
@@ -21,9 +24,10 @@ export async function handleBitnet(request, env) {
   if (request.method === 'GET') {
     q = new URL(request.url).searchParams.get('q') || 'undo last git commit keep changes';
   } else {
-    const body = await request.json().catch(() => ({}));
-    q = String(body.q ?? body.query ?? 'undo last git commit keep changes');
+    const body = await request.json().catch(() => null);
+    q = String(body?.q ?? body?.query ?? 'undo last git commit keep changes');
   }
+  if (q.length > MAX_QUERY) return reject(413, 'too_long', `Use ${MAX_QUERY} characters or fewer.`);
 
   const cold = !cached;
   if (!cached) {

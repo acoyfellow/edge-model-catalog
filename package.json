@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "bunx wrangler dev",
-    "test": "node --test"
+    "test": "node --test",
+    "deploy": "NODE_OPTIONS=--use-system-ca bunx wrangler deploy",
+    "deploy:nemo-gate": "NODE_OPTIONS=--use-system-ca bunx wrangler deploy --config gate/nemo-lab/wrangler.json"
   }
 }
