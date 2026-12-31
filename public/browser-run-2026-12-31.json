@@ -26,7 +26,14 @@
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "commit": "3a7b87429d4975677eeb633972feaaf81cc83da7",
     "receipt": "receipts/rung11-browser-offline.json",
-    "receipt_sha256": "60f4cf1f5722cfc8e5e07a0b3092fc6f9c2fb762725da3ed9aa5081993a6911c"
+    "receipt_sha256": "60f4cf1f5722cfc8e5e07a0b3092fc6f9c2fb762725da3ed9aa5081993a6911c",
+    "weights": {
+      "label": "Third-party GGUF made from Microsoft’s bf16 weights; not identical to Microsoft’s packed weights",
+      "repo": "https://huggingface.co/Synapticode/bitnet-b1.58-2B-4T-tq2_0-gguf",
+      "revision": "f965b4212a598c7a7d05c815135e214e2388a444",
+      "sha256": "9f8e1097502528a0d80d885c603ea7ee3e4d214a6685356e39baaf697c02cbb6",
+      "base_model": "microsoft/bitnet-b1.58-2B-4T-bf16"
+    }
   },
   "bitnet_wasm_check": {
     "by": "bitnet-wasm coordinator chat, not the builder",
@@ -109,7 +116,8 @@
         "first_step_logits_sha256": "e6cde5c3dfc59bfc8df7e213802a34ccd7863bcbdfa64cd8359a5ff39b16ebbe",
         "layer0_sha256": "ebf9d64fb7975fd5da6d6d1e1c26a3517fed46d770bed7725f0e025333ecf881"
       }
-    ]
+    ],
+    "weights_label": "Converted by the catalog from Microsoft’s packed weights"
   },
   "tokenizer_check": {
     "prompts": 20,
@@ -125,7 +133,24 @@
     "Not hosted anywhere. The first visit read 1.2 GB of weights from a server on the same machine, so real download time is unmeasured.",
     "Prompt and answer together are limited to 128 tokens, and always take the most likely next token.",
     "The test compares Chrome with Node running the same Wasm and core code. It is not a check against a separate implementation.",
-    "The catalog converted the weights itself. Its layer 0 and first-step score hashes differ from the builder’s, so only the text was compared: it matched on the builder input. The cause of the hash difference was not investigated."
+    "The builder and the catalog used slightly different weights files, made from two different Microsoft repos. That is why their layer 0 and first-step score hashes differ. The answer to the builder’s question was the same with both."
   ],
-  "sha256": "25cdfb1bbab5c8e22cdd5d9438a1c0c06a80ad6cc8c3fe580c3a6b5b9bfa33f4"
+  "weights_comparison": {
+    "catalog_test": {
+      "what": "Ran the builder’s exact weights file in Node on the catalog’s cloud CPU with the same Wasm and core code, using the builder’s input",
+      "output": "The capital of France is Paris.",
+      "layer0_sha256": "3b00ce64872d3dc67b95e03254ad7a043eddecdbfc29d296f59e625d3a5d7880",
+      "first_step_logits_sha256": "d9693192400fe5be30fcc68c2e978ae52c7ae939b9b544bde16055799ed11779",
+      "matches_builder_receipt": true
+    },
+    "reported_by_bitnet_wasm": {
+      "scope": "layer 0 only; not rechecked by the catalog",
+      "weights_compared": 69468160,
+      "weights_different_between_the_two_microsoft_repos": 359370,
+      "percent_different": 0.52,
+      "note": "The builder file matches the bf16 repo after rounding. Microsoft’s packed repo rounds to a slightly different model."
+    }
+  },
+  "updated": "2026-12-31: added the source of the builder’s weights file and why its hashes differ. No measurements changed.",
+  "sha256": "5c00ad3235252bffa0fa6da1ba6dde965dc1f578b5577c0d9d357e432db4eeef"
 }

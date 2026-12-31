@@ -348,7 +348,7 @@
       </tbody>
     </table>
   </div>
-  <p class="gw-note">The first visit loads 1.2 GB of weights. The tests read them from the same machine, so we do not know how long a real download takes. Prompt and answer together are limited to 128 tokens. The app also uses a simplified way of splitting text into tokens: it matched the model’s own tokenizer on 18 of 20 prompts we tried.</p>
+  <p class="gw-note">The first visit loads 1.2 GB of weights. The tests read them from the same machine, so we do not know how long a real download takes. Prompt and answer together are limited to 128 tokens. The app also uses a simplified way of splitting text into tokens: it matched the model’s own tokenizer on 18 of 20 prompts we tried. The builder used a <a class="link" href="https://huggingface.co/Synapticode/bitnet-b1.58-2B-4T-tq2_0-gguf">third-party weights file</a>, and we converted our own from Microsoft’s packed weights. The two differ slightly, but gave the same answer to the builder’s question.</p>
 
   <div style="margin:1.5rem 0 1.75rem;max-width:52rem">
     <form id="bn-form" class="lp-form">
