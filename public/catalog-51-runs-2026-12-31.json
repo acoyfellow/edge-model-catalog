@@ -18,12 +18,14 @@
   "chat_checks": "sum: answer contains 42. capital: answer contains Paris. code: the generated is_prime function was executed and checked on every integer from -3 to 59.",
   "completion_checks": "Used for base models with no chat training. capital: continues with Paris. water: continues with oxygen.",
   "failed_checks": "A failed check means the model answered and got it wrong. It still ran. A null check means it reached the token limit before answering.",
-  "ran_rule": "At least three complete, non-empty answers from the full model."
+  "ran_rule": "The full model loaded and gave at least three non-empty answers. An answer cut off at the token limit still counts, and each answer records how it ended: stop means the model ended it, length or limit means we cut it off."
  },
  "caveats": [
   "Most files are 4-bit or ternary conversions, many made by third parties. Each file is named with its revision and SHA-256.",
   "Four short prompts are a smoke test, not a quality benchmark.",
-  "No independent check of this receipt yet.",
+  "A second model (Gemini 4 Neon) read every answer, re-executed the code checks, recalculated the speeds and matched 47 files to Hugging Face by revision, size and SHA-256. It did not rerun the models.",
+  "The three Falcon3 files converted here (1B, 3B, 10B) are not published, so their hashes cannot be checked against Hugging Face.",
+  "Falcon3-3B-1.58bit answered all four questions correctly, then never stopped and ran to the 1,000-token limit each time.",
   "Jamba-Mini was run from the 1.7 release.",
   "bitnet_b1_58-3B was run from an 8-bit file, not its native ternary format."
  ],
@@ -2733,6 +2735,7 @@
     }
    ],
    "peak_process_memory_mib": 2823,
+   "note": "Correct answers, but it never stops: all four ran on to the 1,000-token limit. Not caused by our conversion. The original weights in Hugging Face Transformers do the same on a similar prompt: after \"42\" the stop token had a probability below 0.000001 at each of the next 14 steps.",
    "on_cloudflare": null
   },
   {
@@ -3066,5 +3069,5 @@
    "on_cloudflare": null
   }
  ],
- "sha256": "af6f215578a3519be7f0c6d2f1b21aca7e12812dbca77377113ac5e3e8d98d07"
+ "sha256": "715310896d5b281012e07a712f6af79121daa1c03950c81f5616741e1fb15c4f"
 }
