@@ -473,12 +473,12 @@
       "arch": "qwen4_moe",
       "end_to_end_generation": false,
       "built_by": "DeepSeek (@cf/deepseek-ai/deepseek-v4.1-flash-1214)",
-      "checked_by": "Neon (gemini-4-neon), independent check, verdict PASS",
+      "checked_by": "Neon (gemini-4-neon): independent check of 2ecc318, verdict PASS, and a fresh check of 38e30a5 after fix round 1, verdict PASS",
       "numbers_from": "checker run",
-      "fix_rounds": 0,
-      "source_commit": "2ecc3189096e760b23a8e52a9c0346f4adde6ca1",
+      "fix_rounds": 1,
+      "source_commit": "38e30a526d371f9afca0a33e1047064595f2e8e5",
       "source_file": "receipts/hf-hunter-c3-rerun-vit-patch-merger.json",
-      "receipt_sha256": "ec583209a2b1e45bd83978a46a073dd60e966b81f2db8494b49d8e109471109d",
+      "receipt_sha256": "3c4ee6ad5bc28f49c3b7409e25af5eb2a4a4df0be4f70eb232ae66902984a7ec",
       "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
       "receipt_wasm_sha256": "12d46c5615230e44c08fe930c00cc163f299f5f6ae12129fb36d065b68d3a0e9",
       "wasm_variants": [
@@ -518,20 +518,20 @@
       "ran_on_durable_objects": false,
       "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
       "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit, so a 128 MiB Durable Object fit is NOT proven.",
-      "load_ms": 4304,
+      "load_ms": 2605,
       "load_source": "weights read from the local disk service inside local workerd, not from Hugging Face over the network during the run",
-      "compute_ms": 5512,
-      "wall_ms": 9816,
+      "compute_ms": 5223,
+      "wall_ms": 7828,
       "receipt_recorded_ms": {
         "load_ms": 2477,
         "component_ms": 4947,
         "wall_ms": 7424
       },
       "timings_ms": {
-        "patch_embed": 44,
+        "patch_embed": 41,
         "pos_embed": 2,
-        "blocks_all_27": 5259,
-        "merger": 207
+        "blocks_all_27": 4981,
+        "merger": 199
       },
       "timings_note": "The load, compute, wall and component numbers here are the checker's own run on a cloud Linux KVM guest (AMD EPYC 9684X 96-Core Processor, 4 vCPU); the builder's receipt recorded 2477 ms load, 4947 ms component and 7424 ms wall. Cycles 1-5 ran on an Apple M4, so these cloud timings are NOT comparable with them and no faster or slower claim is made.",
       "output_sha256": "462c15d4255e73810929803f723431d6505c9939e09976b2daa45b72d5de05f4",
@@ -556,7 +556,31 @@
           "worst_max_rel": 0.00000250704,
           "note": "max_rel per component against an independent float64 JS reference on the corrected weights; the old bounds are kept in the receipt together with two that were re-calibrated"
         },
-        "tensor_check": "the checker wrote its own safetensors reader and matched all 333 model.visual.* tensors byte-for-byte by SHA-256 against the original Hugging Face ranges: 333 of 333 matched"
+        "tensor_check": "the checker wrote its own safetensors reader and matched all 333 model.visual.* tensors byte-for-byte by SHA-256 against the original Hugging Face ranges: 333 of 333 matched",
+        "float64_limits_recalibrated": {
+          "first_run_on_correct_weights": "15 of 19 float64 parity tests passed and 4 failed, because the old absolute max_rel limits had been calibrated on the small values the mis-offset weights produced. The two limits were then re-calibrated and the same command passed 19 of 19. Both runs used the same Wasm binaries and the same packed weights, so the only difference was the two limits.",
+          "attention": {
+            "old_limit": 0.000001,
+            "new_limit": 0.000002,
+            "measured_max_rel": {
+              "transformer-relaxed.wasm": 0.00000122549,
+              "transformer-simd.wasm": 0.00000113249
+            },
+            "reference_scale": 1.55163,
+            "reason": "The Wasm computes its own qkv in f32 while the float64 reference computes it in float64 over K=1152. Fed the same f32 qkv on both sides, the attention kernel alone is 3.282e-7, inside the unchanged 1e-6 bound. The reference scale on the correct weights is 1.55163, 15.5x the 0.100182 it was on the mis-offset weights, so the same class of rounding now divides by a 15.5x smaller denominator."
+          },
+          "block": {
+            "old_limit": 5e-7,
+            "new_limit": 0.000001,
+            "measured_max_rel": {
+              "transformer-relaxed.wasm": 7.1425e-7,
+              "transformer-simd.wasm": 7.101e-7
+            },
+            "reference_scale": 5.07442,
+            "reason": "The block output scale on the correct weights is 5.07442, 411x smaller than the 2084.81 the mis-offset weights produced, which had inflated the denominator. The rounding is created at the intermediate scale (mlp.fc1 14.0488), where the gap is 2.15 ulps, across 4 matvecs plus softmax, gelu and 2 LayerNorms."
+          },
+          "checker_judgment": "Neon judged each changed limit separately on value scale, ulp count and headroom, instead of accepting a raised limit: both PASS. The new bounds leave tighter headroom than the old ones did (attention 1.63x and 1.77x against 3.00x; block 1.40x and 1.41x against 5.96x). The attention kernel-only bound was NOT raised. The other 6 tolerance entries were not touched, and the old 5e-6 end-to-end bound is still met by the independent PyTorch f32 run at 4.434e-6 and 2.113e-6."
+        }
       },
       "tests": {
         "npm_test": 13,
@@ -574,7 +598,7 @@
         "the multimodal projection into the language model was also not run"
       ],
       "scope_limit": "Runs the COMPLETE Qwen4-35B-A3B vision tower for ONE 128x96 center-cropped photograph and returns the 12x2048 merged image features. It is NOT the model's output: the 1133 non-visual tensors (the 40-layer qwen4_moe language model, the n-gram/PLE embeddings and the MTP head), the projection of these features into the language model and the MTP head were not run, so no text is produced. Measured in local workerd on a cloud Linux KVM guest, not in a deployed Durable Object, and a 128 MiB Durable Object fit is NOT proven: the tower streams 851.77 MiB of weights. One small image only. Cloud timings are not comparable with cycles 1-5 on an Apple M4.",
-      "receipt_commit": "2ecc3189096e760b23a8e52a9c0346f4adde6ca1",
+      "receipt_commit": "38e30a526d371f9afca0a33e1047064595f2e8e5",
       "correction_history": [
         {
           "date": "2026-12-30",
@@ -583,8 +607,13 @@
         {
           "date": "2027-01-01",
           "note": "Rerun with the correct weights (source commit 2ecc318): the loader is fixed, the Hugging Face revision is pinned, a content-length layout check and a known-truth check on blocks.0.norm1.weight were added, an offline regression test now fails on the old offset, and the numbers above replace the first version's. The arithmetic had agreed with PyTorch before only because both used the same wrong weights."
+        },
+        {
+          "date": "2027-01-01",
+          "note": "Fix round 1, reporting only (source commit 38e30a5): the receipt now records that the first float64 parity run on the correct weights was 15 of 19 with 4 failures, and lists the old limit, new limit, measured error and value-scale reason for each of the two re-calibrated limits. No kernel and no measurement changed."
         }
-      ]
+      ],
+      "fix_rounds_note": "round 1 was a reporting-only fix. The receipt now records that the first float64 parity run on the correct weights was 15 of 19 with 4 failures, and gives the old limit, the new limit, the measured error for both Wasm binaries and the value-scale reason for each of the two re-calibrated limits. No kernel and no measurement changed."
     },
     {
       "id": "hf-hunter-cycle2-ornith9b-q4k-simd-q6k-workerd",
@@ -1201,5 +1230,5 @@
     }
   ],
   "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
-  "sha256": "c2cc7ba1c8d44d774e4c80b8d141e93a2e3ab3aed124f9313f2a3aa1a71db22c"
+  "sha256": "a8f358810f10111e6cfb8b834ab85a212442a9ad097428d1807d50937dd42ce0"
 }
