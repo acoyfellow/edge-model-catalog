@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "30b5487",
+    "commit": "1e0c7eb",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 124178,
+    "wasm_bytes": 143731,
     "wasm_imports": 0,
-    "wasm_sha256": "094773b6b51c31d99213987a2fabe13a5e9e3f34dfd1f32fc4aa178c6c839cdf"
+    "wasm_sha256": "43f527804d349a00b7e71357b047926663cd018a1b68daaa03a8508f1ebc9041"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,130 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "hf-hunter-cycle5-dreamlite2-dit-block",
+      "model": "ByteDance/DreamLite2 (HF Hunter Cycle 5 · one DiT block only)",
+      "hf_repo": "ByteDance/DreamLite2",
+      "hf_revision": "416e6f2ef2136514d7bd036157ce6c31ea2767e6",
+      "component": "time embedding plus transformer_blocks.0, one of the base model's transformer blocks, with the noise schedule and one Euler step",
+      "quant": "original F32 checkpoint weights, f32 arithmetic (no requantisation)",
+      "backend": "SIMD128 (relaxed-simd), 0 imports",
+      "runtime": "Apple M4 (local workerd)",
+      "arch": "DiT (text-to-image)",
+      "end_to_end_generation": false,
+      "built_by": "DeepSeek (@cf/deepseek-ai/deepseek-v4.1-flash-1214)",
+      "checked_by": "Neon (gemini-4-neon), independent check, verdict PASS",
+      "numbers_from": "checker run",
+      "fix_rounds": 0,
+      "source_commit": "1e0c7eb973824841b456556f11f41517143710cd",
+      "source_file": "receipts/hf-hunter-c5-dreamlite2-dit-block.json",
+      "receipt_sha256": "9a008363ebb10748f8c4ce788681b70e9b9d4a48d1f4e129dc757736219aee50",
+      "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
+      "receipt_wasm_sha256": "43f527804d349a00b7e71357b047926663cd018a1b68daaa03a8508f1ebc9041",
+      "wasm_variants": [
+        {
+          "path": "track-b/wasm/transformer-relaxed.wasm",
+          "bytes": 143731,
+          "sha256": "43f527804d349a00b7e71357b047926663cd018a1b68daaa03a8508f1ebc9041",
+          "imports": 0,
+          "exports": 81
+        },
+        {
+          "path": "track-b/wasm/transformer-simd.wasm",
+          "bytes": 144405,
+          "sha256": "dcf50b2bbfe28862ed81b3190996efaf0553b0b738564b52270d1f0a3582f4b0",
+          "imports": 0,
+          "exports": 81
+        }
+      ],
+      "input": {
+        "kind": "synthetic",
+        "tokens": 256,
+        "grid": [
+          16,
+          16
+        ],
+        "text_tokens": 32,
+        "note": "the image tokens and the caption were made-up random numbers; no text encoder was run"
+      },
+      "weights_mib": 102.475,
+      "weights_fetched": "28 tensors fetched by HTTP Range only; 92.9% of the 1,548,610,752-byte checkpoint was never fetched",
+      "counted_mem_mib": 118.27,
+      "wasm_memory_mib": 114.75,
+      "js_buffers_mib": 3.52,
+      "counted_mem_note": "Wasm memory plus JS buffers, for 256 tokens. The 114.75 MiB of Wasm memory is from the checker's run; the 3.52 MiB of JS buffers is from the builder's receipt. Runtime overhead is not counted",
+      "memory_at_1024_tokens": {
+        "wasm_memory_mib": 147.125,
+        "compute_ms": 1506,
+        "note": "1,024 tokens, the grid for a 1024x1024 image, needs more than the 128 MiB a Durable Object has"
+      },
+      "fits_128mib_do": null,
+      "load_ms": 159,
+      "compute_ms": 381,
+      "timings_ms": {
+        "time_embed": 2,
+        "block": 379
+      },
+      "node_cross_check_ms": {
+        "time_embed": 5.127,
+        "block": 349.56
+      },
+      "timings_note": "The numbers here are the checker's own run. The builder's receipt records 151 ms load and 376 ms compute. workerd's clock is rounded to 1 ms.",
+      "output_sha256": "dd6255c4f51b3a0e0b5523bae9c87be077bd935611cc90fbb6b3418ca235516f",
+      "workerd_vs_node_bit_identical": true,
+      "parity": {
+        "vs_independent_float64_js_reference": {
+          "block": {
+            "max_abs": 0.0001708,
+            "max_rel": 7.613e-7,
+            "shape": [
+              64,
+              1152
+            ]
+          },
+          "time_embed": {
+            "max_abs": 5.123e-7
+          },
+          "linear_attention": {
+            "max_abs": 6.505e-7
+          },
+          "cross_attention": {
+            "max_abs": 0.000001008
+          },
+          "euler_step": {
+            "max_abs": 3.153e-8
+          }
+        },
+        "reference_note": "track-b/do-shard/dl2_ref.mjs, float64 JavaScript with no code shared with the Rust kernels. The block was compared on 64 tokens and 8 caption tokens, not at the 256 tokens used for timing. It was written from the DreamLite2 Python source, not compared with a PyTorch run"
+      },
+      "tests": {
+        "npm_test": 7,
+        "page_tests": 6,
+        "parity": 12,
+        "fail": 0,
+        "skipped": 0
+      },
+      "cloud_rebuild": {
+        "cpu": "AMD EPYC 9965 (4 cores, Linux, cloud sandbox)",
+        "same_wasm_sha256": true,
+        "same_output_sha256": true,
+        "load_ms": 300,
+        "compute_ms": 582,
+        "note": "rebuilt from source on 1 January 2027; timings are for a different processor"
+      },
+      "tensors_run": 28,
+      "tensors_total_in_checkpoint": 603,
+      "tensor_inventory": "28 of 603 tensors in DreamLite2-base/transformer run: time_embed.emb.timestep_embedder.linear_1.weight, time_embed.emb.timestep_embedder.linear_1.bias, time_embed.emb.timestep_embedder.linear_2.weight, time_embed.emb.timestep_embedder.linear_2.bias, time_embed.linear.weight, time_embed.linear.bias, transformer_blocks.0.attn1.to_q.weight, transformer_blocks.0.attn1.to_k.weight, transformer_blocks.0.attn1.to_v.weight, transformer_blocks.0.attn1.to_out.0.weight, transformer_blocks.0.attn1.to_out.0.bias, transformer_blocks.0.attn1.norm_q.weight, transformer_blocks.0.attn1.norm_k.weight, transformer_blocks.0.attn2.to_q.weight, transformer_blocks.0.attn2.to_q.bias, transformer_blocks.0.attn2.to_k.weight, transformer_blocks.0.attn2.to_k.bias, transformer_blocks.0.attn2.to_v.weight, transformer_blocks.0.attn2.to_v.bias, transformer_blocks.0.attn2.to_out.0.weight, transformer_blocks.0.attn2.to_out.0.bias, transformer_blocks.0.attn2.norm_q.weight, transformer_blocks.0.attn2.norm_k.weight, transformer_blocks.0.ff.fc1.weight, transformer_blocks.0.ff.fc1.bias, transformer_blocks.0.ff.fc2.weight, transformer_blocks.0.ff.fc2.bias, transformer_blocks.0.scale_shift_table. 26,863,120 params, 102.475 MiB F32.",
+      "omitted_tensors": [
+        "575 of the 603 tensors (360,272,976 params, 1,374.33 MiB) were not fetched or run: transformer_blocks.1 to 15, the 4 full_attention blocks, every dl2_* down and up block, caption_projection and caption_norm",
+        "the Qwen3.5 text encoder, the TAEF2 image decoder and DreamLite2-mobile were not run"
+      ],
+      "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
+      "scope_limit": "Runs the time embedding and one transformer block for a single step, on made-up input. It does NOT generate an image: 575 of the 603 tensors, the text encoder and the image decoder were not run. Measured in local workerd, not in a deployed Durable Object. At 1,024 tokens it needs 147.125 MiB of Wasm memory, over the 128 MiB limit.",
+      "ran_on_durable_objects": false,
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit.",
+      "receipt_commit": "1e0c7eb973824841b456556f11f41517143710cd"
+    },
     {
       "id": "hf-hunter-cycle4-tinyasr-mel-encoder",
       "model": "TelegramMessenger/TinyASR (HF Hunter Cycle 4 · audio log-mel frontend + encoder_embed only)",
@@ -945,5 +1069,5 @@
     }
   ],
   "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
-  "sha256": "f7cab55e8958395b6a0fca44b6b471f00a05f68a6bd89abee0c1bb98af29815d"
+  "sha256": "b590a7a878f4e5ac92e013659ec15f022d87c5f6d69d7b17ba752ac43248c53b"
 }

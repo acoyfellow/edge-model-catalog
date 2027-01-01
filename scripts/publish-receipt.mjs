@@ -58,8 +58,8 @@ html = html.replace('acoyfellow/bitnet-wasm (' + oldCommit + ')', () => 'acoyfel
 
 const lines = fs.readFileSync(file('public/llms.txt'), 'utf8').split('\n');
 const n = lines.findIndex((l) => l.startsWith('- bitnet-wasm (pure-Rust'));
-need(n >= 0 && lines[n].includes(oldSha) && lines[n].includes('; live Edge runner at'), 'cannot find the bitnet-wasm line in llms.txt');
-lines[n] = lines[n].replace(oldSha, newSha).replace(oldCommit, commit).replace(oldBytes, doc.source.wasm_bytes.toLocaleString('en-US') + ' B').replace('; live Edge runner at', () => '; ' + summary.trim().replace(/\.$/, '') + '; live Edge runner at');
+need(n >= 0 && lines[n].includes(oldSha) && lines[n].includes('; live demo of a separate'), 'cannot find the bitnet-wasm line in llms.txt');
+lines[n] = lines[n].replace(oldSha, newSha).replace(oldCommit, commit).replace(oldBytes, doc.source.wasm_bytes.toLocaleString('en-US') + ' B').replace('; live demo of a separate', () => '; ' + summary.trim().replace(/\.$/, '') + '; live demo of a separate');
 
 fs.writeFileSync(file('public/bitnet-wasm-bench.json'), JSON.stringify({ ...doc, sha256: newSha }, null, 2) + '\n');
 fs.writeFileSync(file('public/index.html'), html);
