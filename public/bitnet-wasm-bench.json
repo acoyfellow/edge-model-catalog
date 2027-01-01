@@ -4,11 +4,11 @@
   "source": {
     "repo": "https://spore.customer0.dev/acoyfellow/bitnet-wasm",
     "app": "https://spore.customer0.dev/apps/acoyfellow/bitnet-wasm/",
-    "commit": "1e0c7eb",
+    "commit": "b0816a0",
     "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
-    "wasm_bytes": 143731,
+    "wasm_bytes": 162156,
     "wasm_imports": 0,
-    "wasm_sha256": "43f527804d349a00b7e71357b047926663cd018a1b68daaa03a8508f1ebc9041"
+    "wasm_sha256": "12d46c5615230e44c08fe930c00cc163f299f5f6ae12129fb36d065b68d3a0e9"
   },
   "track_a_matvec_2048": {
     "apple_m4_node": {
@@ -106,6 +106,107 @@
     }
   },
   "track_b_transformers": [
+    {
+      "id": "hf-hunter-cycle6-glm54-vit-patch-merger",
+      "model": "zai-org/GLM-5.4 (HF Hunter Cycle 6 · vision tower only, no text generated)",
+      "hf_repo": "zai-org/GLM-5.4",
+      "hf_revision": "76230bee7e48092fc83695c3eace8090793b94c8",
+      "component": "the COMPLETE GLM-5.4 vision tower: patch_embed (Conv3d over temporal_patch_size 2, patch 14) + axial 2D RoPE + all 24 vision blocks (hidden 1024, 16 heads, intermediate 4096, silu, attention bias, q/k RMSNorm) + post_layernorm + 2x2 downsample + merger (proj to 6144, post_projection_norm, gate/up 10240 silu-mul, down 6144), for ONE 112x112 center-cropped photograph, producing 16x6144 merged image features",
+      "quant": "original BF16 checkpoint weights, f32 arithmetic (no requantisation)",
+      "backend": "SIMD128 (relaxed-simd), 0 imports, 90 exports",
+      "runtime": "cloud Linux KVM guest (AMD EPYC 9684X 96-Core, 4 vCPU), local workerd",
+      "arch": "glm_loop (GlmLoopForConditionalGeneration); vision_config.model_type glm_loop_vision",
+      "end_to_end_generation": false,
+      "built_by": "DeepSeek (builder chat, plus a separate DeepSeek chat for fix round 1)",
+      "checked_by": "Neon (gemini-4-neon), independent check, verdict PASS",
+      "numbers_from": "checker run",
+      "fix_rounds": 1,
+      "fix_rounds_note": "round 1 removed a 128 MiB Durable Object fit overclaim and fixed per-variant parity reporting",
+      "source_commit": "b0816a026f1d62c7ece00df67fca605ed8657494",
+      "source_file": "receipts/hf-hunter-c6-glm54-vit-patch-merger.json",
+      "receipt_sha256": "fa65decd0258fa346b1d9462a6c9083db065e55fb46a0d05557ae75f1af95cf2",
+      "wasm_path": "track-b/wasm/transformer-relaxed.wasm",
+      "receipt_wasm_sha256": "12d46c5615230e44c08fe930c00cc163f299f5f6ae12129fb36d065b68d3a0e9",
+      "wasm_variants": [
+        {
+          "path": "track-b/wasm/transformer-relaxed.wasm",
+          "bytes": 162156,
+          "sha256": "12d46c5615230e44c08fe930c00cc163f299f5f6ae12129fb36d065b68d3a0e9",
+          "imports": 0,
+          "exports": 90
+        },
+        {
+          "path": "track-b/wasm/transformer-simd.wasm",
+          "bytes": 162866,
+          "sha256": "4bc6feb34f6645de16e4cedc4619120daf81070999749f2d85a4655898d6c1eb",
+          "imports": 0,
+          "exports": 90
+        }
+      ],
+      "input": {
+        "kind": "real photograph",
+        "image": "COCO_val2014_000000039769.png, 112x112 center crop, no resize",
+        "grid_thw": [
+          1,
+          8,
+          8
+        ],
+        "num_patches": 64,
+        "merged_tokens": 16,
+        "output_shape": [
+          16,
+          6144
+        ]
+      },
+      "weights_mib": 1251.04,
+      "weights_fetched": "1251.04 MiB streamed over HTTP Range (1,311,815,680 bytes, 347 BF16 tensors, weights_sha256 baf4300a36421dca84f0aa116b66c96a88d5ea873f99f40243da060765078e51)",
+      "resident_weight_mib": 35.37,
+      "peak_single_resident_buffer_mib": 32.03,
+      "wasm_memory_mib": 43.19,
+      "total_peak_mib": 43.89,
+      "memory_note": "local workerd, NOT a Durable Object. Wasm memory 43.19 MiB, total peak 43.89 MiB, for this component only. The tower streams 1251.04 MiB of weights and the merger alone is 432.02 MiB.",
+      "fits_128mib_do": null,
+      "ran_on_durable_objects": false,
+      "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
+      "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit, so a 128 MiB Durable Object fit is NOT proven.",
+      "load_ms": 3970,
+      "compute_ms": 7614,
+      "wall_ms": 11584,
+      "receipt_recorded_ms": {
+        "load_ms": 3333,
+        "component_ms": 6795,
+        "wall_ms": 10128
+      },
+      "timings_note": "The load/compute/wall numbers here are the checker's own run on a cloud Linux KVM guest (AMD EPYC 9684X 96-Core Processor, 4 vCPU); the builder's receipt recorded 3333 ms load, 6795 ms component and 10128 ms wall. Cycles 1-5 ran on an Apple M4, so these cloud timings are NOT comparable with them and no faster or slower code claim is made.",
+      "output_sha256": "143b4df6e32efa499b9a9c935859a228ac13df07b1be35368f88ed057cecb4c5",
+      "workerd_vs_node_bit_identical": true,
+      "parity": {
+        "cases": 19,
+        "passed": 19,
+        "reference": "independent float64 JavaScript reference, no code shared with the Rust kernels",
+        "primary_variant": "transformer-relaxed.wasm",
+        "worst_max_abs": 0.0000518721,
+        "worst_max_rel": 0.00000207041,
+        "worst_component": "merger"
+      },
+      "tests": {
+        "npm_test": 7,
+        "page_tests": 6,
+        "parity": 19,
+        "fail": 0,
+        "skipped": 0,
+        "page_test_note": "npm run test:page ran in Chrome for Testing in the cloud workspace"
+      },
+      "tensors_run": 347,
+      "tensors_total_in_checkpoint": 118980,
+      "tensor_inventory": "347 of 347 model.visual.* tensors ran; 0 visual tensors were omitted.",
+      "omitted_tensors": [
+        "118,633 non-visual tensors are out of scope: 118,628 model.language_model.* tensors, lm_head.weight and 4 loop_region_gate_1_* tensors",
+        "the glm_loop language model, the lm_head, the multimodal splice of these image features into the text stream and the MTP head were NOT run"
+      ],
+      "scope_limit": "Runs the COMPLETE GLM-5.4 vision tower for ONE 112x112 center-cropped photograph and returns the 16x6144 merged image features. It is NOT the model's output: the 118,633 non-visual tensors (the glm_loop language model, lm_head.weight, the 4 loop_region_gate_1_* tensors), the multimodal splice of these features into the text stream and the MTP head were not run, so no text is produced. Measured in local workerd on a cloud Linux KVM guest, not in a deployed Durable Object, and a 128 MiB Durable Object fit is NOT proven: the tower streams 1251.04 MiB of weights. Cloud timings are not comparable with cycles 1-5 on an Apple M4.",
+      "receipt_commit": "b0816a026f1d62c7ece00df67fca605ed8657494"
+    },
     {
       "id": "hf-hunter-cycle5-dreamlite2-dit-block",
       "model": "ByteDance/DreamLite2 (HF Hunter Cycle 5 · one DiT block only)",
@@ -1069,5 +1170,5 @@
     }
   ],
   "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
-  "sha256": "b590a7a878f4e5ac92e013659ec15f022d87c5f6d69d7b17ba752ac43248c53b"
+  "sha256": "e26cf3c1d1cd4429a26575495f5a76a602f5a42b72c57a01aff0708c22681ff9"
 }
