@@ -159,7 +159,7 @@
         ]
       },
       "weights_mib": 1251.04,
-      "weights_fetched": "1251.04 MiB streamed over HTTP Range (1,311,815,680 bytes, 347 BF16 tensors, weights_sha256 baf4300a36421dca84f0aa116b66c96a88d5ea873f99f40243da060765078e51)",
+      "weights_fetched": "1251.04 MiB downloaded from Hugging Face by HTTP Range before the run (1,311,815,680 bytes, 347 BF16 tensors, weights_sha256 baf4300a36421dca84f0aa116b66c96a88d5ea873f99f40243da060765078e51)",
       "resident_weight_mib": 35.37,
       "peak_single_resident_buffer_mib": 32.03,
       "wasm_memory_mib": 43.19,
@@ -205,7 +205,8 @@
         "the glm_loop language model, the lm_head, the multimodal splice of these image features into the text stream and the MTP head were NOT run"
       ],
       "scope_limit": "Runs the COMPLETE GLM-5.4 vision tower for ONE 112x112 center-cropped photograph and returns the 16x6144 merged image features. It is NOT the model's output: the 118,633 non-visual tensors (the glm_loop language model, lm_head.weight, the 4 loop_region_gate_1_* tensors), the multimodal splice of these features into the text stream and the MTP head were not run, so no text is produced. Measured in local workerd on a cloud Linux KVM guest, not in a deployed Durable Object, and a 128 MiB Durable Object fit is NOT proven: the tower streams 1251.04 MiB of weights. Cloud timings are not comparable with cycles 1-5 on an Apple M4.",
-      "receipt_commit": "b0816a026f1d62c7ece00df67fca605ed8657494"
+      "receipt_commit": "b0816a026f1d62c7ece00df67fca605ed8657494",
+      "load_source": "read from the local disk service, not from Hugging Face over the network"
     },
     {
       "id": "hf-hunter-cycle5-dreamlite2-dit-block",
@@ -462,16 +463,16 @@
     },
     {
       "id": "hf-hunter-cycle3-vit-patch-merger",
-      "model": "Qwen/Qwen4-35B-A3B (HF Hunter Cycle 3 · vision tower only)",
+      "model": "Qwen/Qwen4-35B-A3B (HF Hunter Cycle 3 · vision tower code only, wrong weights loaded)",
       "hf_repo": "Qwen/Qwen4-35B-A3B",
       "component": "vision tower only: patch embedding, position embedding, all 27 blocks and the merger (Qwen4MoeVisionModel)",
-      "quant": "original BF16 checkpoint weights, f32 arithmetic (no requantisation)",
+      "quant": "BF16 bytes from the checkpoint but from the wrong positions, f32 arithmetic",
       "backend": "SIMD128 (relaxed-simd), 0 imports",
       "runtime": "Apple M4 (local workerd)",
       "arch": "qwen4_moe",
       "end_to_end_generation": false,
       "built_by": "DeepSeek (@cf/deepseek-ai/deepseek-v4.1-flash-1214)",
-      "checked_by": "Neon (gemini-4-neon), independent check, verdict PASS",
+      "checked_by": "Neon (gemini-4-neon) gave a PASS at the time and missed this error",
       "numbers_from": "checker run",
       "fix_rounds": 0,
       "source_commit": "2390d3b3c36d4cc0df466a324be420177c3b2429",
@@ -533,7 +534,8 @@
         "vs_independent_float64_js_reference": {
           "patches": 16,
           "max_rel": 0.0000012
-        }
+        },
+        "note": "both sides used the same wrong weights, so this checks the arithmetic and not the model"
       },
       "tests": {
         "npm_test": 7,
@@ -542,18 +544,28 @@
         "fail": 0,
         "skipped": 0
       },
-      "tensors_run": 333,
+      "tensors_run": 0,
       "tensors_total_in_checkpoint": 1466,
-      "tensor_inventory": "333 of 333 model.visual.* tensors run: patch_embed.proj weight and bias (2), pos_embed.weight (1), 27 blocks x 12 = 324 (norm1, norm2, attn.qkv, attn.proj, mlp.linear_fc1, mlp.linear_fc2, each weight and bias), merger norm, linear_fc1, linear_fc2 weight and bias (6). None omitted from the vision tower.",
+      "tensor_inventory": "None of the 333 model.visual.* tensors was loaded correctly. The code ran with arrays of the same shapes, filled from the wrong positions in the files.",
       "omitted_tensors": [
         "1133 of the checkpoint's 1466 tensors were not run: the language model (40 qwen4_moe layers), the n-gram/PLE embeddings and the MTP head",
         "the multimodal projection into the language model was also not run"
       ],
       "do_deployment": "not tested; all numbers come from local workerd, not from a deployed Durable Object",
-      "scope_limit": "One small image only (a single 128x96 crop). Larger images were not tested and would need more memory and time. The language model was not run, so this produces image features and not text. Measured in local workerd, not in a deployed Durable Object. The 71.51 MiB is a count of Wasm memory and JS buffers, while the whole process used 170.17 MiB. The tower's 851.77 MiB of weights are streamed one block at a time through one reused buffer, so they are never all in memory at once.",
+      "scope_limit": "CORRECTED 1 January 2027: the weights were read from the wrong positions, so this is a test of the code and not a run of the model. One small image only (a single 128x96 crop). Larger images were not tested and would need more memory and time. The language model was not run, and the output is not valid image features. Measured in local workerd, not in a deployed Durable Object. The 71.51 MiB is a count of Wasm memory and JS buffers, while the whole process used 170.17 MiB. The tower's 851.77 MiB of weights are streamed one block at a time through one reused buffer, so they are never all in memory at once.",
       "ran_on_durable_objects": false,
       "durable_object_note": "Ran as an ordinary Worker in local workerd, which does not enforce the 128 MB limit. Any Durable Object count is an estimate.",
-      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9"
+      "receipt_commit": "555ce51d2d98ef393f92c3ed68d4f0088b6b08f9",
+      "correction": {
+        "date": "2027-01-01",
+        "status": "weights were read from the wrong place, so this is not a valid run of the Qwen4-35B-A3B vision tower",
+        "cause": "the loader (track-b/do-shard/pack_qwen4_vit_range.mjs) used safetensors data_offsets as positions in the file and left out the header, so every tensor was read 2,544 to 81,472 bytes too early",
+        "checked": "on 1 January 2027 the catalog compared four tensors on Hugging Face at both positions. For example blocks.0.norm1.weight averages 0.473 at the correct position and -0.0004 where cycle 3 read it",
+        "still_valid": "the Wasm code agreed with PyTorch and with the float64 reference because all of them used the same wrong weights. That checks the arithmetic only. Memory and timing are for the same amount of work",
+        "not_valid": "the 12 x 2048 output is not image features from this model",
+        "found_by": "DeepSeek builder of Hunter cycle 6, recorded in receipts/hf-hunter-c6-glm54-vit-patch-merger.json",
+        "rerun": "not rerun with the correct weights yet"
+      }
     },
     {
       "id": "hf-hunter-cycle2-ornith9b-q4k-simd-q6k-workerd",
@@ -1170,5 +1182,5 @@
     }
   ],
   "correction": "2026-12-31: local entries reworded. None of the 17 local workerd configs in bitnet-wasm defines a Durable Object, so those runs used ordinary Workers. Their fit in 128 MiB is unproven and set to null, and their Durable Object counts are estimates. Measured numbers are unchanged. The two live 7-DO BitNet-2B entries are not affected. The builder corrected its own receipts in commit 555ce51; receipt_sha256 now points to those versions.",
-  "sha256": "e26cf3c1d1cd4429a26575495f5a76a602f5a42b72c57a01aff0708c22681ff9"
+  "sha256": "f9ae66acf683fd28ec09e380b331a2d81f506085c225dae364ed6eb26366e504"
 }
